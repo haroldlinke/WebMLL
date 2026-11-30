@@ -1,12 +1,13 @@
-# Datei-Version: 1.03 (2026-11-26) - headless_pico.py
+# Datei-Version: 1.04 (2026-11-30) - headless_pico.py
 # ----------------------------------------------------------------------------------------------
 # Name:           headless_pico.py
 # Path:           headless/headless_pico.py
-# Version:        1.03
-# Last Update:    2026-11-26
+# Version:        1.04
+# Last Update:    2026-11-30
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.04  2026-11-30  ensure_boot_drive: Laufwerk RPI-RP2 bereitstellen (Pico per 1200 Baud in den Bootmodus, auf das Laufwerk warten); von flash_uf2 und vom Hochladen mit PlatformIO genutzt  # v1.04
 #   1.00  2026-10-28  Neu: Pico-Firmware suchen, Pico im Bootmodus finden (Linux, macOS, Windows), UF2-Datei schreiben
 #   1.01  2026-10-28  Einhaengen mit udisksctl nach einem Fehlschlag erst nach 30 Sekunden noch einmal versuchen
 #   1.03  2026-11-26  scan_firmware liest das Feld platform der Beschreibung (je Version und je Gruppe) und sortiert die Gruppen nach Plattform, dann nach Name (ohne Plattform zuletzt). Zeilen mit '# v1.03'
@@ -380,12 +381,11 @@ def copy_to_drive(uf2_path: str, drive: str) -> str:
     return dest
 
 
-def flash_uf2(uf2_path: str, serial_port=None, wait_s: float = 20.0, log=None) -> str:
-    """Schreibt die UF2-Datei auf einen Pico. Ist keiner im Bootmodus, wird (serial_port oder der erste Pico-Anschluss) in den Bootmodus versetzt und gewartet.
-    Rueckgabe: das benutzte Laufwerk. RuntimeError mit einer Meldung fuer den Anwender, wenn es nicht gelingt."""
+def ensure_boot_drive(serial_port=None, wait_s: float = 20.0, log=None) -> str:
+    """Liefert das Laufwerk RPI-RP2 des Pico im Bootmodus. Ist keiner im Bootmodus, wird der Pico (serial_port oder der erste Pico-Anschluss)
+    mit 1200 Baud in den Bootmodus versetzt und bis wait_s Sekunden auf das Laufwerk gewartet. RuntimeError mit einer Meldung fuer den Anwender,
+    wenn es nicht gelingt. (v1.04: aus flash_uf2 herausgezogen, auch vom Hochladen mit PlatformIO genutzt)"""
     say = log or (lambda text: logger.info("%s", text))
-    if not os.path.isfile(uf2_path):
-        raise RuntimeError("Die Firmware-Datei gibt es nicht: " + str(uf2_path))
     drives = find_boot_drives()
     if not drives:
         ports = [serial_port] if serial_port else find_pico_serial_ports()
@@ -412,7 +412,16 @@ def flash_uf2(uf2_path: str, serial_port=None, wait_s: float = 20.0, log=None) -
             # raise RuntimeError("Der Pico meldet sich nicht im Bootmodus (Laufwerk RPI-RP2). Bitte den Pico mit gedrückter Taste BOOTSEL einstecken und noch einmal versuchen.")  # v1.02 (entfallen)
             detail = (" (Der Anschluss " + str(ports[0]) + " ließ sich nicht öffnen: " + str(touch_error) + ")") if touch_error else ""  # v1.02
             raise RuntimeError("Der Pico meldet sich nicht im Bootmodus (Laufwerk RPI-RP2). Bitte den Pico mit gedrückter Taste BOOTSEL einstecken und noch einmal versuchen." + detail)  # v1.02
-    drive = drives[0]
+    return drives[0]
+
+
+def flash_uf2(uf2_path: str, serial_port=None, wait_s: float = 20.0, log=None) -> str:
+    """Schreibt die UF2-Datei auf einen Pico. Ist keiner im Bootmodus, wird (serial_port oder der erste Pico-Anschluss) in den Bootmodus versetzt und gewartet.
+    Rueckgabe: das benutzte Laufwerk. RuntimeError mit einer Meldung fuer den Anwender, wenn es nicht gelingt."""
+    say = log or (lambda text: logger.info("%s", text))
+    if not os.path.isfile(uf2_path):
+        raise RuntimeError("Die Firmware-Datei gibt es nicht: " + str(uf2_path))
+    drive = ensure_boot_drive(serial_port, wait_s, say)
     say("Firmware wird geschrieben: " + os.path.basename(uf2_path) + " -> " + drive)
     copy_to_drive(uf2_path, drive)
     return drive

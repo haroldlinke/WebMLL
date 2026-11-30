@@ -1,12 +1,13 @@
-# Datei-Version: 1.43 (2026-11-27) - M08_ARDUINO.py
+# Datei-Version: 1.44 (2026-11-30) - M08_ARDUINO.py
 # ----------------------------------------------------------------------------------------------
 # Name:           M08_ARDUINO.py
 # Path:           proggen/M08_ARDUINO.py
-# Version:        1.43
-# Last Update:    2026-11-27
+# Version:        1.44
+# Last Update:    2026-11-30
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.44  2026-11-30  Pico: upload_protocol = mbed (Hochladen ueber das Laufwerk RPI-RP2, kein WinUSB-Treiber/Zadig noetig), der Pico wird vorab in den Bootmodus gebracht (headless_pico.ensure_boot_drive), die udev-Abfrage beim Hochladen entfaellt  # v1.44
 #   1.43  2026-11-27  Rueckfall vom schnellen Upload auf das ganze Programm: das Fenster wird dabei nicht mehr geleert und neu beschrieben (es war kurz leer), der Grund bleibt stehen; geleert wird nur, wenn der schnelle Weg nicht versucht wurde (M42.Fallback_Text leer). Zeilen mit '# v1.43'
 #   1.42  2026-11-27  Rueckfall vom schnellen Upload auf das ganze Programm: der Grund (M42.Fallback_Text) wird an start_ARDUINO_program_cmd (preface) uebergeben und bleibt im Fenster sichtbar, auch wenn es geleert wird. Zeilen mit '# v1.42'
 #   1.41  2026-11-27  Die Datei fuer den DCC Arduino enthaelt immer #define USE_SPI_SLAVE 0 (SPI wird nicht mehr unterstuetzt, Blatteinstellung USE_SPI_Communication entfaellt). Zeilen mit '# v1.41'
@@ -471,11 +472,15 @@ def Create_PIO_Build_cmd(ResultName, ComPort, BuildOptions, InoName, Mode, SrcDi
                 __Environment = "pico"
             elif InStr(BuildOptions, M02.BOARD_ESP32):
                 __Environment = "esp32"                
-    if __Environment == 'pico' and not Pico_Udev_Ok():  # v1.03
-        if P01.MsgBox(__Pico_Udev_Message(), vbQuestion + vbYesNo + vbDefaultButton2, 'PlatformIO') != vbYes:  # v1.03
-            return ''  # v1.03
     if __Environment in ('pico', 'esp32') and not Ensure_Git(__Environment):  # v1.33: PlatformIO braucht git fuer diese Platinen
         return ''  # v1.33
+    if __Environment == 'pico':  # v1.44: Pico vorab in den Bootmodus bringen (Laufwerk RPI-RP2), dann laedt PlatformIO per mbed hoch
+        import headless.headless_pico as HP  # v1.44
+        try:  # v1.44
+            HP.ensure_boot_drive(ComPort or None, 20.0, None)  # v1.44
+        except RuntimeError as ex:  # v1.44
+            P01.MsgBox(str(ex), vbCritical, 'PlatformIO')  # v1.44
+            return ''  # v1.44
     cmd = __Create_PIO_Build_cmd(__Environment, ResultName, ComPort, SrcDir)
     return cmd
     
@@ -741,7 +746,7 @@ def __Create_PIO_Build_cmd(Environment, ResultName, ComPort, SrcDir):
         os.environ[M02.Env_USERPROFILE] = GetShortPath(Environ(M02.Env_USERPROFILE))  # v1.02
     if not __Create_PIO_Build(None, Environment, ResultName, ComPort, SrcDir):               # die Datei platformio.ini mit den aktuellen Einstellungen schreiben  # v1.02
         return ''  # v1.02
-    cmd = 'cd .. && pio run -t upload -e ' + Environment + ' --upload-port ' + ComPort
+    cmd = 'cd .. && pio run -t upload -e ' + Environment + ('' if Environment == 'pico' else ' --upload-port ' + ComPort)  # v1.44: mbed braucht keinen Anschluss
     return cmd
     
 _LIB_LINK_SCHEME = [None]  # v1.16
@@ -885,6 +890,7 @@ def __Create_PIO_Build(fp, Environment, ResultName, ComPort, SrcDir, track_proje
     VBFiles.writeText(fp2, "Board = pico", '\n')
     VBFiles.writeText(fp2, "framework = arduino", '\n')
     VBFiles.writeText(fp2, "board_build.core = earlephilhower", '\n')
+    VBFiles.writeText(fp2, "upload_protocol = mbed", '\n')  # v1.44: Hochladen ueber das Laufwerk RPI-RP2 (UF2), kein WinUSB-Treiber (Zadig) noetig
     if M42.Active():  # v1.25: Platz im Flash fuer die Konfigurationsdatei (LittleFS)
         VBFiles.writeText(fp2, "board_build.filesystem = littlefs", '\n')  # v1.25
         VBFiles.writeText(fp2, "board_build.filesystem_size = 0.5m", '\n')  # v1.25

@@ -208,7 +208,7 @@ echo PlatformIO ist installiert: %PIOHOME%\penv\Scripts\pio.exe
 "%PIOHOME%\penv\Scripts\pio.exe" --version
 echo PlatformIO ist die Entwicklungsumgebung des Programms (umschaltbar: Optionen, Optionen und spezielle Funktionen, Entwicklungsumgebung).
 echo Das erste Hochladen laedt die Compiler und Bibliotheken nach (Internet noetig): etwa 5 Minuten beim Nano, etwa 10 Minuten beim Pico. Danach geht es schnell.
-echo Raspberry Pi Pico: einmalig den USB-Treiber WinUSB mit Zadig installieren (Anleitung, Kapitel 2.16).
+echo Raspberry Pi Pico: kein Treiber noetig, das Hochladen laeuft ueber das Laufwerk RPI-RP2 (Anleitung, Kapitel 2.16).
 goto :nopio
 
 :pio_vorhanden
