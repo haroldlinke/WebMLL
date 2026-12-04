@@ -1,4 +1,4 @@
-Datei-Version: 1.195 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.196 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,22 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline-Symbole aus Buttons_TL.png (2026-12-04)
+
+Die vom Anwender gelieferte Datei ersetzt die zwei Platzhalter: grüner Pfeil = Timeline übertragen, roter Pfeil = Timeline abrufen. Die PNG-Datei bleibt unverändert; QImg zeigt bei gleichem Seitenverhältnis den linken bzw. rechten Ausschnitt. Beide Symbole skalieren wie die übrigen über PGIconSize. Funktionen und Übersetzungen bleiben gleich.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.03 | Gelieferte Symbole und Bildausschnitte |
+| images_btn/Buttons_TL.png | Anwenderdatei 2026-12-04 | Originaldatei unverändert |
+| test_timeline_toolbar.py | 1.01 | Bilddateien und Zuordnung prüfen |
+| install/ANLEITUNG_Installation.md | 6.10 | Pfeilsymbole erklärt |
+| install/BETATEST_Checkliste.md | 4.79 | Bildausschnitte prüfen |
+| TIMELINE_V37.md | 1.03 | Symbolstand beschrieben |
+| HOC_intern.md / HOC_Anwender.md | 1.196 / 1.201 | Änderung dokumentiert |
+
+Symbole werden gemäß Briefing separat vom kleinen und kumulativen Änderungspaket geliefert. Geprüft: 25 Timeline-Tests unter Windows erfolgreich; Symboldateien und Funktionszuordnung sind enthalten. Syntax und Prüfliste werden bei Installation geprüft. Nicht erneut geprüft: Browserdarstellung, alle Symbolgrößen, Dunkelmodus und Touch. Keine Hardwareänderung.
 
 ## Timeline v37: Testversion der Werkzeugleiste (2026-12-04)
 

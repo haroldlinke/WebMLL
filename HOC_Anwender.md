@@ -1,9 +1,17 @@
-Datei-Version: 1.200 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.201 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline: gelieferte Symbole (2026-12-04)
+
+Neue Funktionen:
+- Timeline übertragen und Timeline abrufen zeigen jetzt die gelieferten Symbole mit grünem bzw. rotem Pfeil.
+
+Korrekturen:
+- Die zwei vorläufigen Platzhalter entfallen; die Bedienung bleibt unverändert.
 
 ## Timeline v37: Test-Werkzeugleiste (2026-12-04)
 

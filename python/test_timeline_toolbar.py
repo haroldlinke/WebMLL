@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-04) - test_timeline_toolbar.py
+# Datei-Version: 1.01 (2026-12-04) - test_timeline_toolbar.py
 # Name: test_timeline_toolbar.py
 # Path: test_timeline_toolbar.py
-# Version: 1.00
+# Version: 1.01
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01 2026-12-04 moosbewohner: Gelieferte Symbole statt Platzhalter und vorhandene Bilddateien prüfen.
 #   1.00 2026-12-04 moosbewohner: Reihenfolge, bestehende Funktionen, Löschrückfrage und Übersetzungen geprüft.
 import ast  # v1.00
 import csv  # v1.00
@@ -34,8 +35,11 @@ class ToolbarTests(unittest.TestCase):  # v1.00
         rows=tools()  # v1.00
         self.assertEqual([r[0] for r in rows],['Timeline übertragen','Timeline abrufen','Timeline simulieren','Timeline löschen','Neue Timeline','Optionen'])  # v1.00
         self.assertEqual([r[-1] for r in rows],['on_export','import_pattern','on_test','on_delete_timeline','on_new_sheet','on_options'])  # v1.00
-        self.assertEqual([r[2] for r in rows[:2]],['upload','download'])  # v1.00
-        for row in rows[2:]:self.assertTrue((ROOT/'images_btn'/row[1]).is_file())  # v1.00
+#         self.assertEqual([r[2] for r in rows[:2]],['upload','download'])  # v1.00  # v1.01 (entfallen)
+        self.assertEqual([r[1] for r in rows[:2]],['Buttons_TL.png','Buttons_TL.png'])  # v1.01
+        self.assertEqual([r[2] for r in rows[:2]],['',''])  # v1.01
+#         for row in rows[2:]:self.assertTrue((ROOT/'images_btn'/row[1]).is_file())  # v1.00  # v1.01 (entfallen)
+        for row in rows:self.assertTrue((ROOT/'images_btn'/row[1]).is_file())  # v1.01
 
     def test_toolbar_texts_in_all_languages(self):  # v1.00
         from _web.web_i18n import use_language,tr  # v1.00

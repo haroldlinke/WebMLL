@@ -1,11 +1,12 @@
-# Datei-Version: 1.02 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.03 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.02
+# Version: 1.03
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.03 2026-12-04 moosbewohner: Gelieferte Timeline-Symbole als unveränderte Bilddatei, linker/rechter Ausschnitt.
 #   1.02 2026-12-04 moosbewohner: Test-Werkzeugleiste mit sechs Timeline-Aktionen und ursprünglicher Bedienung.
 #   1.01 2026-12-04 moosbewohner: Bilder wie bisher unter Spalten 2, 4, 6 usw. verankert; gemeinsamer horizontaler Bildlauf.
 #   1.00 2026-12-04 moosbewohner: Timeline v37 an die originale Pattern-Arbeitsmappe angebunden.
@@ -30,8 +31,10 @@ def picture_layout(shapes, prefix=312, step_width=66):  # v1.01
     return pictures  # v1.01
 
 TIMELINE_TOOLS = (  # v1.02
-    ('Timeline übertragen','','upload','positive','on_export'),  # v1.02
-    ('Timeline abrufen','','download','negative','import_pattern'),  # v1.02
+#     ('Timeline übertragen','','upload','positive','on_export'),  # v1.02  # v1.03 (entfallen)
+    ('Timeline übertragen','Buttons_TL.png','','','on_export'),  # v1.03
+#     ('Timeline abrufen','','download','negative','import_pattern'),  # v1.02  # v1.03 (entfallen)
+    ('Timeline abrufen','Buttons_TL.png','','','import_pattern'),  # v1.03
     ('Timeline simulieren','Btn_Simulate.png','','','on_test'),  # v1.02
     ('Timeline löschen','Btn_Delete_Table.png','','','on_delete_timeline'),  # v1.02
     ('Neue Timeline','Btn_New_Table.png','','','on_new_sheet'),  # v1.02
@@ -66,6 +69,9 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
                     button=web_toolbar.build_tool_button(ui,image,caption,tr(label),getattr(self,handler),str(directory/'images_btn'),str(directory/'images'),self.toolbar_icons,self.toolbar_labels)  # v1.02
                     button.props(f'aria-label="{tr(label)}"').classes('mll-timeline-tool')  # v1.02
                     self.timeline_buttons.append(button)  # v1.02
+                    if image=='Buttons_TL.png':  # v1.03
+                        position='left' if handler=='on_export' else 'right'  # v1.03
+                        self.toolbar_icons[-1].props(f'fit=cover position={position}')  # v1.03
                     if icon:  # v1.02: erste beiden Symbole bleiben Platzhalter
                         self.toolbar_labels.append(button.default_slot.children[0])  # v1.02
                         with button:  # v1.02
