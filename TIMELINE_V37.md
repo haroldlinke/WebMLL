@@ -1,4 +1,4 @@
-Datei-Version: 1.01 (2026-12-04) - TIMELINE_V37.md
+Datei-Version: 1.02 (2026-12-04) - TIMELINE_V37.md
 Gilt für Original-Version 6.05 (2026-12-03)
 
 # Timeline-Editor v37 in WebMLL
@@ -8,6 +8,12 @@ Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-
 Der neue Editor ersetzt die sichtbare Oberfläche im vorhandenen Reiter. Die bisherige Pattern-Arbeitsmappe und ihre Datei-, Berechnungs- und Gerätefunktionen bleiben die gemeinsame Grundlage. Die Originalansicht wird intern nur für ihre vorhandenen Dialoge und Aktionen weiterverwendet. Es gibt keinen zweiten Server, Port 8116 wird nicht übernommen.
 
 Die Ergebnisanzeige stammt aus der Originalberechnung. Bestehende, nicht dargestellte Einstellungen werden erhalten. Spaltenoperationen und Goto-Ziele verwenden die mitgelieferte v37-Logik. Fehlerhafte Zeiten verhindern Vorschau/Export. Konflikte mit einer zwischenzeitlich geänderten Arbeitsmappe laden den Editor neu. Einbindung und Versionsmarkierungen stehen in den betroffenen Dateien; die Dateitabelle steht im obersten HOC_intern-Eintrag.
+
+## Test-Werkzeugleiste 1.02
+
+Die sechs Aktionen stehen in der gewünschten Reihenfolge: Timeline übertragen (Export zu ProgGen), Timeline abrufen (Import von ProgGen), Timeline simulieren (Test Pattern), Timeline löschen, Neue Timeline (bisheriges Neues Blatt) und Optionen. Neue Timeline bleibt eine benannte Kopie der aktuellen Seite. Blattauswahl, Bild einfügen und Spezialmodus bleiben unverändert. Vorläufige grüne/rote Pfeile ersetzen die noch nicht endgültigen ersten beiden Symbole; die anderen vier sind vorhandene Originalsymbole. Die Originalfunktion für Werkzeugschaltflächen und PGIconSize werden wiederverwendet. Löschen erfordert Bestätigung und schützt Main/Hilfsseiten.
+
+25 Timeline-/Werkzeugleisten-Tests unter Windows erfolgreich. Im Browser wurden Symbolanzeige, Neue Timeline, Simulation und Abbrechen der Löschrückfrage geprüft; eine echte Löschung wurde im Browser nicht ausgeführt. Neue Texte sind in allen sieben Sprachen vorhanden. Auch unter Debian sind alle 25 Tests erfolgreich. Syntax und Paketprüfliste sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 50 kombinierten Timeline-/M08-Tests; M08 bleibt unverändert.
 
 ## Bildkorrektur 1.01
 
@@ -25,6 +31,6 @@ Offen bleiben Hardware, alle alten Dateisammlungen, alle Spezial-/Charlieplexing
 
 ## Änderungspakete und Rückkehr
 
-Das kleine und kumulative Paket basieren beide auf Original 6.05, dem ersten Stand dieses neu eingebundenen Editors. Sie enthalten nur geänderte Dateien unter python/ und die neue Prüfliste. Dokumentation liegt unter python/Feature_Dokumentation/Timeline_v37/. Keine Symbole, Nutzertabellen oder Zugangsdaten werden mitgeliefert. Kein vollständiges Release.
+Das kleine Werkzeugleisten-Paket ergänzt den Timeline-Stand 1.01. Das kumulative Paket enthält alle Timeline-Änderungen gegenüber Original 6.05. Sie enthalten nur geänderte Dateien unter python/ und die neue Prüfliste. Dokumentation liegt unter python/Feature_Dokumentation/Timeline_v37/. Keine Symbole, Nutzertabellen oder Zugangsdaten werden mitgeliefert. Kein vollständiges Release.
 
 Vor dem Einspielen werden ersetzte Programmdateien und die Prüfliste gesichert. Zur Rückkehr diese Sicherung wiederherstellen und die Anwendung neu starten. Nutzerdaten werden nicht ersetzt. Nach dem Update muss WebMLL neu gestartet und die Browserseite neu geladen werden.

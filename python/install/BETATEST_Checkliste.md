@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.77 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 4.78 (2026-12-04), gilt für Version 6.05*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -19,6 +19,10 @@ Zu prüfen:
 - Bitte macOS, Raspberry Pi und iPad sowie reale Uploads zur LichtMaschine gesondert prüfen.
 
 - Bildkorrektur v37: Stehen beim Beispiel HS 5 Plus 2812 2020 alle acht Signale unter Spalten 2, 4, 6 usw. und die beiden Platinen rechts nebeneinander? Bleiben die Zuordnung beim horizontalen Scrollen und die Bildgrößen erhalten?
+
+- Werkzeugleiste: Stimmen Reihenfolge und Bedeutung der sechs Symbole? Funktionieren Übertragen/Export und Abrufen/Import zum Programmgenerator sowie die Simulation wie bisher?
+- Öffnet Neue Timeline den bisherigen Namensdialog und erstellt eine Kopie? Fragt Timeline löschen vor dem Löschen nach, lässt Abbrechen die Seite bestehen und bleiben Main/Hilfsseiten geschützt?
+- Bleiben Blattauswahl, Bild einfügen und Spezialmodus erhalten? Bitte Größe, Tooltips, Übersetzungen und Dunkelmodus mitprüfen. Die ersten beiden Symbole sind Platzhalter.
 
 ## 1. Vorher notieren
 

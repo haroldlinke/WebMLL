@@ -1,9 +1,19 @@
-Datei-Version: 1.199 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.200 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline v37: Test-Werkzeugleiste (2026-12-04)
+
+Neue Funktionen:
+- Die Leiste zeigt Timeline übertragen, Timeline abrufen, Timeline simulieren, Timeline löschen, Neue Timeline und Optionen in dieser Reihenfolge.
+- Timeline löschen fragt vor dem Löschen nach; Main und Hilfsseiten sind geschützt.
+
+Korrekturen:
+- Die bestätigten Funktionen bleiben wie bisher: Übertragen und Abrufen arbeiten mit dem Programmgenerator, Simulieren öffnet Test Pattern, Neue Timeline legt wie Neues Blatt eine Kopie an.
+- Blattauswahl, Bild einfügen und Spezialmodus bleiben erhalten. Die ersten beiden Symbole sind vorläufige Platzhalter.
 
 ## Timeline v37: Bildpositionen (2026-12-04)
 

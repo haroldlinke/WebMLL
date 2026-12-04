@@ -1,14 +1,17 @@
-# Datei-Version: 1.01 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.02 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.01
+# Version: 1.02
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.02 2026-12-04 moosbewohner: Test-Werkzeugleiste mit sechs Timeline-Aktionen und ursprünglicher Bedienung.
 #   1.01 2026-12-04 moosbewohner: Bilder wie bisher unter Spalten 2, 4, 6 usw. verankert; gemeinsamer horizontaler Bildlauf.
 #   1.00 2026-12-04 moosbewohner: Timeline v37 an die originale Pattern-Arbeitsmappe angebunden.
 from copy import deepcopy  # v1.00
+from pathlib import Path  # v1.02
+from _web import web_toolbar  # v1.02
 import logging  # v1.00
 from nicegui import ui  # v1.00
 from _web import web_pattgen  # v1.00
@@ -26,6 +29,15 @@ def picture_layout(shapes, prefix=312, step_width=66):  # v1.01
         picture['y']=0  # v1.01
     return pictures  # v1.01
 
+TIMELINE_TOOLS = (  # v1.02
+    ('Timeline übertragen','','upload','positive','on_export'),  # v1.02
+    ('Timeline abrufen','','download','negative','import_pattern'),  # v1.02
+    ('Timeline simulieren','Btn_Simulate.png','','','on_test'),  # v1.02
+    ('Timeline löschen','Btn_Delete_Table.png','','','on_delete_timeline'),  # v1.02
+    ('Neue Timeline','Btn_New_Table.png','','','on_new_sheet'),  # v1.02
+    ('Optionen','Btn_Options.png','','','on_options'),  # v1.02
+)  # v1.02
+
 class TimelineView(web_pattgen.PatternView):  # v1.00
     def __init__(self,ctrl,page,grid_scale,offer_download=None):  # v1.00
         self.editor=None  # v1.00
@@ -35,14 +47,30 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
             super().__init__(ctrl,page,grid_scale,offer_download)  # v1.00
         self.frame=ui.column().classes('w-full no-wrap').style('flex:1;min-height:0;overflow:auto')  # v1.00
         with self.frame:  # v1.00
-            self.toolbar=ui.row().classes('items-center gap-2 w-full')  # v1.00
+#             self.toolbar=ui.row().classes('items-center gap-2 w-full')  # v1.02 (entfallen)
+            self.toolbar=ui.row().classes('items-center gap-2 w-full mll-timeline-toolbar')  # v1.02
             with self.toolbar:  # v1.00
                 self.selection=ui.select(self.visible_names(),value=self.ws.Name,label='Blatt',on_change=self.select_sheet).props('outlined dense')  # v1.00
-                ui.button('Test Pattern',on_click=self.on_test).props('outline dense no-caps')  # v1.00
-                ui.button('Neues Blatt',on_click=self.on_new_sheet).props('outline dense no-caps')  # v1.00
-                ui.button('Export zu ProgGen',on_click=self.on_export).props('outline dense no-caps')  # v1.00
-                ui.button('Import von ProgGen',on_click=self.import_pattern).props('outline dense no-caps')  # v1.00
-                ui.button('Optionen',on_click=self.on_options).props('outline dense no-caps')  # v1.00
+#                 ui.button('Test Pattern',on_click=self.on_test).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
+#                 ui.button('Neues Blatt',on_click=self.on_new_sheet).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
+#                 ui.button('Export zu ProgGen',on_click=self.on_export).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
+#                 ui.button('Import von ProgGen',on_click=self.import_pattern).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
+#                 ui.button('Optionen',on_click=self.on_options).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
+                self.timeline_buttons=[]  # v1.02
+                self.toolbar_icons=[]  # v1.02
+                self.toolbar_labels=[]  # v1.02
+                self.placeholder_icons=[]  # v1.02
+                directory=Path(__file__).resolve().parents[1]  # v1.02
+                for label,image,icon,color,handler in TIMELINE_TOOLS:  # v1.02
+                    caption=tr(label).replace(' ','\n',1)  # v1.02
+                    button=web_toolbar.build_tool_button(ui,image,caption,tr(label),getattr(self,handler),str(directory/'images_btn'),str(directory/'images'),self.toolbar_icons,self.toolbar_labels)  # v1.02
+                    button.props(f'aria-label="{tr(label)}"').classes('mll-timeline-tool')  # v1.02
+                    self.timeline_buttons.append(button)  # v1.02
+                    if icon:  # v1.02: erste beiden Symbole bleiben Platzhalter
+                        self.toolbar_labels.append(button.default_slot.children[0])  # v1.02
+                        with button:  # v1.02
+                            self.placeholder_icons.append(ui.icon(icon,color=color).style('order:-1'))  # v1.02
+                self.apply_toolbar_size()  # v1.02
                 ui.button('Bild einfügen',on_click=self.on_insert_picture).props('outline dense no-caps')  # v1.00
                 ui.button('Spezialmodus',on_click=self.special_mode).props('outline dense no-caps')  # v1.00
             self.desc_expansion=ui.expansion('Beschreibung',icon='info').props('dense').classes('w-full')  # v1.00
@@ -57,6 +85,7 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
             return  # v1.00
         self._applying=True  # v1.00
         try:  # v1.00
+            self.apply_toolbar_size()  # v1.02
             self.update_description()  # v1.00
             self.previous=read_pattern(self.page,self.ws)  # v1.00
             self.signature=fingerprint(self.previous)  # v1.00
@@ -99,6 +128,35 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
         if self._applying:  # v1.00
             return  # v1.00
         await self.on_sheet_tab(event)  # v1.00
+
+    def apply_toolbar_size(self):  # v1.02
+        try:  # v1.02
+            percent=float(self.ctrl.getConfigData('PGIconSize'))  # v1.02
+        except (TypeError,ValueError):  # v1.02
+            percent=100  # v1.02
+        size=80*min(300,percent if percent>=10 else 100)/100  # v1.02
+        for icon in self.toolbar_icons:  # v1.02
+            icon.style(f'width:{size}px')  # v1.02
+        for icon in self.placeholder_icons:  # v1.02
+            icon.style(f'width:{size}px;height:{size/web_toolbar.ICON_RATIO}px;font-size:{size*.64}px')  # v1.02
+        for label in self.toolbar_labels:  # v1.02
+            label.style(f'font-size:{web_toolbar.label_px(size)}px')  # v1.02
+
+    async def on_delete_timeline(self):  # v1.02
+        if self.busy:  # v1.02
+            return  # v1.02
+        target=self.ws  # v1.02
+        if not self.page.is_data_sheet(target):  # v1.02
+            ui.notify(tr('Main und die Hilfsseiten können nicht gelöscht werden.'),type='warning')  # v1.02
+            return  # v1.02
+        if not await self.confirm(tr('Timeline „{name}“ löschen? Das kann nicht rückgängig gemacht werden.',name=target.Name)):  # v1.02
+            return  # v1.02
+        if self.ws is not target:  # v1.02
+            return  # v1.02
+        result={}  # v1.02
+        ok=await self.action(lambda ws:result.update(deleted=self.page.delete_sheet(target)),refresh='never')  # v1.02
+        if ok and result.get('deleted'):  # v1.02
+            await self.goto_sheet(self.page.first_sheet())  # v1.02
 
     async def on_test(self):  # v1.00
         if self.editor is not None and self.editor.duration_issues():  # v1.00

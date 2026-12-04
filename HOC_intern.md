@@ -1,4 +1,4 @@
-Datei-Version: 1.194 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.195 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,26 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline v37: Testversion der Werkzeugleiste (2026-12-04)
+
+Wunsch: die sechs Symbolschaltflächen der Referenz mit denselben Funktionen wie bisher. Reihenfolge: Timeline übertragen = Export zu ProgGen; Timeline abrufen = Import von ProgGen; Timeline simulieren = Test Pattern; Timeline löschen = aktuelle Daten-Timeline nach Rückfrage löschen; Neue Timeline = bisheriges Neues Blatt (Kopie der aktuellen Seite); Optionen = bisheriger Optionsdialog. Blattauswahl, Bild einfügen und Spezialmodus bleiben unverändert.
+
+Umsetzung: Die vorhandene web_toolbar.build_tool_button-Funktion liefert Symbol, Beschriftung, Tooltip und gedrückten Zustand während der Aktion. Die vier vorhandenen Symbole für Simulieren, Löschen, Neu und Optionen werden wiederverwendet. Für die ersten beiden stehen vorläufig ein grüner Upload- und ein roter Downloadpfeil; keine neuen Bilddateien. Die Größe folgt PGIconSize. Die Löschschaltfläche ruft nach Bestätigung die Originalfunktion page.delete_sheet auf; Main und Hilfsseiten sind geschützt, Abbrechen und ein zwischenzeitlicher Blattwechsel löschen nichts. Alle neuen Beschriftungen und Rückfragen sind in sieben Sprachen enthalten.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.02 | Symbolleiste, bestätigte Funktionszuordnung, Größe und Löschrückfrage |
+| test_timeline_toolbar.py | 1.00 | Sechs Tests für Reihenfolge, Zuordnung, Rückfrage und Sprachen |
+| csv/Web_Languages.csv | Katalog | Timeline-Texte und Schutzmeldung vollständig übersetzt |
+| install/ANLEITUNG_Installation.md | 6.09 | Symbolleiste und bestehende Bedeutung von Neue Timeline |
+| install/BETATEST_Checkliste.md | 4.78 | Prüfung der sechs Schaltflächen und unveränderten Elemente |
+| TIMELINE_V37.md | 1.02 | Testversion dokumentiert |
+| HOC_intern.md / HOC_Anwender.md | 1.195 / 1.200 | Dokumentation dieses Beitrags |
+
+Geprüft: 25 Timeline-/Werkzeugleisten-Tests unter Windows erfolgreich; Löschbestätigung und Abbruch im automatischen Test mit ersetzter Datenlöschung, alle Beschriftungen über den echten Übersetzer in DE/EN/NL/FR/IT/ES/DA. Browser: Symbolreihenfolge und Anzeige, Neue Timeline mit originalem Namensdialog und Datenkopie, Löschrückfrage samt Abbrechen sowie Timeline simulieren mit Originalvorschau geprüft. Auch unter Debian sind alle 25 Timeline-/Werkzeugleisten-Tests erfolgreich. Syntax und Paketprüfliste sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 50 kombinierten Timeline-/M08-Tests; M08 unverändert und VM-Dienst erreichbar.
+
+Nicht geprüft: echte Löschung im Browser, vollständige Import-/Export-Runde über die neue Leiste, alle Größen-/Sprach-/Dunkelmodus-Kombinationen und Touch. Keine Hardware-/Firmwareänderungen; M08 bleibt unverändert. Die ersten beiden Symbole sind ausdrücklich vorläufig.
 
 ## Timeline v37: Bildpositionen korrigiert (2026-12-04)
 

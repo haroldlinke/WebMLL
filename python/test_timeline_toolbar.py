@@ -1,0 +1,88 @@
+# Datei-Version: 1.00 (2026-12-04) - test_timeline_toolbar.py
+# Name: test_timeline_toolbar.py
+# Path: test_timeline_toolbar.py
+# Version: 1.00
+# Last Update: 2026-12-04
+# Author: moosbewohner
+# Licence: LGPL V2.1
+# History of Change:
+#   1.00 2026-12-04 moosbewohner: Reihenfolge, bestehende Funktionen, Löschrückfrage und Übersetzungen geprüft.
+import ast  # v1.00
+import csv  # v1.00
+import unittest  # v1.00
+from pathlib import Path  # v1.00
+from types import SimpleNamespace  # v1.00
+from unittest.mock import Mock,AsyncMock  # v1.00
+
+ROOT=Path(__file__).parent  # v1.00
+SOURCE=ROOT/'_web/web_timeline.py'  # v1.00
+
+def tools():  # v1.00
+    tree=ast.parse(SOURCE.read_text(encoding='utf-8'))  # v1.00
+    return ast.literal_eval(next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='TIMELINE_TOOLS' for t in n.targets)))  # v1.00
+
+def delete_method():  # v1.00
+    tree=ast.parse(SOURCE.read_text(encoding='utf-8'))  # v1.00
+    view=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='TimelineView')  # v1.00
+    node=next(n for n in view.body if isinstance(n,ast.AsyncFunctionDef) and n.name=='on_delete_timeline')  # v1.00
+    scope={'ui':SimpleNamespace(notify=Mock()),'tr':lambda text,**values:text.format(**values)}  # v1.00
+    exec(compile(ast.Module(body=[node],type_ignores=[]),str(SOURCE),'exec'),scope)  # v1.00
+    return scope['on_delete_timeline']  # v1.00
+
+class ToolbarTests(unittest.TestCase):  # v1.00
+    def test_confirmed_order_and_existing_function_mapping(self):  # v1.00
+        rows=tools()  # v1.00
+        self.assertEqual([r[0] for r in rows],['Timeline übertragen','Timeline abrufen','Timeline simulieren','Timeline löschen','Neue Timeline','Optionen'])  # v1.00
+        self.assertEqual([r[-1] for r in rows],['on_export','import_pattern','on_test','on_delete_timeline','on_new_sheet','on_options'])  # v1.00
+        self.assertEqual([r[2] for r in rows[:2]],['upload','download'])  # v1.00
+        for row in rows[2:]:self.assertTrue((ROOT/'images_btn'/row[1]).is_file())  # v1.00
+
+    def test_toolbar_texts_in_all_languages(self):  # v1.00
+        from _web.web_i18n import use_language,tr  # v1.00
+        catalog={r[0]:r for r in csv.reader((ROOT/'csv/Web_Languages.csv').open(encoding='utf-8-sig'),delimiter=';') if r}  # v1.00
+        keys=[r[0] for r in tools()]+['Timeline „{name}“ löschen? Das kann nicht rückgängig gemacht werden.','Main und die Hilfsseiten können nicht gelöscht werden.']  # v1.00
+        for language in range(7):  # v1.00
+            with use_language(language):  # v1.00
+                for key in keys:  # v1.00
+                    with self.subTest(language=language,key=key):  # v1.00
+                        self.assertTrue(catalog[key][language])  # v1.00
+                        self.assertEqual(tr(key,name='Demo'),catalog[key][language].format(name='Demo'))  # v1.00
+
+class DeleteTests(unittest.IsolatedAsyncioTestCase):  # v1.00
+    def make_view(self):  # v1.00
+        target=SimpleNamespace(Name='Demo')  # v1.00
+        page=SimpleNamespace(is_data_sheet=Mock(return_value=True),delete_sheet=Mock(return_value=True),first_sheet=Mock(return_value='Main'))  # v1.00
+        view=SimpleNamespace(ws=target,page=page,busy=False,confirm=AsyncMock(return_value=True),goto_sheet=AsyncMock())  # v1.00
+        async def action(callback,**kwargs):  # v1.00
+            callback(view.ws)  # v1.00
+            return True  # v1.00
+        view.action=AsyncMock(side_effect=action)  # v1.00
+        return view  # v1.00
+
+    async def test_cancel_does_not_delete(self):  # v1.00
+        view=self.make_view();view.confirm.return_value=False  # v1.00
+        await delete_method()(view)  # v1.00
+        view.page.delete_sheet.assert_not_called();view.action.assert_not_awaited()  # v1.00
+
+    async def test_main_and_helpers_are_protected(self):  # v1.00
+        view=self.make_view();view.page.is_data_sheet.return_value=False  # v1.00
+        await delete_method()(view)  # v1.00
+        view.confirm.assert_not_awaited();view.page.delete_sheet.assert_not_called()  # v1.00
+
+    async def test_confirmed_delete_uses_original_sheet_function(self):  # v1.00
+        view=self.make_view();target=view.ws  # v1.00
+        await delete_method()(view)  # v1.00
+        view.confirm.assert_awaited_once();view.page.delete_sheet.assert_called_once_with(target)  # v1.00
+        view.goto_sheet.assert_awaited_once_with('Main')  # v1.00
+
+    async def test_changed_selection_does_not_delete_another_timeline(self):  # v1.00
+        view=self.make_view()  # v1.00
+        async def change_selection(*args):  # v1.00
+            view.ws=SimpleNamespace(Name='Andere')  # v1.00
+            return True  # v1.00
+        view.confirm.side_effect=change_selection  # v1.00
+        await delete_method()(view)  # v1.00
+        view.page.delete_sheet.assert_not_called()  # v1.00
+
+if __name__=='__main__':  # v1.00
+    unittest.main()  # v1.00
