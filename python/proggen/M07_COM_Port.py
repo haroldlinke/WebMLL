@@ -1,12 +1,13 @@
-# Datei-Version: 1.22 (2026-11-30) - M07_COM_Port.py
+# Datei-Version: 1.23 (2026-12-04) - M07_COM_Port.py
 # ----------------------------------------------------------------------------------------------
 # Name:           M07_COM_Port.py
 # Path:           proggen/M07_COM_Port.py
-# Version:        1.22
-# Last Update:    2026-11-30
-# Author:         Harold Linke, Jürgen Winkler
+# Version:        1.23
+# Last Update:    2026-12-04
+# Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.23 2026-12-04 moosbewohner: Gemeinsamer M08-Upload auf 6.05; Pico-mbed, Fortschrittsanzeige und Originalkorrekturen erhalten.
 #   1.22  2026-11-30  Schreibweise LichtMaschine statt Lichtmaschine in allen Texten und Ausgaben (webmobaledlib 5.74). Zeilen mit '# v5.74'
 #   1.21  2026-11-27  Erkennung der Plattform aus den USB-Daten nach den Regeln detectionRules in csv/Lichtmaschinen_prop.json (headless_usb_detect) statt fester Regeln: Classify_Port, EnumComPorts (Liste der Anschluesse; schwache Regeln wie 'USB Serial Port' und 'tty' nur, wenn keine andere Plattform passt), Find_Nano_Like_Device. Zeilen mit '# v1.21'
 #   1.20  2026-11-26  Negative Zahl im Anschluss (-3: Hinweis fuer den Auto-Reconnect) beim Hochladen und beim Setup uebertragen: Resolve_Port_Hint prueft, ob COM3 am Rechner vorhanden ist und zum Typ des Blatts passt, und traegt dann COM3 ins Blatt ein; sonst bleibt der Anschluss ungueltig und der Dialog Board und USB Port erkennen oeffnet sich (Check_USB_Port_with_Dialog), Ensure_Existing_USB_Port sucht dann kein anderes Board. Zeilen mit '# v1.20'
@@ -727,12 +728,16 @@ def find_devices():
 
 
 # VB2PY (UntranslatedCode) Argument Passing Semantics / Decorators not supported: ResNames - ByRef 
-def EnumComPorts(Show_Unknown, ResNames, PrintDebug=True, BoardType=None):  # v1.09: BoardType (Excel 3.5.0L3): der Board-Typ, fuer den die Anschluesse gesucht werden; ohne Angabe der Board-Typ des Blatts
+# def EnumComPorts(Show_Unknown, ResNames, PrintDebug=True, BoardType=None):  # v1.23: BoardType (Excel 3.5.0L3): der Board-Typ, fuer den die Anschluesse gesucht werden; ohne Angabe der Board-Typ des Blatts  # v1.23 (entfallen)
+# def EnumComPorts(Show_Unknown, ResNames, PrintDebug=True, BoardType=None):  # v1.23 (entfallen)
+def EnumComPorts(Show_Unknown, ResNames, PrintDebug=True, BoardType=None, Transport=None):  # v1.23: BoardType (Excel 3.5.0L3): der Board-Typ, für den die Anschluesse gesucht werden; ohne Angabe der Board-Typ des Blatts  # v1.23
     Ports = vbObjectInitialize((50,), Byte)
     BoardType = BoardType or M02a.Get_BoardTyp()  # v1.09
     ESP_Inst = ( BoardType == M02.HT_ESP32 )  # v1.09 (vorher M02a.Get_BoardTyp())
     PICO_Inst = ( BoardType == M02.HT_PICO )  # v1.09 (vorher M02a.Get_BoardTyp())
-    WLAN_inst =  InStr(P01.Cells(M02.SH_VARS_ROW, M25.BUILDOP_COL), 'WLAN') > 0
+    # WLAN_inst =  InStr(P01.Cells(M02.SH_VARS_ROW, M25.BUILDOP_COL), 'WLAN') > 0  # v1.23 (entfallen)
+    # WLAN_inst = InStr(P01.Cells(M02.SH_VARS_ROW, M25.BUILDOP_COL), 'WLAN') > 0  # v1.23 (entfallen)
+    WLAN_inst = (Transport == 'wlan') if Transport is not None else InStr(P01.Cells(M02.SH_VARS_ROW, M25.BUILDOP_COL), 'WLAN') > 0  # v1.23: dieselbe Erkennung auch für kombinierte USB/WLAN-Auswahl  # v1.23
     if WLAN_inst:
         # check for Railmail mDNS
         if import_zeroconfok:

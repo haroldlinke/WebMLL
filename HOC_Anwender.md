@@ -1,9 +1,21 @@
-Datei-Version: 1.196 (2026-12-03) - HOC_Anwender.md
+Datei-Version: 1.197 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Beitrag für Version 6.05 (2026-12-04): Gemeinsamer Upload über M08
+
+Neue Funktionen:
+- Die bestehende Auswahl USB/WLAN nutzt einen gemeinsamen Build- und Uploadweg für Programmgenerator, Timeline/Patterngenerator und ESP32-Einrichtung.
+
+Korrekturen:
+- Die neuen Pico-Verfahren und Fortschrittsanzeigen des Originals bleiben erhalten.
+- Abbrechen beendet auch mehrstufige Pico-Uploads; nur Kompilieren startet keine Übertragung.
+- Abweichende PlatformIO-Paketpfade werden berücksichtigt, und gespeichertes ESP32-WLAN wird nach einem fehlgeschlagenen Start erneut versucht.
+
+Hinweis: Beitrag auf Original 6.05; Hardwareprüfung durch Betatester steht noch aus.
 
 ## Version 6.05 (2026-12-03): Farbbalken bei Set_CandleTab erscheint
 

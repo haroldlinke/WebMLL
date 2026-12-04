@@ -1,8 +1,20 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.74 (2026-12-03), gilt für Version 6.05*
+*Datei-Version: 4.75 (2026-12-04), gilt für Version 6.05*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
+
+## Testbeitrag M08 auf Original 6.05 (2026-12-04)
+
+Zu prüfen, je verfügbarer Hardware und Betriebssystem:
+
+- Nano alt/neu und NanoFull: Wird die richtige USB-LichtMaschine gewählt und vollständig übertragen? Funktioniert NanoFull auch unter Linux? Bleibt der Upload einer vorhandenen HEX-Datei möglich?
+- Pico mit WinUSB: Funktionieren Upload, Neustart und erneute Erkennung? Ohne WinUSB unter Windows: Wird mbed angezeigt, erst kompiliert, dann der Bootmodus ausgelöst und über das Laufwerk übertragen?
+- ESP32: Funktionieren vollständige Firmware, Erstfirmware und schnelle Konfiguration jeweils über USB und WLAN? Bleiben WLAN und erneutes Verbinden nach dem Neustart möglich?
+- Funktionieren der Programmgenerator und Test Pattern/Timeline jeweils mit demselben ausgewählten Gerät? Bleibt die bisherige USB/WLAN-Auswahl verständlich?
+- Zeigt PlatformIO während des Vorgangs die einzelnen Schritte und Fortschritte ohne doppelte Ausgabe? Funktionieren Leerzeichen/Umlaute in Pfaden und abweichende Paketordner?
+- Verhindert nur Kompilieren einen Upload und beim Pico den Bootmodus? Stoppt Abbrechen auch zwischen Pico-Schritten? Wird ein Fehler oder Abbruch niemals als Erfolg gemeldet?
+- Bitte zusätzlich macOS und Raspberry Pi prüfen; die Softwaretests unter Windows und Debian ersetzen diese Hardwareprüfung nicht.
 
 ## 1. Vorher notieren
 

@@ -1,12 +1,13 @@
-# Datei-Version: 1.46 (2026-12-03) - M08_ARDUINO.py
+# Datei-Version: 1.47 (2026-12-04) - M08_ARDUINO.py
 # ----------------------------------------------------------------------------------------------
 # Name:           M08_ARDUINO.py
 # Path:           proggen/M08_ARDUINO.py
-# Version:        1.46
-# Last Update:    2026-12-03
-# Author:         Harold Linke, Jürgen Winkler
+# Version:        1.47
+# Last Update:    2026-12-04
+# Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.47 2026-12-04 moosbewohner: Gemeinsamer M08-Upload auf 6.05; Pico-mbed, Fortschrittsanzeige und Originalkorrekturen erhalten.
 #   1.46  2026-12-03  Issue 112: PlatformIO kannte die Platine nanoatmega328full nicht (UnknownBoard) unter Linux: PlatformIO sucht eigene Platinen im Ordner boards (klein), der Ordner heisst Boards (Windows unterscheidet die Schreibweise nicht). Die platformio.ini nennt jetzt boards_dir = Boards. Zeile mit '# v1.46'
 #   1.45  2026-11-30  Pull Request 99 (Jueff, dort 1.44): Raspberry Pi Pico unter Windows: fehlt der USB-Treiber (WinUSB) fuer picotool, steht in der platformio.ini upload_protocol = mbed, und vor dem Hochladen wird der Pico in den Bootmodus versetzt (headless_pico.py boot); der Anwender merkt davon nichts, das Protokoll und die erste Zeile im Fenster nennen die Variante; Pruefung einmal je Programmlauf; nach 'picotool was unable to connect' gilt beim naechsten Mal mbed. Zeilen mit '# v1.44'
 #   1.44  2026-11-30  Schreibweise LichtMaschine statt Lichtmaschine in allen Texten und Ausgaben (webmobaledlib 5.74). Zeilen mit '# v5.74'
@@ -23,6 +24,7 @@
 #   1.33  2026-11-24  Ensure_Git: fehlt git beim Uebersetzen fuer ESP32 oder Pico, bietet das Programm die Installation an (auch im Anfaenger Modus)
 #   1.32  2026-11-24  ESP32: Nach dem vollstaendigen Hochladen per USB wird die Dateisystem-Partition (LittleFS) geloescht, bevor die Konfiguration kommt (Absturzschleife 'lfs_fs_grow_ assert failed' bei altem Dateisystem anderer Groesse)
 #   1.31  2026-11-23  ESP32-Setup per USB: Der eingetragene Anschluss wird vor dem langen Build geprueft (M07.Ensure_Existing_USB_Port), sonst Meldung statt 'port doesn't exist' nach dem Build
+
 #   1.30  2026-11-23  ESP32-Setup: statische IP-Adresse statt DHCP (network_settings), die Netzwerkwerte gehoeren zum Firmware-Schluessel
 #   1.29  2026-11-22  ESP32-Setup nutzt dynamische Konfiguration auch ueber WLAN; nach OTA Konfiguration nachsenden
 #   1.00  2026-10-12  Stand der Umstellung (nicht erfasst)
@@ -461,19 +463,33 @@ def Create_Start_Sub(BoardName, ResultName, ComPort, BuildOptions, InoName, SrcD
         return fn_return_value
 
 def Create_PIO_Build_cmd(ResultName, ComPort, BuildOptions, InoName, Mode, SrcDir, CPUType):
-    __Environment = 'nano_new'
-    OptParts = Split(BuildOptions, ' ')
-    if UBound(OptParts) >= 1:
-        if OptParts(0) == '--board':
-            BuildOptOnly = OptParts(1)
-            if InStr(BuildOptions, M02.BOARD_NANO_OLD):
-                __Environment = 'nano_old'
-            elif InStr(BuildOptions, M02.BOARD_NANO_FULL):
-                __Environment = 'nano_full'
-            elif InStr(BuildOptions, M02.BOARD_PICO):
-                __Environment = "pico"
-            elif InStr(BuildOptions, M02.BOARD_ESP32):
-                __Environment = "esp32"                
+#     __Environment = 'nano_new'  # v1.47 (entfallen)
+#     OptParts = Split(BuildOptions, ' ')  # v1.47 (entfallen)
+#     if UBound(OptParts) >= 1:  # v1.47 (entfallen)
+#         if OptParts(0) == '--board':  # v1.47 (entfallen)
+#             BuildOptOnly = OptParts(1)  # v1.47 (entfallen)
+#             if InStr(BuildOptions, M02.BOARD_NANO_OLD):  # v1.47 (entfallen)
+#                 __Environment = 'nano_old'  # v1.47 (entfallen)
+#             elif InStr(BuildOptions, M02.BOARD_NANO_FULL):  # v1.47 (entfallen)
+#                 __Environment = 'nano_full'  # v1.47 (entfallen)
+#             elif InStr(BuildOptions, M02.BOARD_PICO):  # v1.47 (entfallen)
+#                 __Environment = "pico"  # v1.47 (entfallen)
+#             elif InStr(BuildOptions, M02.BOARD_ESP32):  # v1.47 (entfallen)
+#                 __Environment = "esp32"                  # v1.47 (entfallen)
+    # v1.47 (ersetzt durch PIO_Environment) __Environment = 'nano_new'
+    # v1.47 (ersetzt durch PIO_Environment) OptParts = Split(BuildOptions, ' ')
+    # v1.47 (ersetzt durch PIO_Environment) if UBound(OptParts) >= 1:
+    # v1.47 (ersetzt durch PIO_Environment) if OptParts(0) == '--board':
+    # v1.47 (ersetzt durch PIO_Environment) BuildOptOnly = OptParts(1)
+    # v1.47 (ersetzt durch PIO_Environment) if InStr(BuildOptions, M02.BOARD_NANO_OLD):
+    # v1.47 (ersetzt durch PIO_Environment) __Environment = 'nano_old'
+    # v1.47 (ersetzt durch PIO_Environment) elif InStr(BuildOptions, M02.BOARD_NANO_FULL):
+    # v1.47 (ersetzt durch PIO_Environment) __Environment = 'nano_full'
+    # v1.47 (ersetzt durch PIO_Environment) elif InStr(BuildOptions, M02.BOARD_PICO):
+    # v1.47 (ersetzt durch PIO_Environment) __Environment = "pico"
+    # v1.47 (ersetzt durch PIO_Environment) elif InStr(BuildOptions, M02.BOARD_ESP32):
+    # v1.47 (ersetzt durch PIO_Environment) __Environment = "esp32"
+    __Environment = PIO_Environment(BuildOptions)  # v1.47
     if __Environment == 'pico' and not Pico_Udev_Ok():  # v1.03
         if P01.MsgBox(__Pico_Udev_Message(), vbQuestion + vbYesNo + vbDefaultButton2, 'PlatformIO') != vbYes:  # v1.03
             return ''  # v1.03
@@ -483,7 +499,8 @@ def Create_PIO_Build_cmd(ResultName, ComPort, BuildOptions, InoName, Mode, SrcDi
     Mbed = (__Environment == 'pico' and Pico_Use_Mbed())  # v1.44
     cmd = __Create_PIO_Build_cmd(__Environment, ResultName, ComPort, SrcDir, Mbed=Mbed)  # v1.44
     if cmd != '' and __Environment == 'pico':                                              # das Fenster Kompilieren und Hochladen zeigt zuerst, mit welcher Variante hochgeladen wird  # v1.44
-        cmd = 'echo ' + Pico_Variant_Text(Mbed) + ' && ' + cmd  # v1.44
+        # cmd = 'echo ' + Pico_Variant_Text(Mbed) + ' && ' + cmd  # v1.47 (entfallen)
+        cmd.intro = Pico_Variant_Text(Mbed)  # v1.47
     return cmd
     
 
@@ -540,7 +557,9 @@ def Create_PIO_Hex_cmd(ResultName, ComPort, BuildOptions, HexFile):  # v1.09
     if Environment == 'nano_full':                                                        # die eigene Platine Boards/nanoatmega328full.json im Python-Ordner  # v1.09
         BoardsDir = HX._ci_child(M02a.Get_Project_Dir(), 'Boards') or None  # v1.09
     Root = HX.prepare_project(HexFile, Environment, BoardsDir)  # v1.09
-    return HX.command(Environment, Root, ComPort)  # v1.09
+    # return HX.command(Environment, Root, ComPort)  # v1.47 (entfallen)
+    # return HX.command(Environment, Root, ComPort)  # v1.47 (entfallen)
+    return PIO_Command(Root, Environment, port=str(ComPort), nobuild=True, pio=pio)  # v1.47
 
 
 def PIO_Scripts_Dir():  # v1.02
@@ -790,6 +809,77 @@ def Pico_Boot_Command(ComPort):  # v1.44
     return cmd  # v1.44
 
 
+def PIO_AVR_Paths():  # v1.47
+    """Auch die schnelle Pico/ESP32-Konfiguration benutzt dieselbe PlatformIO-Paketaufloesung."""  # v1.47
+    from headless.headless_upload import platformio_packages  # v1.47
+    pio = Find_PIO()  # v1.47
+    if not pio:  # v1.47
+        return [], []  # v1.47
+    packages = platformio_packages(pio, project=GetWorkbookPath())  # v1.47
+    return [str(packages / "toolchain-atmelavr/bin")], [str(packages / "framework-arduino-avr")]  # v1.47
+
+
+def Upload_Targets(*, wlan_host="", board=None):  # v1.47
+    """Gemeinsame Anschlussliste; Boardpruefung folgt unveraendert vor dem Upload."""  # v1.47
+    options = {"usb": "USB"}  # v1.47
+    ports, labels = M07.EnumComPorts(True, [], PrintDebug=False, BoardType=board or M02a.Get_BoardTyp(), Transport="usb")  # v1.47
+    for port, label in zip(ports, labels):  # v1.47
+        options["usb:" + str(port)] = "USB – " + str(port) + " – " + str(label or "")  # v1.47
+    if wlan_host and (board or M02a.Get_BoardTyp()) == M02.HT_ESP32:  # v1.47
+        options["wlan"] = "WLAN – " + wlan_host  # v1.47
+    return options  # v1.47
+
+
+def PIO_Command(project, environment, *, port="", upload=True, nobuild=False, pio=None, transport="usb", password=""):  # v1.47
+    """Ein Befehlsaufbau für Nano alt/neu, Uno, Pico und ESP32, ohne Shell."""  # v1.47
+    from headless.headless_upload import PlatformIOJob  # v1.47
+    return PlatformIOJob(pio or Find_PIO(), project, environment, port=port, upload=upload, nobuild=nobuild, transport=transport, password=password)  # v1.47
+
+
+def Build_ESP32_Project(sketch_dir, pio, password, report, write_config=None, *, hostname="", ota=True, network=None):  # v1.47
+    """Quellenadapter -> originaler M08-Projektgenerator -> gemeinsamer PlatformIO-Build."""  # v1.47
+    from headless import headless_esp32_ota as source_adapter  # v1.47
+    from headless.headless_upload import platformio_build_directory  # v1.47
+    if write_config is None:  # v1.47
+        write_config = lambda path: Write_PIO_Project("esp32", path)  # v1.47
+    with source_adapter._platformio_build_lock:  # v1.47
+        project, secret = source_adapter.prepare_platformio_project(sketch_dir, pio, password, report, write_config, hostname=hostname, ota=ota, network=network)  # v1.47
+        if Run_PlatformIO(project, "esp32", report, pio=pio, upload=False, secrets=(password, secret)):  # v1.47
+            raise ValueError("ESP32-Kompilierung mit PlatformIO fehlgeschlagen.")  # v1.47
+        build = platformio_build_directory(pio, project)  # v1.47
+        logging.getLogger(__name__).info("ESP32 PlatformIO build directory: %s", build)  # v1.47
+        try:  # v1.47
+            return (build / "firmware.bin").read_bytes(), (build / "partitions.bin").read_bytes()  # v1.47
+        except FileNotFoundError:  # v1.47
+            raise ValueError("Die kompilierten ESP32-Dateien wurden im PlatformIO-Build-Verzeichnis nicht gefunden.") from None  # v1.47
+
+
+def Upload_ESP32_Project(port, report, *, pio=None, host="", password="", image=None):  # v1.47
+    from headless import headless_esp32_ota as ota  # v1.47
+    from headless.headless_upload import platformio_build_directory  # v1.47
+    project = ota.platformio_ota_project()  # v1.47
+    pio = pio or Find_PIO()  # v1.47
+    if image is not None and (platformio_build_directory(pio, project) / "firmware.bin").read_bytes() != image:  # v1.47
+        raise ValueError("Das Build-Ergebnis wurde zwischenzeitlich geändert. Bitte erneut übertragen.")  # v1.47
+    return Run_PlatformIO(project, "esp32", report, pio=pio, port=host or port, nobuild=True, transport="wlan" if host else "usb", password=password)  # v1.47
+
+
+def Upload_ESP32_File(host, password, filename, image, *, pio=None):  # v1.47
+    """Fertige Firmware ist ein eigener Eingang, kein zweiter Buildweg."""  # v1.47
+    from headless import headless_esp32_ota as ota  # v1.47
+    return ota.upload(host, password, filename, image, pio=pio)  # v1.47
+
+
+def Execute_Upload_Command(command, report, timeout=900, *, secrets=(), on_process=None):  # v1.47
+    from headless.headless_upload import run_streaming  # v1.47
+    return run_streaming(command, report, timeout, secrets, on_process=on_process)  # v1.47
+
+
+def Run_PlatformIO(project, environment, report, *, pio=None, port="", upload=True, nobuild=False, transport="usb", password="", secrets=()):  # v1.47
+    job = PIO_Command(project, environment, pio=pio, port=port, upload=upload, nobuild=nobuild, transport=transport, password=password)  # v1.47
+    return Execute_Upload_Command(job, report, secrets=secrets)  # v1.47
+
+
 # def __Create_PIO_Build_cmd(Environment, ResultName, ComPort, SrcDir):  # v1.44 (entfallen)
 def __Create_PIO_Build_cmd(Environment, ResultName, ComPort, SrcDir, Mbed=False):  # v1.44
     # new_dir = Path(GetShortPath(Environ(M02.Env_USERPROFILE)) + '/.platformio/penv/Scripts')  # v1.02 (entfallen)
@@ -806,11 +896,18 @@ def __Create_PIO_Build_cmd(Environment, ResultName, ComPort, SrcDir, Mbed=False)
         os.environ[M02.Env_USERPROFILE] = GetShortPath(Environ(M02.Env_USERPROFILE))  # v1.02
     if not __Create_PIO_Build(None, Environment, ResultName, ComPort, SrcDir):               # die Datei platformio.ini mit den aktuellen Einstellungen schreiben  # v1.02
         return ''  # v1.02
-    if Mbed:                                                                                 # Pico ohne Treiber: uebersetzen, in den Bootmodus versetzen, dann auf das Laufwerk RPI-RP2 kopieren (der Anschluss COMn gilt nicht fuer mbed: PlatformIO sucht das Laufwerk selbst)  # v1.44
-        return 'cd .. && pio run -e ' + Environment + ' && ' + Pico_Boot_Command(ComPort) + ' && pio run -t upload -e ' + Environment  # v1.44
-    cmd = 'cd .. && pio run -t upload -e ' + Environment + ' --upload-port ' + ComPort
-    return cmd
+#     if Mbed:                                                                                 # Pico ohne Treiber: uebersetzen, in den Bootmodus versetzen, dann auf das Laufwerk RPI-RP2 kopieren (der Anschluss COMn gilt nicht fuer mbed: PlatformIO sucht das Laufwerk selbst)  # v1.44  # v1.47 (entfallen)
+#         return 'cd .. && pio run -e ' + Environment + ' && ' + Pico_Boot_Command(ComPort) + ' && pio run -t upload -e ' + Environment  # v1.44  # v1.47 (entfallen)
+#     cmd = 'cd .. && pio run -t upload -e ' + Environment + ' --upload-port ' + ComPort  # v1.47 (entfallen)
+#     return cmd  # v1.47 (entfallen)
+    project = os.path.dirname(os.path.abspath(SrcDir.rstrip("/\\")))  # v1.47
+    upload = getattr(PG.global_controller, "execute_upload", True)  # v1.47
+    if Mbed and upload:  # v1.47
+        from headless.headless_upload import UploadPipeline  # v1.47
+        return UploadPipeline((PIO_Command(project, Environment, upload=False, pio=pio), Pico_Boot_Command(ComPort), PIO_Command(project, Environment, upload=True, pio=pio)), project=project)  # v1.47
+    return PIO_Command(project, Environment, port=str(ComPort), upload=upload, pio=pio)  # v1.47
     
+
 _LIB_LINK_SCHEME = [None]  # v1.16
 
 
@@ -2628,7 +2725,8 @@ def Compile_and_Upload_Prog_to_Arduino(InoName, ComPortColumn, BuildOptColumn, S
             PG.global_controller.disconnect()
             #Res = M40.ShellAndWait(CommandStr, 0, vbNormalFocus, PromptUser)
             FastReason = M42.Fallback_Text()  # v1.43: nach einem Rueckfall vom schnellen Upload steht der Grund im Fenster: nicht leeren
-            if type(CommandStr) == str:
+            # if type(CommandStr) == str:  # v1.47 (entfallen)
+            if isinstance(CommandStr, str):  # v1.47: strukturierter PlatformIOJob ist stringkompatibel  # v1.47
                 # Res = PG.dialog_parent.start_ARDUINO_program_cmd(CommandStr,arduino_type=Mode)  # v1.12 (entfallen)
                 Title = StepTitle  # v1.12
                 if Title == '' and HexFile != '':                                              # fertige Datei: nichts wird kompiliert, es dauert nur Sekunden  # v1.12
@@ -2656,7 +2754,9 @@ def Compile_and_Upload_Prog_to_Arduino(InoName, ComPortColumn, BuildOptColumn, S
         # But it brings up excel again after the upload to the Arduino
         # Without this funchion an other program was activated after the upload for some reasons
         #Bring_to_front(hwnd)
-        if (Res == M40.Success) or (Res == M40.Timeout) or (Res == M40.UserBreak):
+#         if (Res == M40.Success) or (Res == M40.Timeout) or (Res == M40.UserBreak):  # v1.47 (entfallen)
+        # if (Res == M40.Success) or (Res == M40.Timeout) or (Res == M40.UserBreak):  # v1.47 (entfallen: Abbruch/Timeout sind kein Upload-Erfolg)
+        if Res == M40.Success:  # v1.47
             pass
         else:
             Failed = True
@@ -2753,6 +2853,77 @@ def GetCPUTypeFromSignature(DeviceSignature, DefaultType='ATMega328P'):
         _fn_return_value = DefaultType
     return _fn_return_value
 
+def Compile_and_Upload_Minimal_ESP32(ctrl, board, port, password, settings):  # v1.47
+    from headless import headless_esp32_ota  # v1.47
+    from _web.web_i18n import tr  # v1.47
+    if not M07.Ensure_Existing_USB_Port(M25.COMPort_COL):  # v1.47: preserve 4.98 port validation  # v1.47
+        return False  # v1.47
+    if not M07.Check_USB_Port_with_Dialog(M25.COMPort_COL):  # v1.47
+        return False  # v1.47
+    raw = str(P01.Cells(M02.SH_VARS_ROW, M25.COMPort_COL)).strip().lstrip("*")  # v1.47
+    port = ("COM" + raw) if raw.isdigit() and os.name == "nt" else raw  # v1.47
+    log = ctrl.weblog  # v1.47
+    log.set_title(tr("Minimale ESP32-Firmware über USB übertragen"))  # v1.47
+    log.delete_text_from_textwindow()  # v1.47
+    log.show()  # v1.47
+    header = None  # v1.47
+    saved = None  # v1.47
+    try:  # v1.47
+        network = headless_esp32_ota.validate_network(settings)  # v1.47
+        # if not ota_header.Create_HeaderFile(HeaderOnly=True):  # v1.47 (entfallen: die Minimale Firmware nimmt keine Daten aus der Tabelle)
+            # raise ValueError(tr("Die Projektkonfiguration konnte nicht erzeugt werden."))  # v1.47 (entfallen)
+        sketch = os.path.join(GetWorkbookPath(), M02.Ino_Dir_LED)  # v1.47
+        header = os.path.join(sketch, "LEDs_AutoProg.h")  # v1.47
+        if os.path.isfile(header):  # v1.47
+            with open(header, "rb") as handle:  # v1.47
+                saved = handle.read()  # v1.47
+        with open(header, "w", encoding="utf-8", newline="\n") as handle:  # nur für diesen Build; danach wird die eigene Konfiguration wiederhergestellt  # v1.47
+            handle.write(headless_esp32_ota.minimal_header())  # v1.47
+        log.add_text_to_textwindow(tr("ESP32-Firmware wird kompiliert …"))  # v1.47
+        pio = None  # v1.47
+        if M28.Is_PlatformIO():  # v1.47
+            pio = Find_PIO()  # v1.47
+            if not Ensure_Git("esp32"):  # v1.47: preserve 4.98 Git installation  # v1.47
+                raise ValueError(tr("git fehlt. Bitte git installieren und den Vorgang wiederholen."))  # v1.47
+            log.add_text_to_textwindow(tr("Build-Umgebung: PlatformIO"))  # v1.47
+            image, partitions = Build_ESP32_Project(  # v1.47
+                sketch, pio, password, log.add_text_to_textwindow,  # v1.47
+                lambda path: Write_PIO_Project("esp32", path),  # v1.47
+                hostname=settings["hostname"], ota=True, network=network,  # v1.47
+            )  # v1.47
+        else:  # v1.47
+            log.add_text_to_textwindow(tr("Build-Umgebung: Arduino Builder"))  # v1.47
+            image, partitions = headless_esp32_ota.build_project(  # v1.47
+                sketch, Find_ArduinoExe(), M02a.Get_Sketchbook_Path(),  # v1.47
+                board, password, log.add_text_to_textwindow,  # v1.47
+                hostname=settings["hostname"], ota=True, network=network,  # v1.47
+            )  # v1.47
+        if ctrl.is_connection_open():  # v1.47
+            ctrl.disconnect()  # v1.47
+        log.add_text_to_textwindow(tr("Firmware wird per USB übertragen …"))  # v1.47
+        if pio:  # v1.47
+            if Upload_ESP32_Project(port, log.add_text_to_textwindow, pio=pio, image=image):  # v1.47
+                raise ValueError(tr("ESP32-Upload über USB fehlgeschlagen."))  # v1.47
+        else:  # v1.47
+            headless_esp32_ota.flash_usb(port, image, partitions, log.add_text_to_textwindow)  # v1.47
+        log.add_text_to_textwindow(tr("Minimale Firmware übertragen. Als Nächstes im Reiter OTA „WLAN über USB einrichten“."), highlight="OK")  # v1.47
+    except ValueError as error:  # v1.47
+        log.add_text_to_textwindow(tr(str(error)), highlight="Error")  # v1.47
+    except (OSError, subprocess.TimeoutExpired):  # v1.47
+        log.add_text_to_textwindow(tr("Build oder Upload konnte nicht abgeschlossen werden."), highlight="Error")  # v1.47
+    finally:  # v1.47
+        if header:  # v1.47
+            try:  # v1.47
+                if saved is not None:  # v1.47
+                    with open(header, "wb") as handle:  # v1.47
+                        handle.write(saved)  # v1.47
+                elif os.path.isfile(header):  # v1.47
+                    os.remove(header)  # v1.47
+            except OSError:  # v1.47
+                pass  # v1.47
+
+
+
 # def Compile_and_Upload_ESP32_Setup(ctrl, board, port, *, host, upload_password, password, hostname, ota, firewall_hint):  # v1.22  # v1.30 (entfallen)
 def Compile_and_Upload_ESP32_Setup(ctrl, board, port, *, host, upload_password, password, hostname, ota, firewall_hint, network_settings=None):  # v1.22  # v1.30
     """Build the active ESP32 project and transfer it using the selected transport."""  # v1.22
@@ -2797,7 +2968,8 @@ def Compile_and_Upload_ESP32_Setup(ctrl, board, port, *, host, upload_password, 
             if not Ensure_Git('esp32'):  # v1.33
                 raise RuntimeError(tr("git fehlt. Bitte git installieren und den Vorgang wiederholen."))  # v1.33
             log.add_text_to_textwindow(tr("Build-Umgebung: PlatformIO"))  # v1.22
-            image, partitions = headless_esp32_ota.build_platformio_project(  # v1.22
+            # image, partitions = headless_esp32_ota.build_platformio_project(  # v1.47 (entfallen)
+            image, partitions = Build_ESP32_Project(  # v1.47
                 sketch, pio, password, log.add_text_to_textwindow,  # v1.22
                 lambda path: Write_PIO_Project("esp32", path),  # v1.22
                 hostname=hostname, ota=ota, network=network,  # v1.22  # v1.30
@@ -2809,19 +2981,42 @@ def Compile_and_Upload_ESP32_Setup(ctrl, board, port, *, host, upload_password, 
                 board, password, log.add_text_to_textwindow,  # v1.22
                 hostname=hostname, ota=ota, network=network,  # v1.22  # v1.30
             )  # v1.22
+        if not getattr(ctrl, "execute_upload", True):  # v1.47
+            log.add_text_to_textwindow(tr("Es wird nur kompiliert, nicht hochgeladen."))  # v1.47
+            return  # v1.47
         if ctrl.is_connection_open():  # v1.22
             ctrl.disconnect()  # v1.22
         if not host:  # v1.22
             log.add_text_to_textwindow(tr("Firmware wird per USB übertragen …"))  # v1.22
-            headless_esp32_ota.flash_usb(port, image, partitions, log.add_text_to_textwindow, pio=pio)  # v1.22
+#             headless_esp32_ota.flash_usb(port, image, partitions, log.add_text_to_textwindow, pio=pio)  # v1.22  # v1.47 (entfallen)
+            # headless_esp32_ota.flash_usb(port, image, partitions, log.add_text_to_textwindow, pio=pio)  # v1.47 (entfallen v1.31)
+            if pio:  # v1.47
+                if Upload_ESP32_Project(port, log.add_text_to_textwindow, pio=pio, image=image):  # v1.47
+                    raise ValueError(tr("ESP32-Upload über USB fehlgeschlagen."))  # v1.47
+            else:  # v1.47: Arduino-Builder bleibt optional  # v1.47
+                headless_esp32_ota.flash_usb(port, image, partitions, log.add_text_to_textwindow)  # v1.47
             log.add_text_to_textwindow(tr("USB-Upload erfolgreich."), highlight="OK")  # v1.22
             # Last_Upload.update(ok=True, host='')  # v1.24  # v1.29 (entfallen)
+            if M42.Active():  # v1.47: preserve 4.98 LittleFS correction in central ESP32 path  # v1.47
+                __Erase_ESP32_Filesystem(port)  # v1.47
             config_ok = not M42.Active() or M42.After_Full_Flash(port)  # v1.29
             Last_Upload.update(ok=config_ok, host='')  # v1.29
             return  # v1.22
         log.add_text_to_textwindow(tr("Firmware wird per WLAN übertragen …"))  # v1.22
-        result, output = headless_esp32_ota.upload(host, upload_password, "LEDs_AutoProg.ino.bin", image, pio=pio)  # v1.22
-        log.add_text_to_textwindow(output)  # v1.22
+#         result, output = headless_esp32_ota.upload(host, upload_password, "LEDs_AutoProg.ino.bin", image, pio=pio)  # v1.22  # v1.47 (entfallen)
+        # result, output = headless_esp32_ota.upload(host, upload_password, "LEDs_AutoProg.ino.bin", image, pio=pio)  # v1.47 (entfallen v1.31)
+        if pio:  # v1.47
+            lines = []  # v1.47
+            def report_upload(line):  # v1.47
+                lines.append(line)  # v1.47
+                log.add_text_to_textwindow(line)  # v1.47
+            result = Upload_ESP32_Project("", report_upload, pio=pio, host=host, password=upload_password, image=image)  # v1.47
+            output = "\n".join(lines)  # v1.47
+        else:  # v1.47
+            result, output = Upload_ESP32_File(host, upload_password, "LEDs_AutoProg.ino.bin", image)  # v1.47
+        # log.add_text_to_textwindow(output)  # v1.47 (entfallen)
+        if not pio:  # v1.47: PlatformIO-Ausgabe wurde bereits fortlaufend angezeigt
+            log.add_text_to_textwindow(output)  # v1.47
         if result and headless_esp32_ota.NO_RESPONSE in output:  # v3.38  # v1.22
             log.add_text_to_textwindow(tr(firewall_hint, port=headless_esp32_ota.HOST_PORT), highlight="Error")  # v1.22
         log.add_text_to_textwindow(  # v1.22

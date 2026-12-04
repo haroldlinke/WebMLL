@@ -1,12 +1,13 @@
-# Datei-Version: 1.15 (2026-11-27) - M42_Dyn_Config.py
+# Datei-Version: 1.16 (2026-12-04) - M42_Dyn_Config.py
 # ----------------------------------------------------------------------------------------------
 # Name:           M42_Dyn_Config.py
 # Path:           proggen/M42_Dyn_Config.py
-# Version:        1.15
-# Last Update:    2026-11-27
-# Author:         Harold Linke, Jürgen Winkler
+# Version:        1.16
+# Last Update:    2026-12-04
+# Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.16 2026-12-04 moosbewohner: Gemeinsamer M08-Upload auf 6.05; Pico-mbed, Fortschrittsanzeige und Originalkorrekturen erhalten.
 #   1.15  2026-11-27  _open_output leert das Ausgabefenster nicht mehr: der Starttext von Setup uebertragen (Vorbereitung des Programms gestartet) blieb sonst nicht stehen. Zeilen mit '# v1.15'
 #   1.14  2026-11-27  Fallback_Text: der Grund fuer den Rueckfall auf das ganze Programm (die Zeilen, die der schnelle Weg ins Ausgabefenster geschrieben hat) geht an M08 und wird nach dem Leeren des Fensters wieder angezeigt. Zeilen mit '# v1.14'
 #   1.13  2026-11-27  Reuse_Connection: ist schon im EFFECT Mode mit demselben Anschluss verbunden, wird die Konfiguration ueber diese Verbindung uebertragen (Try_Config_Only shared), ohne sie zu schliessen und neu zu oeffnen. Zeilen mit '# v1.13'
@@ -116,6 +117,14 @@ def _tools():
                     extra_plat.append(os.path.join(ide, "hardware", "arduino", "avr"))
             except BaseException:                              # noqa: BLE001
                 pass
+        if M28.Is_PlatformIO():  # v1.16
+            try:  # v1.16
+                import proggen.M08_ARDUINO as M08  # v1.16
+                pio_bin, pio_platform = M08.PIO_AVR_Paths()  # v1.16
+                extra_bin.extend(pio_bin)  # v1.16
+                extra_plat.extend(pio_platform)  # v1.16
+            except Exception as error:  # v1.16: bestehende Suchorte bleiben als Rückfall erhalten  # v1.16
+                log.debug("PlatformIO-Werkzeugpfade nicht verfügbar: %s", error)  # v1.16
         tools = DC.find_avr_tools(extra_bin, extra_plat)
         if tools is None:
             try:

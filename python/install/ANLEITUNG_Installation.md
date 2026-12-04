@@ -1,10 +1,16 @@
 # MobaLedLib Studio – Installation und Betrieb
-*Datei-Version: 6.05 (2026-12-03), gilt für Version 6.05*
+*Datei-Version: 6.06 (2026-12-04), gilt für Version 6.05*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
 du bedienst es im Browser (Edge, Chrome, Firefox, Safari). Es ersetzt die bisherige Tk-Version und enthält deren Programmmodule.
 Diese Anleitung gilt für alle vier Systeme. **Eilige lesen nur den Schnellstart.** Wer es genauer wissen will, liest Kapitel 1 und 2 und danach das Kapitel für sein System. Betatester finden eine Checkliste in `install/BETATEST_Checkliste.md`.
+
+## Testbeitrag: gemeinsamer Upload über M08 (Basis 6.05)
+
+Für die LichtMaschine verwenden Programmgenerator, Timeline/Patterngenerator und die ESP32-Erstfirmware denselben Upload-Unterbau. Du bedienst die vorhandenen Schaltflächen wie bisher. Beim ESP32 wählst du weiterhin USB oder WLAN; für WLAN muss die LichtMaschine vorher eingerichtet und erreichbar sein. Nano und Pico werden per USB übertragen.
+
+Beim Pico kann Windows ohne WinUSB den Upload über das Laufwerk verwenden. Die Anzeige nennt das gewählte Verfahren. Nur Kompilieren überträgt nichts. Mit Abbrechen beendest du den laufenden Vorgang. Bitte prüfe die Hardwarefälle in der Betatest-Checkliste, bevor du den Beitrag allgemein einsetzt.
 
 ## Schnellstart für Eilige
 
