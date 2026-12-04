@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Installation und Betrieb
-*Datei-Version: 6.10 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 6.11 (2026-12-04), gilt für Version 6.05*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
@@ -19,6 +19,8 @@ Bilder stehen nach ihrer gespeicherten Reihenfolge mittig unter Spalten 2, 4, 6 
 Die neue Test-Werkzeugleiste zeigt von links nach rechts Timeline übertragen, Timeline abrufen, Timeline simulieren, Timeline löschen, Neue Timeline und Optionen. Übertragen bedeutet Export zum Programmgenerator, Abrufen bedeutet Import von dort. Neue Timeline verwendet wie bisher Neues Blatt: Du benennst eine Kopie der aktuellen Seite. Löschen entfernt nach Rückfrage die gewählte Daten-Timeline; Main und Hilfsseiten bleiben geschützt. Blattauswahl, Bild einfügen und Spezialmodus bedienst du unverändert. Die grünen/roten Pfeile der ersten beiden Schaltflächen sind vorläufig.
 
 Timeline übertragen zeigt den grünen Pfeil nach oben, Timeline abrufen den roten Pfeil nach unten. Die Symbole stammen aus der gelieferten Datei Buttons_TL.png; ihre Größe folgt der Einstellung Icon Größe.
+
+Das Kamera-Plus-Icon Bild einfügen öffnet die Dateiauswahl. Die Bildreihe beginnt unter Spalte 2; weitere Bilder folgen rechts mit Abstand. Rechtsklick auf ein Bild: Bild ersetzen öffnet die Dateiauswahl und behält den Platz; Bild löschen fragt nach und entfernt nur dieses Bild. Die anderen Bilder rücken nach. Die Bilddateien bleiben erhalten.
 
 ## Schnellstart für Eilige
 

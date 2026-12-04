@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.79 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 4.80 (2026-12-04), gilt für Version 6.05*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -25,6 +25,10 @@ Zu prüfen:
 - Bleiben Blattauswahl, Bild einfügen und Spezialmodus erhalten? Bitte Größe, Tooltips, Übersetzungen und Dunkelmodus mitprüfen. Die ersten beiden Symbole sind Platzhalter.
 
 - Zeigt Timeline übertragen nur das grüne und Timeline abrufen nur das rote Symbol? Sind beide Bilder vollständig und bei geänderter Icon Größe passend sichtbar?
+
+- Beginnt die Bildreihe unter Spalte 2? Werden weitere Bilder rechts ohne Überdeckung angefügt?
+- Bietet Rechtsklick Bild ersetzen/Bild löschen? Bleibt beim Ersetzen der Platz erhalten, beim Löschen nur dieses Bild entfernt und bei Abbrechen alles erhalten? Bitte auch dieselbe Datei mehrfach einfügen und nach Neustart prüfen.
+- Öffnet das Kamera-Plus-Icon die ursprüngliche Bildauswahl?
 
 ## 1. Vorher notieren
 

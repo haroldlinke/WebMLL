@@ -1,4 +1,4 @@
-Datei-Version: 1.196 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.197 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,28 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline: Bilder rechts anfügen und einzeln bearbeiten (2026-12-04)
+
+Neue Bilder beginnen unter Schrittspalte 2 und folgen nach rechts. Breite Bilder bekommen mindestens 24 Pixel Abstand, damit sie sich nicht überdecken. Ein Rechtsklick bietet Bild ersetzen und Bild löschen. Ersetzen verwendet den ursprünglichen Upload und behält die Position in der Reihe; Abbrechen oder ein ungültiges Ersatzbild lässt das Original bestehen. Löschen fragt nach und entfernt nur die gewählte Bildinstanz; die Bilddatei bleibt erhalten. Folgende Bilder rücken auf. Das Kamera-Plus-Icon ersetzt den Textknopf Bild einfügen.
+
+Die Fachlogik bleibt unverändert: timeline_pictures ergänzt die originale insert_picture-/sync_pictures-Speicherung, ohne headless_pattgen zu ändern. Mehrfach eingefügte gleiche Dateien erhalten eindeutige Dateiverweise, weil die originale Wiederherstellung sonst nach Dateiname zusammenfasst. Der Upload-Worker arbeitet nur auf dem ursprünglich gewählten Blatt. Symbole werden separat von Änderungspaketen geliefert; zentrale VERSION bleibt 6.05.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.04 | Kontextmenü, Einfügen und Abstände, Kamera-Icon |
+| _web/timeline_pictures.py | 1.00 | Gezieltes Ersetzen/Löschen und append-Reihenfolge |
+| test_timeline_pictures.py | 1.00 | Sechs Tests mit Original-Arbeitsmappe, Persistenz und sieben Sprachen |
+| csv/Web_Languages.csv | Katalog | Bildmenü, Rückfrage und Dateifilter übersetzt |
+| images_btn/Btn_Timeline_Picture.png | Entwurf 2026-12-04 | Kamera-Plus nach Anwenderskizze |
+| install/ANLEITUNG_Installation.md | 6.11 | Bilder bearbeiten |
+| install/BETATEST_Checkliste.md | 4.80 | Bildinstanzen und Abbrechen prüfen |
+| TIMELINE_V37.md | 1.04 | Bedienung und Prüfung |
+| HOC_intern.md / HOC_Anwender.md | 1.197 / 1.202 | Beitrag dokumentiert |
+
+Geprüft: 31 Timeline-Tests unter Windows und Debian erfolgreich. Einfügen in Reihenfolge, Ersetzen des mittleren Bilds, gezieltes Löschen mehrfach gleicher Dateien, Wiederherstellung aus persistenten Bilddaten, fehlgeschlagener Ersatz und veraltete Ziele; echter Übersetzer DE/EN/NL/FR/IT/ES/DA. Browser mit isolierten Daten: Kamera-Icon, zwei Bilder unter der Tabelle, Kontextmenü, Löschrückfrage samt Abbrechen und Ersatz-Dateiauswahl samt Abbrechen geprüft. Syntax und Prüflisten sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 56 kombinierten Timeline-/M08-Tests; M08 unverändert und VM-Dienst erreichbar.
+
+Nicht geprüft: echter Datei-Upload und bestätigte Löschung im Browser, vollständiger PCF-Bildrundlauf, Touch/iPad und alle Bildgrößen/-sammlungen. Kein Hardware-/Firmwareeingriff; M08 unverändert.
 
 ## Timeline-Symbole aus Buttons_TL.png (2026-12-04)
 
@@ -23,7 +45,7 @@ Die vom Anwender gelieferte Datei ersetzt die zwei Platzhalter: grüner Pfeil = 
 | TIMELINE_V37.md | 1.03 | Symbolstand beschrieben |
 | HOC_intern.md / HOC_Anwender.md | 1.196 / 1.201 | Änderung dokumentiert |
 
-Symbole werden gemäß Briefing separat vom kleinen und kumulativen Änderungspaket geliefert. Geprüft: 25 Timeline-Tests unter Windows erfolgreich; Symboldateien und Funktionszuordnung sind enthalten. Syntax und Prüfliste werden bei Installation geprüft. Nicht erneut geprüft: Browserdarstellung, alle Symbolgrößen, Dunkelmodus und Touch. Keine Hardwareänderung.
+Symbole werden gemäß Briefing separat vom kleinen und kumulativen Änderungspaket geliefert. Geprüft: 25 Timeline-Tests unter Windows erfolgreich; Symboldateien und Funktionszuordnung sind enthalten. Syntax und Prüflisten sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 56 kombinierten Timeline-/M08-Tests; M08 unverändert und VM-Dienst erreichbar. Nicht erneut geprüft: Browserdarstellung, alle Symbolgrößen, Dunkelmodus und Touch. Keine Hardwareänderung.
 
 ## Timeline v37: Testversion der Werkzeugleiste (2026-12-04)
 

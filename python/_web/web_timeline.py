@@ -1,18 +1,22 @@
-# Datei-Version: 1.03 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.04 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.03
+# Version: 1.04
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.04 2026-12-04 moosbewohner: Neue Bilder rechts anfügen; Kontextmenü zum Löschen und Ersetzen.
 #   1.03 2026-12-04 moosbewohner: Gelieferte Timeline-Symbole als unveränderte Bilddatei, linker/rechter Ausschnitt.
 #   1.02 2026-12-04 moosbewohner: Test-Werkzeugleiste mit sechs Timeline-Aktionen und ursprünglicher Bedienung.
 #   1.01 2026-12-04 moosbewohner: Bilder wie bisher unter Spalten 2, 4, 6 usw. verankert; gemeinsamer horizontaler Bildlauf.
 #   1.00 2026-12-04 moosbewohner: Timeline v37 an die originale Pattern-Arbeitsmappe angebunden.
 from copy import deepcopy  # v1.00
+from functools import partial  # v1.04
 from pathlib import Path  # v1.02
 from _web import web_toolbar  # v1.02
+from _web import web_dialogs  # v1.04
+from _web.timeline_pictures import insert_picture, delete_picture  # v1.04
 import logging  # v1.00
 from nicegui import ui  # v1.00
 from _web import web_pattgen  # v1.00
@@ -26,7 +30,9 @@ def picture_layout(shapes, prefix=312, step_width=66):  # v1.01
     """Bilder nach ihrer gespeicherten Reihenfolge unter Spalten 2, 4, 6 usw.; Größen bleiben erhalten."""  # v1.01
     pictures=sorted((dict(p) for p in shapes if p.get('kind')=='pic'),key=lambda p:p.get('x',0))  # v1.01
     for index,picture in enumerate(pictures):  # v1.01
-        picture['x']=prefix+step_width*(1.5+2*index)-picture['w']/2  # v1.01
+#         picture['x']=prefix+step_width*(1.5+2*index)-picture['w']/2  # v1.01  # v1.04 (entfallen)
+        anchor=prefix+step_width*(1.5+2*index)-picture['w']/2  # v1.04
+        picture['x']=max(anchor,pictures[index-1]['x']+pictures[index-1]['w']+24) if index else anchor  # v1.04
         picture['y']=0  # v1.01
     return pictures  # v1.01
 
@@ -77,7 +83,8 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
                         with button:  # v1.02
                             self.placeholder_icons.append(ui.icon(icon,color=color).style('order:-1'))  # v1.02
                 self.apply_toolbar_size()  # v1.02
-                ui.button('Bild einfügen',on_click=self.on_insert_picture).props('outline dense no-caps')  # v1.00
+#                 ui.button('Bild einfügen',on_click=self.on_insert_picture).props('outline dense no-caps')  # v1.00  # v1.04 (entfallen)
+                web_toolbar.build_tool_button(ui,'Btn_Timeline_Picture.png',tr('Bild einfügen').replace(' ','\n',1),tr('Bild einfügen'),self.on_insert_picture,str(directory/'images_btn'),str(directory/'images'),self.toolbar_icons,self.toolbar_labels)  # v1.04
                 ui.button('Spezialmodus',on_click=self.special_mode).props('outline dense no-caps')  # v1.00
             self.desc_expansion=ui.expansion('Beschreibung',icon='info').props('dense').classes('w-full')  # v1.00
             with self.desc_expansion:  # v1.00
@@ -211,7 +218,41 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
         with ui.element('div').classes('mll-timeline-pictures').style(f'position:relative;margin-top:24px;width:{width}px;height:{height}px;flex-shrink:0'):  # v1.01
             for pic in pictures:  # v1.01
                 x,w,h=pic['x'],pic['w'],pic['h']  # v1.01
-                ui.image(pic['url']).style(f'position:absolute;left:{x}px;top:0;width:{w}px;height:{h}px').props('fit=contain no-spinner')  # v1.01
+#                 ui.image(pic['url']).style(f'position:absolute;left:{x}px;top:0;width:{w}px;height:{h}px').props('fit=contain no-spinner')  # v1.01  # v1.04 (entfallen)
+                shapes=sorted((shape for shape in self.page.pictures_of(self.ws) if getattr(shape,'Visible',True) is not False and web_pattgen.picture_url(str(shape.Name))==pic['url']),key=lambda shape:float(shape.Left))  # v1.04
+                occurrence=sum(1 for previous in pictures[:pictures.index(pic)] if previous['url']==pic['url'])  # v1.04
+                shape=shapes[occurrence] if occurrence<len(shapes) else None  # v1.04
+                with ui.image(pic['url']).style(f'position:absolute;left:{x}px;top:0;width:{w}px;height:{h}px').props('fit=contain no-spinner'):  # v1.04
+                    if shape is not None:  # v1.04
+                        with ui.context_menu():  # v1.04
+                            ui.menu_item(tr('Bild ersetzen'),on_click=partial(self.edit_picture,shape))  # v1.04
+                            ui.menu_item(tr('Bild löschen'),on_click=partial(self.remove_picture,shape))  # v1.04
+
+    async def on_insert_picture(self):  # v1.04
+        await self.edit_picture()  # v1.04
+
+    async def edit_picture(self, picture=None):  # v1.04
+        target=self.ws  # v1.04
+        def worker(ws):  # v1.04
+            if ws is not target:  # v1.04
+                return  # v1.04
+            if picture is not None and not any(s is picture for s in self.page.pictures_of(ws)):  # v1.04
+                return  # v1.04
+            path=web_dialogs.web_askopenfilename(title=tr('Bild ersetzen') if picture is not None else tr('Bild einfügen (PNG oder JPG)'),filetypes=[(tr('Bilder'),'*.png *.jpg *.jpeg')])  # v1.04
+            if path and self.ws is target:  # v1.04
+                insert_picture(self.page,ws,path,replace=picture)  # v1.04
+        await self.action(worker)  # v1.04
+
+    async def remove_picture(self, picture):  # v1.04
+        if self.busy:  # v1.04
+            return  # v1.04
+        target=self.ws  # v1.04
+        if not await self.confirm(tr('Dieses Bild löschen?')):  # v1.04
+            return  # v1.04
+        if self.ws is not target:  # v1.04
+            return  # v1.04
+        await self.action(lambda ws:delete_picture(self.page,ws,picture) if ws is target else None)  # v1.04
+
 
 def build(ctrl,page,grid_scale,offer_download=None):  # v1.00
     return TimelineView(ctrl,page,grid_scale,offer_download)  # v1.00

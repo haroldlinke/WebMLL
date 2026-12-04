@@ -1,9 +1,19 @@
-Datei-Version: 1.201 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.202 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline: Bilder einzeln bearbeiten (2026-12-04)
+
+Neue Funktionen:
+- Das Kamera-Plus-Icon fügt Bilder ab Spalte 2 unter der LED-Tabelle nach rechts ein.
+- Rechtsklick auf ein Bild bietet Bild ersetzen und Bild löschen mit Rückfrage.
+
+Korrekturen:
+- Breite Bilder überdecken sich nicht; Ersetzen behält den Platz, Löschen lässt die übrigen Bilder nachrücken.
+- Mehrfach eingefügte gleiche Bilder bleiben bei der Wiederherstellung getrennt erhalten.
 
 ## Timeline: gelieferte Symbole (2026-12-04)
 
