@@ -1,4 +1,4 @@
-Datei-Version: 1.198 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.199 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,23 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline: interne Hilfsblätter nicht anbieten (2026-12-04)
+
+Ursache: Die geerbte Blattauswahl beachtet ShowHiddentables und ergänzt das aktive Blatt immer. Bei eingeschalteter Anzeige wurden dadurch PG-Temp, Languages, Goto_Activation_Entries, Special_Mode_Dlg, Par_Description und Named_Ranges angeboten. Die Timeline interpretiert diese fremden Tabellen als Pattern-Daten; das führt unter anderem zum int-Konvertierungsfehler beim Hilfetext für Goto.
+
+Die Timeline verwendet jetzt die originale data_sheets-Erkennung plus Main, unabhängig von ShowHiddentables. Die Originaldaten und die globale Einstellung bleiben erhalten. Eine veraltete Auswahl wird vor Aktivierung abgefangen; show, goto_sheet und reload_editor wechseln bei einem Hilfsblatt zum ersten Datenblatt bzw. Main. Das Original web_pattgen bleibt unverändert.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.06 | Auswahl filtern und ungültige Ziele abfangen |
+| test_timeline_toolbar.py | 1.02 | Drei Regressionstests für Hilfsblätter und veraltete Auswahl |
+| install/ANLEITUNG_Installation.md | 6.13 | Auswahl enthält nur Timeline-Blätter und Main |
+| install/BETATEST_Checkliste.md | 4.82 | Verhalten bei ShowHiddentables prüfen |
+| TIMELINE_V37.md | 1.06 | Blattauswahl dokumentiert |
+| HOC_intern.md / HOC_Anwender.md | 1.199 / 1.204 | Fehler und Korrektur dokumentiert |
+
+Geprüft: 34 Timeline-Tests unter Windows erfolgreich, einschließlich echter Arbeitsmappe und Auswahlmethoden mit eingeschalteter ShowHiddentables-Einstellung. Syntax und Prüflisten werden bei Installation geprüft. Nicht erneut geprüft: alle importierten Blattnamen, Browser-Auswahl und Touch. Keine neuen UI-Texte, Firmware- oder M08-Änderungen.
 
 ## Timeline: Einfüge-Icon folgt der Bildreihe (2026-12-04)
 

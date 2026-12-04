@@ -1,9 +1,18 @@
-Datei-Version: 1.203 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.204 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline: Hilfsblätter ausgeblendet (2026-12-04)
+
+Neue Funktionen:
+- Keine.
+
+Korrekturen:
+- Die Blattauswahl enthält nur Main und echte Timeline-Blätter. Interne Hilfsblätter werden auch bei eingeschalteter Anzeige versteckter Tabellen nicht angeboten.
+- Eine alte Hilfsblatt-Auswahl wird abgefangen, bevor der Editor sie als Timeline einliest.
 
 ## Timeline: Kamera-Plus unter der Tabelle (2026-12-04)
 

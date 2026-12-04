@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Installation und Betrieb
-*Datei-Version: 6.12 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 6.13 (2026-12-04), gilt für Version 6.05*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
@@ -23,6 +23,8 @@ Timeline übertragen zeigt den grünen Pfeil nach oben, Timeline abrufen den rot
 Das Kamera-Plus-Icon Bild einfügen öffnet die Dateiauswahl. Die Bildreihe beginnt unter Spalte 2; weitere Bilder folgen rechts mit Abstand. Rechtsklick auf ein Bild: Bild ersetzen öffnet die Dateiauswahl und behält den Platz; Bild löschen fragt nach und entfernt nur dieses Bild. Die anderen Bilder rücken nach. Die Bilddateien bleiben erhalten.
 
 Das Kamera-Plus steht ohne Beschriftung unter der LED-Tabelle: zunächst mittig unter Spalte 2, danach rechts hinter dem zuletzt eingefügten Bild. Klicke dort, um das nächste Bild einzufügen. Nach dem Löschen rückt das Icon mit der Bildreihe zurück.
+
+Die Auswahl Blatt zeigt Main und deine Timeline-Blätter. Interne Hilfsblätter werden hier auch bei eingeschalteter Anzeige versteckter Tabellen nicht angeboten.
 
 ## Schnellstart für Eilige
 

@@ -1,11 +1,12 @@
-# Datei-Version: 1.01 (2026-12-04) - test_timeline_toolbar.py
+# Datei-Version: 1.02 (2026-12-04) - test_timeline_toolbar.py
 # Name: test_timeline_toolbar.py
 # Path: test_timeline_toolbar.py
-# Version: 1.01
+# Version: 1.02
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.02 2026-12-04 moosbewohner: Hilfsblätter und veraltete Blattauswahl abfangen.
 #   1.01 2026-12-04 moosbewohner: Gelieferte Symbole statt Platzhalter und vorhandene Bilddateien prüfen.
 #   1.00 2026-12-04 moosbewohner: Reihenfolge, bestehende Funktionen, Löschrückfrage und Übersetzungen geprüft.
 import ast  # v1.00
@@ -87,6 +88,34 @@ class DeleteTests(unittest.IsolatedAsyncioTestCase):  # v1.00
         view.confirm.side_effect=change_selection  # v1.00
         await delete_method()(view)  # v1.00
         view.page.delete_sheet.assert_not_called()  # v1.00
+
+class SheetSelectionTests(unittest.IsolatedAsyncioTestCase):  # v1.02
+    def make_view(self):  # v1.02
+        from _web.web_timeline import TimelineView  # v1.02
+        main=SimpleNamespace(Name='Main')  # v1.02
+        data=SimpleNamespace(Name='Signal 1')  # v1.02
+        view=object.__new__(TimelineView)  # v1.02
+        view.page=SimpleNamespace(find_sheet=lambda name:main if name=='Main' else None,data_sheets=lambda:[data],first_sheet=lambda:data)  # v1.02
+        view.ws=main;view.selection=SimpleNamespace(value='Goto_Activation_Entries',update=Mock())  # v1.02
+        view.ctrl=SimpleNamespace(getConfigData=lambda key:True)  # v1.02
+        return view  # v1.02
+
+    def test_helpers_remain_hidden_even_when_show_hidden_is_enabled(self):  # v1.02
+        view=self.make_view()  # v1.02
+        self.assertEqual(view.visible_names(),['Main','Signal 1'])  # v1.02
+        for helper in ['PG-Temp','Languages','Goto_Activation_Entries','Special_Mode_Dlg','Par_Description','Named_Ranges']:  # v1.02
+            self.assertNotIn(helper,view.visible_names())  # v1.02
+
+    async def test_stale_helper_selection_does_not_open_or_parse_sheet(self):  # v1.02
+        view=self.make_view()  # v1.02
+        await view.on_sheet_tab(SimpleNamespace(value='Goto_Activation_Entries'))  # v1.02
+        self.assertEqual(view.ws.Name,'Main');self.assertEqual(view.selection.value,'Main')  # v1.02
+        view.selection.update.assert_called_once()  # v1.02
+
+    def test_current_helper_is_not_added_back_to_choices(self):  # v1.02
+        view=self.make_view();view.ws=SimpleNamespace(Name='Languages')  # v1.02
+        self.assertEqual(view.visible_names(),['Main','Signal 1'])  # v1.02
+
 
 if __name__=='__main__':  # v1.00
     unittest.main()  # v1.00

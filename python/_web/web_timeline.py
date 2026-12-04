@@ -1,11 +1,12 @@
-# Datei-Version: 1.05 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.06 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.05
+# Version: 1.06
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.06 2026-12-04 moosbewohner: Hilfsblätter unabhängig von ShowHiddentables ausblenden; ungültige Auswahl abfangen.
 #   1.05 2026-12-04 moosbewohner: Einfüge-Icon ohne Text unter Spalte 2 bzw. hinter dem letzten Bild.
 #   1.04 2026-12-04 moosbewohner: Neue Bilder rechts anfügen; Kontextmenü zum Löschen und Ersetzen.
 #   1.03 2026-12-04 moosbewohner: Gelieferte Timeline-Symbole als unveränderte Bilddatei, linker/rechter Ausschnitt.
@@ -99,6 +100,8 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
             return  # v1.00
         self._applying=True  # v1.00
         try:  # v1.00
+            if self.ws.Name not in self.visible_names():  # v1.06
+                self.ws=self.page.first_sheet()  # v1.06
             self.apply_toolbar_size()  # v1.02
             self.update_description()  # v1.00
             self.previous=read_pattern(self.page,self.ws)  # v1.00
@@ -134,9 +137,30 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
             self._applying=False  # v1.00
 
     def show(self,ws=None):  # v1.00
+        candidate=ws if ws is not None else self.ws  # v1.06
+        if candidate.Name not in self.visible_names():  # v1.06
+            ws=self.page.first_sheet()  # v1.06
         super().show(ws)  # v1.00
         if self.editor is not None:  # v1.00
             self.reload_editor()  # v1.00
+
+    def visible_names(self):  # v1.06
+        main=self.page.find_sheet('Main')  # v1.06
+        return ([main.Name] if main is not None else [])+[ws.Name for ws in self.page.data_sheets()]  # v1.06
+
+    async def on_sheet_tab(self, event):  # v1.06
+        if event.value not in self.visible_names():  # v1.06
+            if hasattr(self,'selection'):  # v1.06
+                self.selection.value=self.ws.Name if self.ws.Name in self.visible_names() else self.page.first_sheet().Name  # v1.06
+                self.selection.update()  # v1.06
+            return  # v1.06
+        await super().on_sheet_tab(event)  # v1.06
+
+    async def goto_sheet(self, ws):  # v1.06
+        if ws is None or ws.Name not in self.visible_names():  # v1.06
+            ws=self.page.first_sheet()  # v1.06
+        await super().goto_sheet(ws)  # v1.06
+
 
     async def select_sheet(self,event):  # v1.00
         if self._applying:  # v1.00
