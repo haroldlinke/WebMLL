@@ -1,12 +1,13 @@
-# Datei-Version: 1.10 (2026-11-25) - web_esp32_ota.py
+# Datei-Version: 1.14 (2026-12-04) - web_esp32_ota.py
 # ----------------------------------------------------------------------------------------------
 # Name:           web_esp32_ota.py
 # Path:           _web/web_esp32_ota.py
-# Version:        1.10
-# Last Update:    2026-11-25
-# Author:         Harold Linke, Jürgen Winkler (Beitrag des Fork-Entwicklers, uebernommen in 3.37)
+# Version:        1.14
+# Last Update:    2026-12-04
+# Author:         Harold Linke, Jürgen Winkler (Beitrag des Fork-Entwicklers, uebernommen in 3.37), moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.14 2026-12-04 moosbewohner: Gemeinsamer M08-Upload auf 6.05; Pico-mbed, Fortschrittsanzeige und Originalkorrekturen erhalten.
 #   1.10  2026-11-25  settings_panel() gibt den Haken 'WLAN am ESP32 aktivieren' zurueck (Optionen: WLAN-Anzeigen auf dem Display nur mit WLAN). Zeilen mit '# v1.10'
 #   1.09  2026-11-24  Hilfe-Adresse im neuen Namensraum des Wikis
 #   1.08  2026-11-23  Adresse fuer WebMLL: die Adresse dieses Rechners wird abgelehnt (Verwechslung mit der IP des ESP32), bei fester IP gilt dann die IP des ESP32; Hinweistext
@@ -98,8 +99,10 @@ def open_dialog(*, pio=None):
         status.set_text(tr("WLAN-Übertragung läuft …"))
         output.set_text("")
         try:
+            from proggen import M08_ARDUINO as M08  # v1.14
             code, log = await run.io_bound(
-                headless_esp32_ota.upload, host.value, password.value or "", *image, pio=pio,
+                # headless_esp32_ota.upload, host.value, password.value or "", *image, pio=pio,  # v1.14 (entfallen)
+                M08.Upload_ESP32_File, host.value, password.value or "", *image, pio=pio,  # v1.14
             )
             status.set_text(tr("Firmware übertragen.") if code == 0 else tr("OTA-Upload fehlgeschlagen."))
             output.set_text(log + ((chr(10) + tr(HINT_FIREWALL, port=headless_esp32_ota.HOST_PORT)) if code and headless_esp32_ota.NO_RESPONSE in log else ""))
@@ -132,7 +135,8 @@ def open_dialog(*, pio=None):
     dialog.open()
 
 
-async def ask_target(address="", *, allow_usb=False, connect=False, saved_password=""):
+# async def ask_target(address="", *, allow_usb=False, connect=False, saved_password=""):  # v1.14 (entfallen)
+async def ask_target(address="", *, allow_usb=False, connect=False, saved_password="", usb_targets=None, on_usb=None):  # v1.14
     title = "ESP32 verbinden" if connect else "ESP32-Setup übertragen"
     with ui.dialog() as dialog, ui.card().classes("w-[480px] max-w-full"):
         ui.label(title).classes("text-h6")

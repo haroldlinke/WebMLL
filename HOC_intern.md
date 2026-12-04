@@ -1,4 +1,4 @@
-Datei-Version: 1.191 (2026-12-03) - HOC_intern.md
+Datei-Version: 1.192 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,44 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Beitrag M08 auf Original 6.05 (2026-12-04)
+
+Basis: Original-Release V3.6.0-6.05 und Git 468870b91f8c434ee4b82669f3e6445896b07282 wurden abgeglichen. Der Beitrag wird neu auf diesem Stand aufgebaut; die zentrale Programmvariable VERSION bleibt unverändert bei 6.05. Die Dateiversionen kennzeichnen ausschließlich den Beitrag.
+
+Ursache: Programmgenerator, ESP32-WLAN und Minimalfirmware besaßen unterschiedliche Build- und Prozesswege. Die bisherige M08-Fassung basierte auf einem älteren Original und konnte die neuen Pico- und Fortschrittskorrekturen noch nicht berücksichtigen.
+
+Umsetzung: M08 erzeugt die PlatformIO-Aufträge für Nano alt/neu/Full, Uno, Pico und ESP32. Programmgenerator, Timeline/Patterngenerator und ESP32-Einrichtung verwenden denselben Prozessunterbau. Die USB-Anschlüsse kommen weiterhin aus der originalen M07-Erkennung; der gespeicherte WLAN-Hostname ergänzt die Auswahl, die vertrauten USB/WLAN-Schaltflächen bleiben bestehen. Die optionale Arduino-Entwicklungsumgebung und vorgefertigte Nano-HEX-Dateien bleiben unterstützt.
+
+Erhaltene Originalkorrekturen: Boards-Verzeichnis für NanoFull unter Linux; Pico mit WinUSB/picotool oder ohne WinUSB über mbed; erneute Pico-Erkennung anhand Seriennummer/Location; schnelle Konfiguration über eine vorhandene passende EFFECT-Verbindung; sichtbarer Grund beim Rückfall auf vollständigen Upload; PlatformIO-Kernordner einschließlich C:\.platformio; rohe Fortschrittsausgabe mit read1, UTF-8, ANSI und Wagenrücklauf. Bei Pico/mbed werden Build, Bootmodus und Upload nacheinander ausgeführt, ohne COM-Port beim Laufwerksupload. Nur Kompilieren startet keinen Bootmodus und keinen Upload.
+
+Abbruch und Zeitüberschreitung beenden den Prozessbaum und melden keinen erfolgreichen Upload. Ein Abbruch zwischen Pico-Schritten verhindert den nächsten Schritt. ESP32-USB und WLAN verwenden denselben Build, mit vorübergehender Protokollkonfiguration und nobuild ohne automatische Bereinigung der fertigen Firmware. Passwörter werden nicht in die Befehlszeile geschrieben und in der Ausgabe maskiert. Gespeichertes ESP32-WLAN wird nach fehlgeschlagenem Start erneut versucht.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| proggen/M08_ARDUINO.py | 1.47 | Gemeinsame Build-/Uploadadapter, Minimalfirmware und Pico-Schrittkette |
+| headless/headless_upload.py | 1.06 | Gemeinsame Prozessausführung, Fortschritt, Abbruch, Protokoll und Pfade |
+| headless/headless_esp32_ota.py | 1.20 | Quellen-/Werkzeugadapter an den gemeinsamen Unterbau |
+| mlpyproggen/Prog_Generator.py | 1.16 | Gemeinsame Ausführung; Originalfehler- und Fortschrittsbehandlung erhalten |
+| proggen/M07_COM_Port.py | 1.23 | Gemeinsame USB-/WLAN-Zielliste über Originalerkennung |
+| proggen/M42_Dyn_Config.py | 1.16 | AVR-Werkzeugpfade aus M08 für schnelle Konfiguration |
+| _web/web_esp32_ota.py | 1.14 | USB-Auswahl im bestehenden WLAN/USB-Dialog |
+| webmobaledlib.py | 6.06 | Oberfläche delegiert Minimalfirmware an M08; VERSION bleibt 6.05 |
+| LEDs_AutoProg/ESP32Extensions.h | 1.05 | WLAN-Wiederverbindung mit gespeicherten Zugangsdaten |
+| csv/Web_Languages.csv | Katalog | Neue Meldungen in DE/EN/NL/FR/IT/ES/DA |
+| test_m08_upload.py | 1.06 | Gemeinsamer Ablauf, Prozessabbruch, Maskierung, Pico-Kette und Übersetzungen |
+| test_esp32_build_directory.py | 1.07 | Abweichende Build-/Paketpfade und Quelldateien |
+| test_dyn_config_wlan.py | 1.12 | Konfigurationsübertragung und Rückverbindung |
+| test_pico_driver.py | 1.01 | Original-Pico-Tests an strukturierte Aufträge angepasst; nur kompilieren |
+| install/ANLEITUNG_Installation.md | 6.06 | Hinweis zum gemeinsamen Upload |
+| install/BETATEST_Checkliste.md | 4.75 | Hardware-Prüfmatrix für den Beitrag |
+| HOC_intern.md / HOC_Anwender.md | 1.192 / 1.197 | Dokumentation dieses Beitrags |
+
+Prüfung: Windows: 140 Softwaretests erfolgreich; echter Backend-Start mit frischem Datenordner erfolgreich. Enthalten sind reale Kindprozesse für Ausgabe, Argumente mit Leerzeichen/Umlauten, Abbruch und Zeitüberschreitung; Hardwarezugriffe in Tests sind ersetzt. Der echte Übersetzer wurde für alle sieben Sprachen ausgeführt. Debian: 139 Tests erfolgreich (7 plattformbedingte Auslassungen), Backend-Start mit frischem Datenordner erfolgreich. Der einzelne Windows-Laufwerkstest wurde wie unten beschrieben nur unter Windows gewertet. Paketprüfung siehe M08_UPLOAD_6.05.md.
+
+Nicht geprüft: echte Uploads und Wiederverbindungen an Nano, Pico und ESP32; WLAN-Einrichtung, Firewall und Bootloader an Hardware; macOS und Raspberry Pi; Browser-/Tablet-Bedienung. Ein Windows-Laufwerks-Simulationstest des unveränderten Originals (`test_windows_drive_folder_wins_when_present`) ist unter Linux nicht portabel (os.path statt ntpath); dieser einzelne Fall wird nur unter Windows gewertet. Die übrigen Linux-Tests laufen nativ auf Debian.
+
+Die Prüfliste wird für die Testinstallation und Änderungspakete neu erstellt. Sie ist kein Teil des Quellcodebeitrags; die Release-Metadaten führt der Maintainer. Mehrzeilige erzeugte Firmwaretexte bleiben unverändert, statt Versionskommentare in ihre Nutzdaten einzufügen.
 
 ## 6.05 (2026-12-03): Korrektur zu 6.04: Parameternamen MinHue und MaxHue
 
