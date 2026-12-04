@@ -1,4 +1,4 @@
-Datei-Version: 1.07 (2026-12-04) - TIMELINE_V37.md
+Datei-Version: 1.08 (2026-12-04) - TIMELINE_V37.md
 Gilt für Original-Version 6.05 (2026-12-03)
 
 # Timeline-Editor v37 in WebMLL
@@ -14,6 +14,10 @@ Die Ergebnisanzeige stammt aus der Originalberechnung. Bestehende, nicht dargest
 Die sechs Aktionen stehen in der gewünschten Reihenfolge: Timeline übertragen (Export zu ProgGen), Timeline abrufen (Import von ProgGen), Timeline simulieren (Test Pattern), Timeline löschen, Neue Timeline (bisheriges Neues Blatt) und Optionen. Neue Timeline bleibt eine benannte Kopie der aktuellen Seite. Blattauswahl, Bild einfügen und Spezialmodus bleiben unverändert. Vorläufige grüne/rote Pfeile ersetzen die noch nicht endgültigen ersten beiden Symbole; die anderen vier sind vorhandene Originalsymbole. Die Originalfunktion für Werkzeugschaltflächen und PGIconSize werden wiederverwendet. Löschen erfordert Bestätigung und schützt Main/Hilfsseiten.
 
 25 Timeline-/Werkzeugleisten-Tests unter Windows erfolgreich. Im Browser wurden Symbolanzeige, Neue Timeline, Simulation und Abbrechen der Löschrückfrage geprüft; eine echte Löschung wurde im Browser nicht ausgeführt. Neue Texte sind in allen sieben Sprachen vorhanden. Auch unter Debian sind alle 25 Tests erfolgreich. Syntax und Paketprüfliste sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 50 kombinierten Timeline-/M08-Tests; M08 bleibt unverändert.
+
+## Bedienung 1.08
+
+Blattreiter stehen unter dem Editor; oben entfällt die Blattauswahl. Die Blattanzeige folgt wieder der Originaleinstellung zum Ein-/Ausblenden. Spezialmodus und der Löschbereich unter Optionen entfallen, Timeline löschen und Bild-Kontextmenüs bleiben erhalten. 34 Tests sowie Blattwechsel und bereinigter Optionsdialog im Browser geprüft.
 
 ## Bildskalierung 1.07
 

@@ -1,9 +1,18 @@
-Datei-Version: 1.205 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.206 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline: Blattreiter unten (2026-12-04)
+
+Neue Funktionen:
+- Timelines werden über die Blattreiter unten ausgewählt, wie im Programmgenerator.
+
+Korrekturen:
+- Die Blattanzeige folgt wieder der vorhandenen Einstellung zum Ein-/Ausblenden.
+- Spezialmodus und der Löschbereich unter Optionen entfallen; Timeline löschen und die Bild-Kontextmenüs bleiben erhalten.
 
 ## Timeline: Bildbreite an Spalten angepasst (2026-12-04)
 

@@ -1,11 +1,12 @@
-# Datei-Version: 1.02 (2026-12-04) - test_timeline_toolbar.py
+# Datei-Version: 1.03 (2026-12-04) - test_timeline_toolbar.py
 # Name: test_timeline_toolbar.py
 # Path: test_timeline_toolbar.py
-# Version: 1.02
+# Version: 1.03
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.03 2026-12-04 moosbewohner: Regression der ungültigen Auswahl auf Blattreiter umstellen.
 #   1.02 2026-12-04 moosbewohner: Hilfsblätter und veraltete Blattauswahl abfangen.
 #   1.01 2026-12-04 moosbewohner: Gelieferte Symbole statt Platzhalter und vorhandene Bilddateien prüfen.
 #   1.00 2026-12-04 moosbewohner: Reihenfolge, bestehende Funktionen, Löschrückfrage und Übersetzungen geprüft.
@@ -95,27 +96,40 @@ class SheetSelectionTests(unittest.IsolatedAsyncioTestCase):  # v1.02
         main=SimpleNamespace(Name='Main')  # v1.02
         data=SimpleNamespace(Name='Signal 1')  # v1.02
         view=object.__new__(TimelineView)  # v1.02
-        view.page=SimpleNamespace(find_sheet=lambda name:main if name=='Main' else None,data_sheets=lambda:[data],first_sheet=lambda:data)  # v1.02
-        view.ws=main;view.selection=SimpleNamespace(value='Goto_Activation_Entries',update=Mock())  # v1.02
+#         view.page=SimpleNamespace(find_sheet=lambda name:main if name=='Main' else None,data_sheets=lambda:[data],first_sheet=lambda:data)  # v1.03 (entfallen)
+        helper=SimpleNamespace(Name='Goto_Activation_Entries')  # v1.03
+        view.page=SimpleNamespace(find_sheet=lambda name:main if name=='Main' else None,data_sheets=lambda:[data],first_sheet=lambda:data,workbook=SimpleNamespace(sheets=[main,data,helper]),visible_sheets=lambda hidden:[main,data,helper] if hidden else [main,data])  # v1.03
+#         view.ws=main;view.selection=SimpleNamespace(value='Goto_Activation_Entries',update=Mock())  # v1.02  # v1.03 (entfallen)
+        view.ws=main;view.sheet_tabs=SimpleNamespace(set_value=Mock())  # v1.03
         view.ctrl=SimpleNamespace(getConfigData=lambda key:True)  # v1.02
         return view  # v1.02
 
-    def test_helpers_remain_hidden_even_when_show_hidden_is_enabled(self):  # v1.02
-        view=self.make_view()  # v1.02
-        self.assertEqual(view.visible_names(),['Main','Signal 1'])  # v1.02
-        for helper in ['PG-Temp','Languages','Goto_Activation_Entries','Special_Mode_Dlg','Par_Description','Named_Ranges']:  # v1.02
-            self.assertNotIn(helper,view.visible_names())  # v1.02
+    def test_sheet_visibility_follows_original_show_hidden_setting(self):  # v1.03
+        view=self.make_view()  # v1.03
+        self.assertEqual(view.visible_names(),['Main','Signal 1','Goto_Activation_Entries'])  # v1.03
+        view.ctrl.getConfigData=lambda key:False  # v1.03
+        self.assertEqual(view.visible_names(),['Main','Signal 1'])  # v1.03
 
     async def test_stale_helper_selection_does_not_open_or_parse_sheet(self):  # v1.02
         view=self.make_view()  # v1.02
         await view.on_sheet_tab(SimpleNamespace(value='Goto_Activation_Entries'))  # v1.02
-        self.assertEqual(view.ws.Name,'Main');self.assertEqual(view.selection.value,'Main')  # v1.02
-        view.selection.update.assert_called_once()  # v1.02
+#         self.assertEqual(view.ws.Name,'Main');self.assertEqual(view.selection.value,'Main')  # v1.02  # v1.03 (entfallen)
+        self.assertEqual(view.ws.Name,'Main')  # v1.03
+#         view.selection.update.assert_called_once()  # v1.02  # v1.03 (entfallen)
+        view.sheet_tabs.set_value.assert_called_once_with('Main')  # v1.03
 
-    def test_current_helper_is_not_added_back_to_choices(self):  # v1.02
-        view=self.make_view();view.ws=SimpleNamespace(Name='Languages')  # v1.02
-        self.assertEqual(view.visible_names(),['Main','Signal 1'])  # v1.02
+    def test_helper_is_never_parsed_as_timeline_data(self):  # v1.03
+        view=self.make_view()  # v1.03
+        self.assertEqual(view.timeline_names(),['Main','Signal 1'])  # v1.03
 
+#     def test_helpers_remain_hidden_even_when_show_hidden_is_enabled(self):  # v1.02  # v1.03 (entfallen)
+#         view=self.make_view()  # v1.02  # v1.03 (entfallen)
+#         self.assertEqual(view.visible_names(),['Main','Signal 1'])  # v1.02  # v1.03 (entfallen)
+#         for helper in ['PG-Temp','Languages','Goto_Activation_Entries','Special_Mode_Dlg','Par_Description','Named_Ranges']:  # v1.02  # v1.03 (entfallen)
+#             self.assertNotIn(helper,view.visible_names())  # v1.02  # v1.03 (entfallen)
+#     def test_current_helper_is_not_added_back_to_choices(self):  # v1.02  # v1.03 (entfallen)
+#         view=self.make_view();view.ws=SimpleNamespace(Name='Languages')  # v1.02  # v1.03 (entfallen)
+#         self.assertEqual(view.visible_names(),['Main','Signal 1'])  # v1.02  # v1.03 (entfallen)
 
 if __name__=='__main__':  # v1.00
     unittest.main()  # v1.00

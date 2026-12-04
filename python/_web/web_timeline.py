@@ -1,11 +1,12 @@
-# Datei-Version: 1.07 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.08 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.07
+# Version: 1.08
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.08 2026-12-04 moosbewohner: Originale Blattreiter unten; Blattanzeige folgt wieder ShowHiddentables.
 #   1.07 2026-12-04 moosbewohner: Bilddarstellung proportional auf Schrittspaltenbreite skalieren; Quelldaten erhalten.
 #   1.06 2026-12-04 moosbewohner: Hilfsblätter unabhängig von ShowHiddentables ausblenden; ungültige Auswahl abfangen.
 #   1.05 2026-12-04 moosbewohner: Einfüge-Icon ohne Text unter Spalte 2 bzw. hinter dem letzten Bild.
@@ -54,49 +55,55 @@ TIMELINE_TOOLS = (  # v1.02
 )  # v1.02
 
 class TimelineView(web_pattgen.PatternView):  # v1.00
+    options_allow_delete=False  # v1.08
     def __init__(self,ctrl,page,grid_scale,offer_download=None):  # v1.00
         self.editor=None  # v1.00
         self._applying=False  # v1.00
         # Original dialogs and actions keep their existing widgets and lifecycle, outside the visible editor.  # v1.00
         with ui.column().classes('hidden') as self.compatibility:  # v1.00
             super().__init__(ctrl,page,grid_scale,offer_download)  # v1.00
-        self.frame=ui.column().classes('w-full no-wrap').style('flex:1;min-height:0;overflow:auto')  # v1.00
+#         self.frame=ui.column().classes('w-full no-wrap').style('flex:1;min-height:0;overflow:auto')  # v1.00  # v1.08 (entfallen)
+        self.frame=ui.column().classes('w-full no-wrap').style('flex:1;min-height:0;overflow:hidden')  # v1.08
         with self.frame:  # v1.00
+            self.content=ui.column().classes('w-full no-wrap').style('flex:1;min-height:0;overflow:auto')  # v1.08
+            with self.content:  # v1.08
 #             self.toolbar=ui.row().classes('items-center gap-2 w-full')  # v1.02 (entfallen)
-            self.toolbar=ui.row().classes('items-center gap-2 w-full mll-timeline-toolbar')  # v1.02
-            with self.toolbar:  # v1.00
-                self.selection=ui.select(self.visible_names(),value=self.ws.Name,label='Blatt',on_change=self.select_sheet).props('outlined dense')  # v1.00
+                self.toolbar=ui.row().classes('items-center gap-2 w-full mll-timeline-toolbar')  # v1.02
+                with self.toolbar:  # v1.00
+#                 self.selection=ui.select(self.visible_names(),value=self.ws.Name,label='Blatt',on_change=self.select_sheet).props('outlined dense')  # v1.00  # v1.08 (entfallen)
 #                 ui.button('Test Pattern',on_click=self.on_test).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
 #                 ui.button('Neues Blatt',on_click=self.on_new_sheet).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
 #                 ui.button('Export zu ProgGen',on_click=self.on_export).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
 #                 ui.button('Import von ProgGen',on_click=self.import_pattern).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
 #                 ui.button('Optionen',on_click=self.on_options).props('outline dense no-caps')  # v1.00  # v1.02 (entfallen)
-                self.timeline_buttons=[]  # v1.02
-                self.toolbar_icons=[]  # v1.02
-                self.toolbar_labels=[]  # v1.02
-                self.placeholder_icons=[]  # v1.02
-                directory=Path(__file__).resolve().parents[1]  # v1.02
-                for label,image,icon,color,handler in TIMELINE_TOOLS:  # v1.02
-                    caption=tr(label).replace(' ','\n',1)  # v1.02
-                    button=web_toolbar.build_tool_button(ui,image,caption,tr(label),getattr(self,handler),str(directory/'images_btn'),str(directory/'images'),self.toolbar_icons,self.toolbar_labels)  # v1.02
-                    button.props(f'aria-label="{tr(label)}"').classes('mll-timeline-tool')  # v1.02
-                    self.timeline_buttons.append(button)  # v1.02
-                    if image=='Buttons_TL.png':  # v1.03
-                        position='left' if handler=='on_export' else 'right'  # v1.03
-                        self.toolbar_icons[-1].props(f'fit=cover position={position}')  # v1.03
-                    if icon:  # v1.02: erste beiden Symbole bleiben Platzhalter
-                        self.toolbar_labels.append(button.default_slot.children[0])  # v1.02
-                        with button:  # v1.02
-                            self.placeholder_icons.append(ui.icon(icon,color=color).style('order:-1'))  # v1.02
-                self.apply_toolbar_size()  # v1.02
+                    self.timeline_buttons=[]  # v1.02
+                    self.toolbar_icons=[]  # v1.02
+                    self.toolbar_labels=[]  # v1.02
+                    self.placeholder_icons=[]  # v1.02
+                    directory=Path(__file__).resolve().parents[1]  # v1.02
+                    for label,image,icon,color,handler in TIMELINE_TOOLS:  # v1.02
+                        caption=tr(label).replace(' ','\n',1)  # v1.02
+                        button=web_toolbar.build_tool_button(ui,image,caption,tr(label),getattr(self,handler),str(directory/'images_btn'),str(directory/'images'),self.toolbar_icons,self.toolbar_labels)  # v1.02
+                        button.props(f'aria-label="{tr(label)}"').classes('mll-timeline-tool')  # v1.02
+                        self.timeline_buttons.append(button)  # v1.02
+                        if image=='Buttons_TL.png':  # v1.03
+                            position='left' if handler=='on_export' else 'right'  # v1.03
+                            self.toolbar_icons[-1].props(f'fit=cover position={position}')  # v1.03
+                        if icon:  # v1.02: erste beiden Symbole bleiben Platzhalter
+                            self.toolbar_labels.append(button.default_slot.children[0])  # v1.02
+                            with button:  # v1.02
+                                self.placeholder_icons.append(ui.icon(icon,color=color).style('order:-1'))  # v1.02
+                    self.apply_toolbar_size()  # v1.02
 #                 ui.button('Bild einfügen',on_click=self.on_insert_picture).props('outline dense no-caps')  # v1.00  # v1.04 (entfallen)
 #                 web_toolbar.build_tool_button(ui,'Btn_Timeline_Picture.png',tr('Bild einfügen').replace(' ','\n',1),tr('Bild einfügen'),self.on_insert_picture,str(directory/'images_btn'),str(directory/'images'),self.toolbar_icons,self.toolbar_labels)  # v1.04  # v1.05 (entfallen)
-                ui.button('Spezialmodus',on_click=self.special_mode).props('outline dense no-caps')  # v1.00
-            self.desc_expansion=ui.expansion('Beschreibung',icon='info').props('dense').classes('w-full')  # v1.00
-            with self.desc_expansion:  # v1.00
-                self.desc_input=ui.textarea(value=self.page.description(self.ws),on_change=self.on_description_change).props('outlined dense autogrow').classes('w-full')  # v1.00
-            self.editor_area=ui.column().classes('w-full no-wrap')  # v1.00
+#                     ui.button('Spezialmodus',on_click=self.special_mode).props('outline dense no-caps')  # v1.00  # v1.08 (entfallen)
+                self.desc_expansion=ui.expansion('Beschreibung',icon='info').props('dense').classes('w-full')  # v1.00
+                with self.desc_expansion:  # v1.00
+                    self.desc_input=ui.textarea(value=self.page.description(self.ws),on_change=self.on_description_change).props('outlined dense autogrow').classes('w-full')  # v1.00
+                self.editor_area=ui.column().classes('w-full no-wrap')  # v1.00
 #             self.picture_area=ui.element('div').classes('w-full').style('position:relative;margin-top:24px;flex-shrink:0')  # v1.00  # v1.01 (entfallen)
+            self.sheet_tabs=ui.tabs(on_change=self.on_sheet_tab).props('dense align=left no-caps active-color=primary indicator-color=transparent').classes('w-full sheet-tabs').style('flex-shrink:0')  # v1.08
+            self.rebuild_tabs()  # v1.08
         self.reload_editor()  # v1.00
 
     def reload_editor(self):  # v1.00
@@ -104,15 +111,16 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
             return  # v1.00
         self._applying=True  # v1.00
         try:  # v1.00
-            if self.ws.Name not in self.visible_names():  # v1.06
+            if self.ws.Name not in self.timeline_names():  # v1.08
                 self.ws=self.page.first_sheet()  # v1.06
             self.apply_toolbar_size()  # v1.02
             self.update_description()  # v1.00
             self.previous=read_pattern(self.page,self.ws)  # v1.00
             self.signature=fingerprint(self.previous)  # v1.00
-            self.selection.options=self.visible_names()  # v1.00
-            self.selection.value=self.ws.Name  # v1.00
-            self.selection.update()  # v1.00
+#             self.selection.options=self.visible_names()  # v1.00  # v1.08 (entfallen)
+#             self.selection.value=self.ws.Name  # v1.00  # v1.08 (entfallen)
+#             self.selection.update()  # v1.00  # v1.08 (entfallen)
+            self.rebuild_tabs()  # v1.08
             self.editor_area.clear()  # v1.00
             with self.editor_area:  # v1.00
 #                 self.editor=TimelineEditor(deepcopy(self.previous),self.store,result_provider=lambda:str(self.ws.Cells(20,5).Value))  # v1.00  # v1.01 (entfallen)
@@ -142,26 +150,40 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
 
     def show(self,ws=None):  # v1.00
         candidate=ws if ws is not None else self.ws  # v1.06
-        if candidate.Name not in self.visible_names():  # v1.06
+        if candidate.Name not in self.timeline_names():  # v1.08
             ws=self.page.first_sheet()  # v1.06
         super().show(ws)  # v1.00
         if self.editor is not None:  # v1.00
             self.reload_editor()  # v1.00
 
-    def visible_names(self):  # v1.06
-        main=self.page.find_sheet('Main')  # v1.06
-        return ([main.Name] if main is not None else [])+[ws.Name for ws in self.page.data_sheets()]  # v1.06
+#     def visible_names(self):  # v1.06  # v1.08 (entfallen)
+#         main=self.page.find_sheet('Main')  # v1.06  # v1.08 (entfallen)
+#         return ([main.Name] if main is not None else [])+[ws.Name for ws in self.page.data_sheets()]  # v1.06  # v1.08 (entfallen)
+    def visible_names(self):  # v1.08
+        return super().visible_names()  # v1.08
+
+    def timeline_names(self):  # v1.08
+        from headless.headless_pattgen import NON_DATA_SHEETS  # v1.08
+        return [ws.Name for ws in self.page.workbook.sheets if ws.Name=='Main' or ws.Name not in NON_DATA_SHEETS]  # v1.08
 
     async def on_sheet_tab(self, event):  # v1.06
-        if event.value not in self.visible_names():  # v1.06
-            if hasattr(self,'selection'):  # v1.06
-                self.selection.value=self.ws.Name if self.ws.Name in self.visible_names() else self.page.first_sheet().Name  # v1.06
-                self.selection.update()  # v1.06
+        if getattr(self,"_tabs_guard",False) or event.value is None:  # v1.08
+            return  # v1.08
+        if event.value not in self.timeline_names() or event.value not in self.visible_names():  # v1.08
+#             if hasattr(self,'selection'):  # v1.06  # v1.08 (entfallen)
+#                 self.selection.value=self.ws.Name if self.ws.Name in self.visible_names() else self.page.first_sheet().Name  # v1.06  # v1.08 (entfallen)
+#                 self.selection.update()  # v1.06  # v1.08 (entfallen)
+            if hasattr(self,'sheet_tabs'):  # v1.08
+                self._tabs_guard=True  # v1.08
+                try:  # v1.08
+                    self.sheet_tabs.set_value(self.ws.Name if self.ws.Name in self.visible_names() else self.page.first_sheet().Name)  # v1.08
+                finally:  # v1.08
+                    self._tabs_guard=False  # v1.08
             return  # v1.06
         await super().on_sheet_tab(event)  # v1.06
 
     async def goto_sheet(self, ws):  # v1.06
-        if ws is None or ws.Name not in self.visible_names():  # v1.06
+        if ws is None or ws.Name not in self.timeline_names():  # v1.08
             ws=self.page.first_sheet()  # v1.06
         await super().goto_sheet(ws)  # v1.06
 

@@ -1,4 +1,4 @@
-Datei-Version: 1.200 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.201 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,24 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline: Blattreiter unten und Bedienung bereinigt (2026-12-04)
+
+Die Auswahl oben links entfällt. Unter dem scrollbaren Timeline-Inhalt stehen nun die originalen Blattreiter mit sheet-tabs-Stil und Original-Blattwechsel. Neue, geladene und gelöschte Seiten aktualisieren dieselbe Reiterleiste. Die feste Hilfsblatt-Ausblendung von 1.06 wurde auf Wunsch zurückgenommen: sichtbare Namen folgen wieder der Originalfunktion und ShowHiddentables. Die Schutzprüfung vor dem Einlesen eines Hilfsblatts bleibt erhalten; Hilfsdaten werden nicht als Timeline interpretiert.
+
+Der Button Spezialmodus entfällt im Timeline-Editor. Optionen enthält weiterhin Beispiele laden und eigene Dateien laden/speichern, aber keinen Bereich Löschen und keine drei Löschknöpfe mehr. Das Original web_pattgen erhält dafür nur die optionale options_allow_delete-Abfrage mit Vorgabe True; TimelineView setzt False. Timeline löschen in der Werkzeugleiste und Bild löschen/ersetzen im Kontextmenü bleiben erhalten. Keine Duplizierung des Original-Optionsdialogs.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.08 | Untere Reiter, Original-Sichtbarkeit, Spezialmodus entfernt |
+| _web/web_pattgen.py | 1.26 | Löschbereich optional; Originalvorgabe unverändert |
+| test_timeline_toolbar.py | 1.03 | Sichtbarkeit nach Einstellung und Schutz vor Hilfsdaten |
+| install/ANLEITUNG_Installation.md | 6.15 | Bedienung über untere Reiter und bereinigte Optionen |
+| install/BETATEST_Checkliste.md | 4.84 | Blattwechsel, Einstellungen und entfernte Knöpfe prüfen |
+| TIMELINE_V37.md | 1.08 | Endgültiger Bedienungsstand |
+| HOC_intern.md / HOC_Anwender.md | 1.201 / 1.206 | Beitrag dokumentiert |
+
+Geprüft: 34 Timeline-Tests unter Windows erfolgreich. Browser mit isolierten Daten: untere Reiter, Neue Timeline, Wechsel Main_1/Main, Optionen ohne Löschbereich, kein Spezialmodus-Button. Syntax und Prüflisten werden bei Installation geprüft. Nicht erneut geprüft: alle Sprachen/Darstellungsmodi, Touch und viele Blattreiter. Keine neuen UI-Texte, Symbole, Fachlogik- oder M08-Änderungen.
 
 ## Timeline: Bilder proportional auf Spaltenbreite (2026-12-04)
 

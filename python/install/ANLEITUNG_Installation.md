@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Installation und Betrieb
-*Datei-Version: 6.14 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 6.15 (2026-12-04), gilt für Version 6.05*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
@@ -12,7 +12,7 @@ Im vorhandenen Reiter Timeline Editor stehen die Einstellungen in vier Bereichen
 
 Ein Rechtsklick auf einen Spaltenkopf öffnet Einfügen und Löschen. Die Pfeile darüber machen Spaltenoperationen rückgängig oder wiederholen sie. Bei eingeschalteten Startpunkten öffnet ein Rechtsklick in der Goto-Zeile die Sequenz- und Sprungauswahl. Ein Rechtsklick auf die Kanalbezeichnung öffnet die Farbauswahl.
 
-Blatt wählt die vorhandene Seite. Optionen enthält wie bisher Beispiele, Laden, Speichern und Löschen. Test Pattern öffnet die vorhandene Vorschau. Import von ProgGen und Export zu ProgGen nutzen die Originalfunktionen. Beschreibung und Bilder bleiben an die Seite gebunden; Spezialmodus öffnet den ursprünglichen Dialog. Ein zweiter Server wird nicht benötigt.
+Die Blattreiter unten wählen die vorhandene Seite. Optionen enthält Beispiele, Laden und Speichern. Test Pattern öffnet die vorhandene Vorschau. Import von ProgGen und Export zu ProgGen nutzen die Originalfunktionen. Beschreibung und Bilder bleiben an die Seite gebunden; Der Spezialmodus-Button entfällt. Ein zweiter Server wird nicht benötigt.
 
 Bilder stehen nach ihrer gespeicherten Reihenfolge mittig unter Spalten 2, 4, 6 usw., mit einer Zeile Abstand unter der letzten LED. Alle Bilder beginnen auf gleicher Höhe. Der horizontale Bildlauf bewegt Tabelle und Bilder gemeinsam; die Bildgrößen bleiben erhalten. Vorhandene Dateien müssen dafür nicht neu importiert werden.
 
@@ -24,9 +24,11 @@ Das Kamera-Plus-Icon Bild einfügen öffnet die Dateiauswahl. Die Bildreihe begi
 
 Das Kamera-Plus steht ohne Beschriftung unter der LED-Tabelle: zunächst mittig unter Spalte 2, danach rechts hinter dem zuletzt eingefügten Bild. Klicke dort, um das nächste Bild einzufügen. Nach dem Löschen rückt das Icon mit der Bildreihe zurück.
 
-Die Auswahl Blatt zeigt Main und deine Timeline-Blätter. Interne Hilfsblätter werden hier auch bei eingeschalteter Anzeige versteckter Tabellen nicht angeboten.
+Die Blattreiter unten folgen der Originaleinstellung zur Anzeige versteckter Tabellen.
 
 Bilder unter der Timeline sind jeweils eine Schrittspalte breit. Die Höhe passt sich proportional an. Das gilt auch für vorhandene Bilder; die Originaldateien und gespeicherten Maße bleiben erhalten.
+
+Wähle die Timeline über die Blattreiter unten, wie im Programmgenerator. Welche Blätter sichtbar sind, folgt der vorhandenen Einstellung zum Ein-/Ausblenden. Der Spezialmodus-Button und der Löschbereich unter Optionen entfallen; zum Löschen einer Timeline dient die Werkzeugleiste, für einzelne Bilder das Rechtsklickmenü.
 
 ## Schnellstart für Eilige
 
