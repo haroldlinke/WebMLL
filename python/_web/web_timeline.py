@@ -1,11 +1,12 @@
-# Datei-Version: 1.08 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.09 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.08
+# Version: 1.09
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.09 2026-12-04 moosbewohner: Reiter-Kontextmenü und expliziter Beschreibungseditor.
 #   1.08 2026-12-04 moosbewohner: Originale Blattreiter unten; Blattanzeige folgt wieder ShowHiddentables.
 #   1.07 2026-12-04 moosbewohner: Bilddarstellung proportional auf Schrittspaltenbreite skalieren; Quelldaten erhalten.
 #   1.06 2026-12-04 moosbewohner: Hilfsblätter unabhängig von ShowHiddentables ausblenden; ungültige Auswahl abfangen.
@@ -20,6 +21,7 @@ from functools import partial  # v1.04
 from pathlib import Path  # v1.02
 from _web import web_toolbar  # v1.02
 from _web import web_dialogs  # v1.04
+from _web.timeline_tabs import TimelineTabsMixin  # v1.09
 from _web.timeline_pictures import insert_picture, delete_picture  # v1.04
 import logging  # v1.00
 from nicegui import ui  # v1.00
@@ -54,10 +56,12 @@ TIMELINE_TOOLS = (  # v1.02
     ('Optionen','Btn_Options.png','','','on_options'),  # v1.02
 )  # v1.02
 
-class TimelineView(web_pattgen.PatternView):  # v1.00
+# class TimelineView(web_pattgen.PatternView):  # v1.00  # v1.09 (entfallen)
+class TimelineView(TimelineTabsMixin,web_pattgen.PatternView):  # v1.09
     options_allow_delete=False  # v1.08
     def __init__(self,ctrl,page,grid_scale,offer_download=None):  # v1.00
         self.editor=None  # v1.00
+        ui.add_css('.mll-timeline-sheet-tabs .q-tab[data-tabc] {background:var(--tab-color);color:var(--tab-fg)} .mll-timeline-sheet-tabs .q-tab--active[data-tabc] {background:linear-gradient(to bottom,var(--tab-mid),var(--tab-light) 55%,#fff);color:#102a43;box-shadow:inset 0 3px 0 var(--tab-color)}')  # v1.09
         self._applying=False  # v1.00
         # Original dialogs and actions keep their existing widgets and lifecycle, outside the visible editor.  # v1.00
         with ui.column().classes('hidden') as self.compatibility:  # v1.00
@@ -99,10 +103,12 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
 #                     ui.button('Spezialmodus',on_click=self.special_mode).props('outline dense no-caps')  # v1.00  # v1.08 (entfallen)
                 self.desc_expansion=ui.expansion('Beschreibung',icon='info').props('dense').classes('w-full')  # v1.00
                 with self.desc_expansion:  # v1.00
-                    self.desc_input=ui.textarea(value=self.page.description(self.ws),on_change=self.on_description_change).props('outlined dense autogrow').classes('w-full')  # v1.00
+#                     self.desc_input=ui.textarea(value=self.page.description(self.ws),on_change=self.on_description_change).props('outlined dense autogrow').classes('w-full')  # v1.00  # v1.09 (entfallen)
+                    self.desc_input=ui.textarea(value=self.page.description(self.ws)).props('outlined dense autogrow readonly').classes('w-full')  # v1.09
+                    self.description_edit_button=ui.button(tr('Beschreibung bearbeiten'),icon='edit',on_click=self.edit_description).props('outline dense no-caps')  # v1.09
                 self.editor_area=ui.column().classes('w-full no-wrap')  # v1.00
 #             self.picture_area=ui.element('div').classes('w-full').style('position:relative;margin-top:24px;flex-shrink:0')  # v1.00  # v1.01 (entfallen)
-            self.sheet_tabs=ui.tabs(on_change=self.on_sheet_tab).props('dense align=left no-caps active-color=primary indicator-color=transparent').classes('w-full sheet-tabs').style('flex-shrink:0')  # v1.08
+            self.sheet_tabs=ui.tabs(on_change=self.on_sheet_tab).props('dense align=left no-caps active-color=primary indicator-color=transparent').classes('w-full sheet-tabs mll-timeline-sheet-tabs').style('flex-shrink:0')  # v1.09
             self.rebuild_tabs()  # v1.08
         self.reload_editor()  # v1.00
 
@@ -152,9 +158,14 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
         candidate=ws if ws is not None else self.ws  # v1.06
         if candidate.Name not in self.timeline_names():  # v1.08
             ws=self.page.first_sheet()  # v1.06
-        super().show(ws)  # v1.00
-        if self.editor is not None:  # v1.00
-            self.reload_editor()  # v1.00
+#         super().show(ws)  # v1.00  # v1.09 (entfallen)
+#         if self.editor is not None:  # v1.00  # v1.09 (entfallen)
+#             self.reload_editor()  # v1.00  # v1.09 (entfallen)
+        host=getattr(self,'frame',self.compatibility)  # v1.09
+        with host:  # v1.09
+            super().show(ws)  # v1.09
+            if self.editor is not None:  # v1.09
+                self.reload_editor()  # v1.09
 
 #     def visible_names(self):  # v1.06  # v1.08 (entfallen)
 #         main=self.page.find_sheet('Main')  # v1.06  # v1.08 (entfallen)
@@ -186,6 +197,29 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
         if ws is None or ws.Name not in self.timeline_names():  # v1.08
             ws=self.page.first_sheet()  # v1.06
         await super().goto_sheet(ws)  # v1.06
+
+
+    def update_description(self, ws=None):  # v1.09
+        super().update_description(ws)  # v1.09
+        self.desc_input.props('readonly')  # v1.09
+        if hasattr(self,'description_edit_button'):  # v1.09
+            self.description_edit_button.set_enabled(self.page.is_data_sheet(ws or self.ws))  # v1.09
+
+    async def edit_description(self):  # v1.09
+        target=self.ws  # v1.09
+        if self.busy or not self.page.is_data_sheet(target):  # v1.09
+            return  # v1.09
+        initial=self.page.description(target)  # v1.09
+        with ui.dialog().props('persistent') as dialog,ui.card().classes('w-[800px] max-w-full'):  # v1.09
+            ui.label(tr('Beschreibung bearbeiten')).classes('text-h6')  # v1.09
+            entry=ui.textarea(value=initial).props('outlined autofocus').classes('w-full').style('min-height:240px')  # v1.09
+            with ui.row().classes('justify-end w-full'):  # v1.09
+                ui.button(tr('Abbrechen'),on_click=lambda:dialog.submit(None)).props('flat').classes('mll-cancel')  # v1.09
+                ui.button(tr('Speichern'),on_click=lambda:dialog.submit(entry.value)).props('color=primary')  # v1.09
+        text=await dialog  # v1.09
+        web_dialogs.safe_delete(dialog)  # v1.09
+        if text is not None and self.ws is target and target in self.page.workbook.sheets:  # v1.09
+            await self.action(lambda ws:self.page.set_description(target,text) if ws is target else None)  # v1.09
 
 
     async def select_sheet(self,event):  # v1.00

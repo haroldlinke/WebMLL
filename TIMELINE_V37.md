@@ -1,4 +1,4 @@
-Datei-Version: 1.08 (2026-12-04) - TIMELINE_V37.md
+Datei-Version: 1.09 (2026-12-04) - TIMELINE_V37.md
 Gilt für Original-Version 6.05 (2026-12-03)
 
 # Timeline-Editor v37 in WebMLL
@@ -14,6 +14,10 @@ Die Ergebnisanzeige stammt aus der Originalberechnung. Bestehende, nicht dargest
 Die sechs Aktionen stehen in der gewünschten Reihenfolge: Timeline übertragen (Export zu ProgGen), Timeline abrufen (Import von ProgGen), Timeline simulieren (Test Pattern), Timeline löschen, Neue Timeline (bisheriges Neues Blatt) und Optionen. Neue Timeline bleibt eine benannte Kopie der aktuellen Seite. Blattauswahl, Bild einfügen und Spezialmodus bleiben unverändert. Vorläufige grüne/rote Pfeile ersetzen die noch nicht endgültigen ersten beiden Symbole; die anderen vier sind vorhandene Originalsymbole. Die Originalfunktion für Werkzeugschaltflächen und PGIconSize werden wiederverwendet. Löschen erfordert Bestätigung und schützt Main/Hilfsseiten.
 
 25 Timeline-/Werkzeugleisten-Tests unter Windows erfolgreich. Im Browser wurden Symbolanzeige, Neue Timeline, Simulation und Abbrechen der Löschrückfrage geprüft; eine echte Löschung wurde im Browser nicht ausgeführt. Neue Texte sind in allen sieben Sprachen vorhanden. Auch unter Debian sind alle 25 Tests erfolgreich. Syntax und Paketprüfliste sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 50 kombinierten Timeline-/M08-Tests; M08 bleibt unverändert.
+
+## Kontextmenü und Beschreibung 1.09
+
+Rechtsklick am unteren Reiter bietet Umbenennen, Duplizieren, Verschieben, Timeline verstecken, Versteckte Timelines und Reiterfarbe. Spaltenbreiten übertragen entfällt. Mindestens eine Timeline bleibt sichtbar; Main und Hilfsblätter bleiben geschützt. Beschreibung bearbeiten bietet Speichern/Abbrechen und nutzt die Originalspeicherung. Reiterfarben und der UI-Kontext beim Neuaufbau wurden korrigiert. 40 Tests auf Windows/Debian erfolgreich; Menü, Umbenennen, Beschreibung speichern, Verstecken/Wiedereinblenden und rote Reiterfarbe im Browser geprüft.
 
 ## Bedienung 1.08
 

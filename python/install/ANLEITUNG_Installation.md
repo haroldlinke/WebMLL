@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Installation und Betrieb
-*Datei-Version: 6.15 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 6.16 (2026-12-04), gilt für Version 6.05*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
@@ -29,6 +29,10 @@ Die Blattreiter unten folgen der Originaleinstellung zur Anzeige versteckter Tab
 Bilder unter der Timeline sind jeweils eine Schrittspalte breit. Die Höhe passt sich proportional an. Das gilt auch für vorhandene Bilder; die Originaldateien und gespeicherten Maße bleiben erhalten.
 
 Wähle die Timeline über die Blattreiter unten, wie im Programmgenerator. Welche Blätter sichtbar sind, folgt der vorhandenen Einstellung zum Ein-/Ausblenden. Der Spezialmodus-Button und der Löschbereich unter Optionen entfallen; zum Löschen einer Timeline dient die Werkzeugleiste, für einzelne Bilder das Rechtsklickmenü.
+
+Rechtsklick auf einen Timeline-Reiter öffnet Umbenennen, Duplizieren, Verschieben, Timeline verstecken, Versteckte Timelines und Reiterfarbe. Mindestens eine Timeline bleibt sichtbar. Die Anzahl versteckter Timelines steht im Menü; im Dialog kannst du sie wieder einblenden. Spaltenbreiten übertragen ist hier nicht enthalten.
+
+Öffne Beschreibung und klicke Beschreibung bearbeiten. Speichern übernimmt den Text, Abbrechen verwirft den Entwurf. Die Beschreibung wird mit der Timeline gespeichert. Main und interne Hilfsseiten bleiben nur lesbar.
 
 ## Schnellstart für Eilige
 

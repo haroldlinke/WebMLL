@@ -1,9 +1,19 @@
-Datei-Version: 1.206 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.207 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline: Reiter-Kontextmenü und Beschreibung bearbeiten (2026-12-04)
+
+Neue Funktionen:
+- Rechtsklick auf einen Reiter: Umbenennen, Duplizieren, Verschieben, Timeline verstecken, versteckte Timelines einblenden und Reiterfarbe; ohne Spaltenbreiten übertragen.
+- Beschreibung bearbeiten öffnet einen Texteditor mit Speichern und Abbrechen.
+
+Korrekturen:
+- Reiterfarben werden sichtbar dargestellt; der Blattwechsel nach dem Verstecken verwendet einen stabilen Fensterkontext.
+- Mindestens eine Timeline bleibt sichtbar; Main und interne Hilfsblätter behalten ihren Schutz.
 
 ## Timeline: Blattreiter unten (2026-12-04)
 

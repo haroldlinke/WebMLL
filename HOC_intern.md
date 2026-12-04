@@ -1,4 +1,4 @@
-Datei-Version: 1.201 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.202 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,32 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline: Reiter-Kontextmenü und Beschreibungseditor (2026-12-04)
+
+Rechtsklick auf einen Timeline-Reiter bietet Umbenennen, Duplizieren, nach links/rechts verschieben, Timeline verstecken, Versteckte Timelines mit Anzahl sowie Reiterfarbe mit Palette, eigener Farbe und Zurücksetzen. Spaltenbreiten übertragen ist nicht enthalten. Die Oberfläche verwendet web_sheet_tabs.build_tab und dessen Namens-/Farb-/Verschieberegeln. Das gemeinsame Modul erhält nur optionale Beschriftungen; ohne diese bleiben Texte und Verhalten im Programmgenerator erhalten.
+
+Die Aktionen arbeiten auf der angeklickten Timeline, auch wenn sie nicht aktiv ist. Main und interne Blätter bleiben gegen Umbenennen geschützt; interne Blätter werden nicht dupliziert oder versteckt. Mindestens eine Timeline bleibt sichtbar. Beim Verstecken der aktiven Timeline wird eine verbleibende gewählt. Ausgeblendete Timelines lassen sich per Häkchendialog wieder anzeigen. Kopien verwenden die originale Copy-/setData-Schnittstelle samt Zellen, Farben, Formen und persistenten Beschreibungs-/Bilddaten; Kopien sind sichtbar. Umbenennen, Reihenfolge, Farben und user_hidden verwenden die originale Arbeitsmappen-Speicherung.
+
+Beschreibung zeigt einen lesbaren Text und einen sichtbaren Knopf Beschreibung bearbeiten. Der Dialog bietet Speichern und Abbrechen, schreibt über die originale set_description-Funktion und prüft das ursprünglich gewählte Blatt. Main und Hilfsseiten bleiben wie im Original nur lesbar.
+
+Beim Browsertest wurde ein Fehler im Lebenszyklus gefunden: Ein Kontextmenü wurde beim Neuaufbau der Reiter entfernt, bevor show seine JavaScript-Aufrufe abgeschlossen hatte. show arbeitet jetzt im dauerhaften Timeline-Frame. Reiterfarben bekommen zudem die originalen Farb-/Kontrastregeln mit eigener Timeline-Klasse, damit sie auch außerhalb der vollständigen Programmseite sichtbar sind.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.09 | Menü-Mixin, Beschreibungsdialog, stabiler UI-Kontext und Reiterfarben |
+| _web/timeline_tabs.py | 1.00 | Timeline-Aktionen mit Originalfunktionen |
+| _web/web_sheet_tabs.py | 1.06 | Optionale Begriffe für Timeline, Originalvorgaben erhalten |
+| test_timeline_tabs.py | 1.00 | Sechs Tests mit echter Arbeitsmappe und echtem Übersetzer |
+| csv/Web_Languages.csv | Katalog | Zwölf Texte DE/EN/NL/FR/IT/ES/DA |
+| install/ANLEITUNG_Installation.md | 6.16 | Kontextmenü und Beschreibung bearbeiten |
+| install/BETATEST_Checkliste.md | 4.85 | Aktionen und Beschreibung mit Speichern/Abbrechen prüfen |
+| TIMELINE_V37.md | 1.09 | Bedienung und Prüfstand |
+| HOC_intern.md / HOC_Anwender.md | 1.202 / 1.207 | Beitrag dokumentiert |
+
+Geprüft: 40 Timeline-Tests unter Windows und Debian erfolgreich. Original-Arbeitsmappe: Duplikate mit Werten, Farben und Bildern, unabhängige Zellwerte, abgewiesene Namen ohne neue Blätter, Umbenennen/Blattsuche, Reihenfolge, Reiterfarbe, Verstecken der aktiven und Schutz der letzten sichtbaren Timeline. Zwölf neue Texte mit echtem Übersetzer in sieben Sprachen. Browser mit isolierten Daten: Kontextmenü ohne Spaltenbreiten, Umbenennen, Beschreibung ändern/speichern, Verstecken/Wiedereinblenden sowie rote Reiterfarbe sichtbar; nach Kontextkorrektur kein Fehler im Serverprotokoll.
+
+Nicht vollständig geprüft: Neustart-Rundlauf sämtlicher Reitermetadaten, freier Farbdialog, alle Sprachen im Browser, Touch/iPad und parallele Clients. Keine Firmware- oder M08-Änderungen. Syntax und Prüflisten sind in Ordnung. Nach Installation bestehen unter Windows und Debian erneut jeweils alle 40 Timeline-Tests; M08 bleibt unverändert, der VM-Dienst ist erreichbar.
 
 ## Timeline: Blattreiter unten und Bedienung bereinigt (2026-12-04)
 

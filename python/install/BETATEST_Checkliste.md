@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.84 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 4.85 (2026-12-04), gilt für Version 6.05*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -39,6 +39,11 @@ Zu prüfen:
 - Stehen die Blattreiter unter dem Editor und entfällt die Auswahl oben links? Funktioniert der Wechsel nach Neu/Laden/Löschen?
 - Folgt die Sichtbarkeit wieder ShowHiddentables? Bleibt beim Versuch, ein Hilfsblatt zu öffnen, die Timeline intakt?
 - Fehlen Spezialmodus und die drei Löschfunktionen unter Optionen, während Timeline löschen und die Bild-Kontextmenüs weiter erreichbar bleiben?
+
+- Funktioniert das Rechtsklickmenü auf aktiven und nicht aktiven Timeline-Reitern ohne Spaltenbreiten übertragen? Stimmen die Bezeichnungen mit Timeline?
+- Bleiben beim Duplizieren Werte, Farben, Bilder und Beschreibung erhalten? Funktionieren gültige Namen, Namenskonflikte und Abbrechen?
+- Funktionieren Reihenfolge, Verstecken/Wiedereinblenden, Schutz der letzten sichtbaren Timeline und Reiterfarbe (Palette, eigene, keine Farbe)? Bleiben diese Eigenschaften nach Speichern/Neustart erhalten?
+- Öffnet Beschreibung bearbeiten den Texteditor? Funktionieren Speichern, Abbrechen, leerer Text und Sonderzeichen; bleibt der Text nach Speichern/Laden erhalten?
 
 ## 1. Vorher notieren
 
