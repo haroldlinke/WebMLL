@@ -1,11 +1,12 @@
-# Datei-Version: 1.04 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.05 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.04
+# Version: 1.05
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.05 2026-12-04 moosbewohner: Einfüge-Icon ohne Text unter Spalte 2 bzw. hinter dem letzten Bild.
 #   1.04 2026-12-04 moosbewohner: Neue Bilder rechts anfügen; Kontextmenü zum Löschen und Ersetzen.
 #   1.03 2026-12-04 moosbewohner: Gelieferte Timeline-Symbole als unveränderte Bilddatei, linker/rechter Ausschnitt.
 #   1.02 2026-12-04 moosbewohner: Test-Werkzeugleiste mit sechs Timeline-Aktionen und ursprünglicher Bedienung.
@@ -84,7 +85,7 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
                             self.placeholder_icons.append(ui.icon(icon,color=color).style('order:-1'))  # v1.02
                 self.apply_toolbar_size()  # v1.02
 #                 ui.button('Bild einfügen',on_click=self.on_insert_picture).props('outline dense no-caps')  # v1.00  # v1.04 (entfallen)
-                web_toolbar.build_tool_button(ui,'Btn_Timeline_Picture.png',tr('Bild einfügen').replace(' ','\n',1),tr('Bild einfügen'),self.on_insert_picture,str(directory/'images_btn'),str(directory/'images'),self.toolbar_icons,self.toolbar_labels)  # v1.04
+#                 web_toolbar.build_tool_button(ui,'Btn_Timeline_Picture.png',tr('Bild einfügen').replace(' ','\n',1),tr('Bild einfügen'),self.on_insert_picture,str(directory/'images_btn'),str(directory/'images'),self.toolbar_icons,self.toolbar_labels)  # v1.04  # v1.05 (entfallen)
                 ui.button('Spezialmodus',on_click=self.special_mode).props('outline dense no-caps')  # v1.00
             self.desc_expansion=ui.expansion('Beschreibung',icon='info').props('dense').classes('w-full')  # v1.00
             with self.desc_expansion:  # v1.00
@@ -211,11 +212,20 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
 #         self.picture_area.style(f'height:{height}px')  # v1.00  # v1.01 (entfallen)
     def show_pictures(self,pattern):  # v1.01
         pictures=picture_layout(self.shapes_payload(self.ws))  # v1.01
-        if not pictures:  # v1.01
-            return  # v1.01
-        height=max(p['h'] for p in pictures)  # v1.01
-        width=max(312+66*len(pattern.steps),max(p['x']+p['w'] for p in pictures))  # v1.01
+#         if not pictures:  # v1.01  # v1.05 (entfallen)
+#             return  # v1.01  # v1.05 (entfallen)
+#         height=max(p['h'] for p in pictures)  # v1.01  # v1.05 (entfallen)
+#         width=max(312+66*len(pattern.steps),max(p['x']+p['w'] for p in pictures))  # v1.01  # v1.05 (entfallen)
+        icon_size=80  # v1.05
+        icon_x=312+66*(1.5+2*len(pictures))-icon_size/2  # v1.05
+        if pictures:  # v1.05
+            icon_x=max(icon_x,max(p['x']+p['w'] for p in pictures)+24)  # v1.05
+        height=max([icon_size/web_toolbar.ICON_RATIO]+[p['h'] for p in pictures])  # v1.05
+        width=max(312+66*len(pattern.steps),icon_x+icon_size)  # v1.05
         with ui.element('div').classes('mll-timeline-pictures').style(f'position:relative;margin-top:24px;width:{width}px;height:{height}px;flex-shrink:0'):  # v1.01
+            with ui.button(on_click=self.on_insert_picture).props(f'flat dense aria-label="{tr("Bild einfügen")}"').classes('mll-timeline-add-picture').style(f'position:absolute;left:{icon_x}px;top:0;width:{icon_size}px;height:{icon_size/web_toolbar.ICON_RATIO}px;padding:0;min-height:0') as add_picture:  # v1.05
+                ui.image('/mll_images_btn/Btn_Timeline_Picture.png').props('fit=contain no-spinner').style('width:100%;height:100%')  # v1.05
+            add_picture.tooltip(tr('Bild einfügen'))  # v1.05
             for pic in pictures:  # v1.01
                 x,w,h=pic['x'],pic['w'],pic['h']  # v1.01
 #                 ui.image(pic['url']).style(f'position:absolute;left:{x}px;top:0;width:{w}px;height:{h}px').props('fit=contain no-spinner')  # v1.01  # v1.04 (entfallen)

@@ -1,4 +1,4 @@
-Datei-Version: 1.197 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.198 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,20 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline: Einfüge-Icon folgt der Bildreihe (2026-12-04)
+
+Präzisierung der Bedienung: Das Kamera-Plus ist kein Knopf in der oberen Werkzeugleiste. Es steht ohne sichtbare Beschriftung unter der LED-Tabelle, zunächst mittig unter Schrittspalte 2. Nach jedem eingefügten Bild steht es rechts hinter der Bildreihe an der nächsten freien Position, bei breiten Bildern mit mindestens 24 Pixel Abstand. Nach Löschen rückt es zurück; auch auf einer leeren Seite bleibt es sichtbar. Tooltip und zugänglicher Name sind weiterhin übersetzt.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.05 | Textfreies Einfüge-Icon am Ende der Bildreihe |
+| install/ANLEITUNG_Installation.md | 6.12 | Position des Icons erklärt |
+| install/BETATEST_Checkliste.md | 4.81 | Leere/belegte Bildreihe prüfen |
+| TIMELINE_V37.md | 1.05 | Präzisierte Bedienung |
+| HOC_intern.md / HOC_Anwender.md | 1.198 / 1.203 | Korrektur dokumentiert |
+
+Geprüft: 31 Timeline-Tests unter Windows erfolgreich. Browser mit leerer Bildreihe: Icon ohne Beschriftung unter Spalte 2, kein Einfügeknopf oben, Einfügedialog und Abbrechen geprüft. Syntax und Prüfliste werden bei Installation geprüft. Nicht erneut geprüft: echter Datei-Upload im Browser, Touch und alle Bildgrößen. Keine neuen Texte, Bilddateien, Fachlogik- oder M08-Änderungen.
 
 ## Timeline: Bilder rechts anfügen und einzeln bearbeiten (2026-12-04)
 

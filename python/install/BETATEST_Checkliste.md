@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.80 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 4.81 (2026-12-04), gilt für Version 6.05*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -29,6 +29,8 @@ Zu prüfen:
 - Beginnt die Bildreihe unter Spalte 2? Werden weitere Bilder rechts ohne Überdeckung angefügt?
 - Bietet Rechtsklick Bild ersetzen/Bild löschen? Bleibt beim Ersetzen der Platz erhalten, beim Löschen nur dieses Bild entfernt und bei Abbrechen alles erhalten? Bitte auch dieselbe Datei mehrfach einfügen und nach Neustart prüfen.
 - Öffnet das Kamera-Plus-Icon die ursprüngliche Bildauswahl?
+
+- Steht das Kamera-Plus ohne Text bei leerer Bildreihe unter Spalte 2 und nach dem Einfügen rechts hinter dem letzten Bild? Rückt es nach Löschen zurück und bleibt es anklickbar? Ist oben kein zusätzlicher Bild-einfügen-Knopf mehr vorhanden?
 
 ## 1. Vorher notieren
 

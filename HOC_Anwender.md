@@ -1,9 +1,17 @@
-Datei-Version: 1.202 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.203 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline: Kamera-Plus unter der Tabelle (2026-12-04)
+
+Neue Funktionen:
+- Das Kamera-Plus steht ohne Beschriftung unter Spalte 2 und wandert mit jedem Bild rechts ans Ende der Bildreihe.
+
+Korrekturen:
+- Der Einfügeknopf entfällt in der oberen Werkzeugleiste; nach Löschen rückt das Icon wieder nach links.
 
 ## Timeline: Bilder einzeln bearbeiten (2026-12-04)
 
