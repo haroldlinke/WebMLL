@@ -1,0 +1,26 @@
+Datei-Version: 1.00 (2026-12-04) - TIMELINE_V37.md
+Gilt für Original-Version 6.05 (2026-12-03)
+
+# Timeline-Editor v37 in WebMLL
+
+Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-editor-v37 auf Original 468870b. Die zentrale VERSION bleibt 6.05; webmobaledlib.py erhält die Dateiversion 6.07. Der Beitrag ist vom M08-Branch unabhängig. Bei lokaler gemeinsamer Verwendung bleiben beide Anpassungen erhalten.
+
+Der neue Editor ersetzt die sichtbare Oberfläche im vorhandenen Reiter. Die bisherige Pattern-Arbeitsmappe und ihre Datei-, Berechnungs- und Gerätefunktionen bleiben die gemeinsame Grundlage. Die Originalansicht wird intern nur für ihre vorhandenen Dialoge und Aktionen weiterverwendet. Es gibt keinen zweiten Server, Port 8116 wird nicht übernommen.
+
+Die Ergebnisanzeige stammt aus der Originalberechnung. Bestehende, nicht dargestellte Einstellungen werden erhalten. Spaltenoperationen und Goto-Ziele verwenden die mitgelieferte v37-Logik. Fehlerhafte Zeiten verhindern Vorschau/Export. Konflikte mit einer zwischenzeitlich geänderten Arbeitsmappe laden den Editor neu. Einbindung und Versionsmarkierungen stehen in den betroffenen Dateien; die Dateitabelle steht im obersten HOC_intern-Eintrag.
+
+## Prüfung
+
+16 Regressionstests unter Windows und Debian erfolgreich; ursprünglicher HeadlessSheet-Selbsttest erfolgreich. Die Tests enthalten die acht mitgelieferten Excel-Bitpack-Referenzen, zehn Goto-Fälle sowie echten PCF-Dateirundlauf mit Werten, Zeiten und Farben. 119 Texte wurden mit dem echten Übersetzer in allen sieben Sprachen geprüft.
+
+Im Browser wurden der eingebettete Editor und die vollständige WebMLL-Seite geprüft. Geänderter Name und LED-Wert blieben nach Neuladen erhalten. Einstellungen ließen sich einklappen; die originale Test-Pattern-Vorschau wurde geöffnet und abgespielt. Syntax und Prüfliste werden vor Auslieferung geprüft.
+
+Nach dem Einspielen: 41 kombinierte Timeline-/M08-Tests unter Windows und 41 unter Debian erfolgreich; die Prüflisten beider Installationen sind in Ordnung. M08 bleibt unverändert.
+
+Offen bleiben Hardware, alle alten Dateisammlungen, alle Spezial-/Charlieplexing-Kombinationen, vollständiger Dunkelmodus-/Touch-Test sowie macOS/Raspberry Pi/iPad. Der vorläufige Datenbyte-Hinweis ist keine verbindliche Flash-Speicherberechnung. Eine Browser-Neuladung prüft die laufende Arbeitsmappe; dauerhafte Speicherung ist zusätzlich über den echten Dateirundlauf getestet.
+
+## Änderungspakete und Rückkehr
+
+Das kleine und kumulative Paket basieren beide auf Original 6.05, dem ersten Stand dieses neu eingebundenen Editors. Sie enthalten nur geänderte Dateien unter python/ und die neue Prüfliste. Dokumentation liegt unter python/Feature_Dokumentation/Timeline_v37/. Keine Symbole, Nutzertabellen oder Zugangsdaten werden mitgeliefert. Kein vollständiges Release.
+
+Vor dem Einspielen werden ersetzte Programmdateien und die Prüfliste gesichert. Zur Rückkehr diese Sicherung wiederherstellen und die Anwendung neu starten. Nutzerdaten werden nicht ersetzt. Nach dem Update muss WebMLL neu gestartet und die Browserseite neu geladen werden.

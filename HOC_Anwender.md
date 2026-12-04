@@ -1,9 +1,23 @@
-Datei-Version: 1.196 (2026-12-03) - HOC_Anwender.md
+Datei-Version: 1.198 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Beitrag für Version 6.05 (2026-12-04): Timeline-Editor v37
+
+Neue Funktionen:
+- Der Timeline Editor erhält die neue Oberfläche mit kompakten Einstellungen, grafischen Kanalwerten und Goto-Bearbeitung.
+- Spalten lassen sich per Kontextmenü einfügen und löschen; diese Schritte können rückgängig gemacht und wiederholt werden.
+- Ungültige oder fehlende Zeiten werden markiert.
+
+Korrekturen:
+- Bestehende Pattern-Dateien, Beispiele, Beschreibung, Bilder, Test Pattern und Import/Export verwenden weiterhin die Originalfunktionen.
+- Eingaben werden in die bestehende Arbeitsmappe übernommen und neu berechnet.
+- Neue Texte sind in allen sieben Sprachen verfügbar.
+
+Hinweis: Grundlage ist Original 6.05; der Beitrag verändert die Programmversionsnummer nicht.
 
 ## Version 6.05 (2026-12-03): Farbbalken bei Set_CandleTab erscheint
 

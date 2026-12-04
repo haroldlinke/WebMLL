@@ -1,12 +1,13 @@
-# Datei-Version: 6.05 (2026-12-03) - webmobaledlib.py
+# Datei-Version: 6.07 (2026-12-04) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.05
-# Last Update:    2026-12-03
-# Author:         Harold Linke, Jürgen Winkler
+# Version:        6.07
+# Last Update:    2026-12-04
+# Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   6.07 2026-12-04 moosbewohner: Timeline-Editor v37 ersetzt die bisherige Oberfläche; originale Datenlogik bleibt erhalten.
 #   1.39  2026-10-17  Reiter Patterngenerator (Runde 1): Anzeige der Tabelle, Aufbau erst beim ersten Oeffnen (build_patt, _PATT); Kopf eingefuegt; davor bis 1.38 nicht erfasst
 #   1.40  2026-10-17  Patterngenerator Runde 2: Bearbeiten, Werkzeugleiste, Beschreibung, Balken (Module web_pattgen, headless_pattgen)
 #   1.41  2026-10-17  Patterngenerator: lesbare Spalten, Textueberlauf, Balken bei jedem Start (web_pattgen 1.02, headless_pattgen 1.02)
@@ -8331,7 +8332,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         with patt_container:  # v1.39
             try:  # v1.39
                 from headless.headless_pattgen import HeadlessPatternGeneratorPage  # v1.39  erst hier: nach dem Laden der Excel-Schicht
-                from _web import web_pattgen  # v1.39
+                # from _web import web_pattgen  # v6.07 (entfallen)
+                from _web import web_timeline as web_pattgen  # v6.07
                 if _PATT["page"] is None:  # v1.39
                     _PATT["page"] = HeadlessPatternGeneratorPage(ctrl)  # v1.39
                 patt_state["view"] = web_pattgen.build(ctrl, _PATT["page"], lambda: font_scales(ctrl)["grid"], offer_download=offer_download)  # v1.60

@@ -1,4 +1,4 @@
-Datei-Version: 1.191 (2026-12-03) - HOC_intern.md
+Datei-Version: 1.193 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,38 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Beitrag Timeline-Editor v37 auf Original 6.05 (2026-12-04)
+
+Quelle ist das vom Anwender gelieferte ZIP TimelineEditor_v37_komplett.zip. Es enthält einen eigenständigen NiceGUI-Prototypen samt Spalten-, Zeit- und Rückgängig-Logik, aber keine WebMLL-Dateianbindung. Der bisher sichtbare Timeline Editor wird durch dessen Oberfläche ersetzt. Kein zweiter Server und kein zusätzlicher Reiter werden angelegt.
+
+Die Integration verwendet die bestehende Pattern-Arbeitsmappe, originale Berechnung, Dateien, Beispiele, Import/Export und Test Pattern. Die Ergebnisanzeige liest das originale Berechnungsergebnis; der Prototyp erzeugt keinen abweichenden Export. Die vorhandenen Dialoge und ihr Lebenszyklus werden intern über PatternView weiterverwendet; dessen Tabellenoberfläche bleibt unsichtbar. Beschreibung und Bilder stehen weiterhin zur Verfügung, Bilder unterhalb der letzten LED-Zeile mit einer Zeile Abstand. Spezialmodus öffnet den ursprünglichen Dialog. Nicht dargestellte Originalparameter bleiben erhalten.
+
+Je Browseransicht gibt es eine eigene Editorinstanz. CSS ist auf den Editor begrenzt. Ändert eine andere Ansicht zwischenzeitlich das Blatt, wird der lokale Editor neu geladen, bevor veraltete Werte zurückgeschrieben werden. Werte, Farben, Zeiten und Goto werden an die Originalarbeitsmappe übergeben und einmal neu berechnet. Spaltenoperationen behalten Sprungziele bei und sind rückgängig/wiederholbar. Der Originalrahmen mit maximal 148 Schrittspalten und 255 Ausgabekanälen wird berücksichtigt. Ungültige Zeiten verhindern Vorschau und Export, die Eingabe bleibt zur Korrektur erhalten.
+
+Die Programmvariable VERSION bleibt 6.05. Der Branch basiert auf Original 468870b und enthält keine M08-Änderungen. In den bereits mit M08 ausgestatteten Installationen wird nur der Timeline-Einstieg ergänzt; M08 bleibt erhalten.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/timeline_editor.py | 1.00 | Oberfläche und Darstellung aus Prototyp v0.37, eingebettet und je Ansicht getrennt |
+| _web/timeline_history.py | 1.00 | Unabhängige Rückgängig-/Wiederholen-Schnappschüsse |
+| _web/timeline_columns.py | 1.00 | Spalten löschen und Sprungziele abgleichen |
+| _web/timeline_validation.py | 1.00 | Explizite Zeiten prüfen und fehlende Zeitfelder melden |
+| _web/timeline_bridge.py | 1.00 | Lesen und Zurückschreiben über die Originalarbeitsmappe |
+| _web/web_timeline.py | 1.00 | WebMLL-Werkzeuge, Blätter, Beschreibung, Bilder und Originalvorschau |
+| webmobaledlib.py | 6.07 | Timeline-Einstieg ersetzt; VERSION bleibt 6.05 |
+| csv/Web_Languages.csv | Katalog | 101 neue Texte vollständig übersetzt; Optionen vervollständigt |
+| test_timeline_v37.py | 1.00 | 16 Tests: Referenzen, Dateirundlauf, Einstellungen, Farben und Sprachen |
+| install/ANLEITUNG_Installation.md | 6.07 | Bedienhinweise zum neuen Editor |
+| install/BETATEST_Checkliste.md | 4.76 | Prüfpunkte für Timeline v37 |
+| TIMELINE_V37.md | 1.00 | Umfang, Prüfung, Grenzen und Rückkehr |
+| HOC_intern.md / HOC_Anwender.md | 1.193 / 1.198 | Dokumentation dieses Beitrags |
+
+Geprüft: 16 Tests unter Windows und 16 unter Debian erfolgreich, zusätzlich der ursprüngliche HeadlessSheet-Selbsttest. Darunter acht Excel-Bitpack-Referenzen, zehn Goto-Fälle, Zeitrhythmus, Löschen von Sprungzielen, unabhängige Schnappschüsse, Originalberechnung und PCF-Speichern/Laden mit Werten, Zeiten und Farben. 119 Texte mit dem echten Übersetzer in DE/EN/NL/FR/IT/ES/DA geprüft. Browser: Editor in separater Testinstanz und vollständiger WebMLL-Seite geöffnet; Makroname und LED-Wert nach Neuladen erhalten; Einstellungen ein-/ausgeblendet; originale Test-Pattern-Vorschau abgespielt.
+
+Nach dem Einspielen: 41 kombinierte Timeline-/M08-Tests unter Windows und 41 unter Debian erfolgreich; die Prüflisten beider Installationen sind in Ordnung. M08 bleibt unverändert.
+
+Nicht geprüft: echte LichtMaschine, alle Spezial-/Charlieplexing-Kombinationen und alle alten PCF-Sammlungen; macOS, Raspberry Pi, iPad/Touch und vollständige Dunkelmodus-Prüfung. Der Datenbyte-Hinweis des Prototyps bleibt ausdrücklich vorläufig und ist keine verbindliche Flash-Speicherberechnung. Mehrzeilige Quelltextliterale erhalten keine Kommentare innerhalb ihrer Nutzdaten. Prüflisten werden für die Installation/Pakete neu erstellt; Release-Metadaten führt der Maintainer.
 
 ## 6.05 (2026-12-03): Korrektur zu 6.04: Parameternamen MinHue und MaxHue
 

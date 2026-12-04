@@ -1,8 +1,22 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.74 (2026-12-03), gilt für Version 6.05*
+*Datei-Version: 4.76 (2026-12-04), gilt für Version 6.05*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
+
+## Timeline-Editor v37 auf Original 6.05 (Testbeitrag)
+
+Zu prüfen:
+
+- Erscheint der neue Editor im bestehenden Reiter, ohne zusätzlichen Server? Bleiben Programm Generator und andere Reiter unverändert bedienbar?
+- Lassen sich Name, Kanalzahl, Startkanal, Helligkeit, HSV, Flags und Goto ändern? Stimmen Ergebnisanzeige und Export mit der Originalberechnung überein?
+- Bleiben Werte, Zeiten, Farben, Goto, Beschreibung und Bilder nach Speichern/Laden und nach Neustart erhalten? Bitte auch eigene PCF-Dateien und alte Beispiele testen.
+- Werden Lücken und ungültige Zeiten markiert und vor Vorschau/Export abgefangen?
+- Behalten Sprünge nach Spalteneinfügen/-löschen ihre Ziele? Funktionieren Rückgängig und Wiederholen?
+- Funktionieren Import/Export zu ProgGen, Test Pattern, Beispiele, Dateidialoge und Spezialmodus mit vorhandenen Charlieplexing-Einstellungen?
+- Stehen Bilder mit einer Zeile Abstand unter der letzten LED-Zeile? Bleiben Größe und Abstände brauchbar?
+- Funktionieren zwei Browseransichten, alle sieben Sprachen, schmale Bildschirme, Dunkelmodus und Touchbedienung?
+- Bitte macOS, Raspberry Pi und iPad sowie reale Uploads zur LichtMaschine gesondert prüfen.
 
 ## 1. Vorher notieren
 
