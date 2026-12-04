@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Installation und Betrieb
-*Datei-Version: 6.07 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 6.08 (2026-12-04), gilt für Version 6.05*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
@@ -13,6 +13,8 @@ Im vorhandenen Reiter Timeline Editor stehen die Einstellungen in vier Bereichen
 Ein Rechtsklick auf einen Spaltenkopf öffnet Einfügen und Löschen. Die Pfeile darüber machen Spaltenoperationen rückgängig oder wiederholen sie. Bei eingeschalteten Startpunkten öffnet ein Rechtsklick in der Goto-Zeile die Sequenz- und Sprungauswahl. Ein Rechtsklick auf die Kanalbezeichnung öffnet die Farbauswahl.
 
 Blatt wählt die vorhandene Seite. Optionen enthält wie bisher Beispiele, Laden, Speichern und Löschen. Test Pattern öffnet die vorhandene Vorschau. Import von ProgGen und Export zu ProgGen nutzen die Originalfunktionen. Beschreibung und Bilder bleiben an die Seite gebunden; Spezialmodus öffnet den ursprünglichen Dialog. Ein zweiter Server wird nicht benötigt.
+
+Bilder stehen nach ihrer gespeicherten Reihenfolge mittig unter Spalten 2, 4, 6 usw., mit einer Zeile Abstand unter der letzten LED. Alle Bilder beginnen auf gleicher Höhe. Der horizontale Bildlauf bewegt Tabelle und Bilder gemeinsam; die Bildgrößen bleiben erhalten. Vorhandene Dateien müssen dafür nicht neu importiert werden.
 
 ## Schnellstart für Eilige
 

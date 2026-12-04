@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.01 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.00
+# Version: 1.01
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01 2026-12-04 moosbewohner: Bilder wie bisher unter Spalten 2, 4, 6 usw. verankert; gemeinsamer horizontaler Bildlauf.
 #   1.00 2026-12-04 moosbewohner: Timeline v37 an die originale Pattern-Arbeitsmappe angebunden.
 from copy import deepcopy  # v1.00
 import logging  # v1.00
@@ -16,6 +17,14 @@ from _web.timeline_bridge import read_pattern, write_pattern, fingerprint  # v1.
 from _web.web_i18n import tr  # v1.00
 
 logger=logging.getLogger(__name__)  # v1.00
+
+def picture_layout(shapes, prefix=312, step_width=66):  # v1.01
+    """Bilder nach ihrer gespeicherten Reihenfolge unter Spalten 2, 4, 6 usw.; Größen bleiben erhalten."""  # v1.01
+    pictures=sorted((dict(p) for p in shapes if p.get('kind')=='pic'),key=lambda p:p.get('x',0))  # v1.01
+    for index,picture in enumerate(pictures):  # v1.01
+        picture['x']=prefix+step_width*(1.5+2*index)-picture['w']/2  # v1.01
+        picture['y']=0  # v1.01
+    return pictures  # v1.01
 
 class TimelineView(web_pattgen.PatternView):  # v1.00
     def __init__(self,ctrl,page,grid_scale,offer_download=None):  # v1.00
@@ -40,7 +49,7 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
             with self.desc_expansion:  # v1.00
                 self.desc_input=ui.textarea(value=self.page.description(self.ws),on_change=self.on_description_change).props('outlined dense autogrow').classes('w-full')  # v1.00
             self.editor_area=ui.column().classes('w-full no-wrap')  # v1.00
-            self.picture_area=ui.element('div').classes('w-full').style('position:relative;margin-top:24px;flex-shrink:0')  # v1.00
+#             self.picture_area=ui.element('div').classes('w-full').style('position:relative;margin-top:24px;flex-shrink:0')  # v1.00  # v1.01 (entfallen)
         self.reload_editor()  # v1.00
 
     def reload_editor(self):  # v1.00
@@ -56,8 +65,9 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
             self.selection.update()  # v1.00
             self.editor_area.clear()  # v1.00
             with self.editor_area:  # v1.00
-                self.editor=TimelineEditor(deepcopy(self.previous),self.store,result_provider=lambda:str(self.ws.Cells(20,5).Value))  # v1.00
-            self.show_pictures()  # v1.00
+#                 self.editor=TimelineEditor(deepcopy(self.previous),self.store,result_provider=lambda:str(self.ws.Cells(20,5).Value))  # v1.00  # v1.01 (entfallen)
+                self.editor=TimelineEditor(deepcopy(self.previous),self.store,result_provider=lambda:str(self.ws.Cells(20,5).Value),picture_renderer=self.show_pictures)  # v1.01
+#             self.show_pictures()  # v1.00  # v1.01 (entfallen)
         finally:  # v1.00
             self._applying=False  # v1.00
 
@@ -112,22 +122,32 @@ class TimelineView(web_pattgen.PatternView):  # v1.00
     async def special_mode(self):  # v1.00
         await self.action(lambda ws:self.page.run_cell_dialog(ws,15,5))  # v1.00
 
-    def show_pictures(self):  # v1.00
-        self.picture_area.clear()  # v1.00
-        pictures=[p for p in self.shapes_payload(self.ws) if p.get('kind')=='pic']  # v1.00
-        if not pictures:  # v1.00
-            self.picture_area.style('height:0')  # v1.00
-            return  # v1.00
-        left=min(p.get('x',0) for p in pictures)  # v1.00
-        top=min(p.get('y',0) for p in pictures)  # v1.00
-        height=0  # v1.00
-        with self.picture_area:  # v1.00
-            for pic in pictures:  # v1.00
-                x,y=pic.get('x',0)-left,pic.get('y',0)-top  # v1.00
-                width,h=pic.get('w',100),pic.get('h',100)  # v1.00
-                ui.image(pic['url']).style(f'position:absolute;left:{x}px;top:{y}px;width:{width}px;height:{h}px').props('fit=contain no-spinner')  # v1.00
-                height=max(height,y+h)  # v1.00
-        self.picture_area.style(f'height:{height}px')  # v1.00
+#     def show_pictures(self):  # v1.00  # v1.01 (entfallen)
+#         self.picture_area.clear()  # v1.00  # v1.01 (entfallen)
+#         pictures=[p for p in self.shapes_payload(self.ws) if p.get('kind')=='pic']  # v1.00  # v1.01 (entfallen)
+#         if not pictures:  # v1.00  # v1.01 (entfallen)
+#             self.picture_area.style('height:0')  # v1.00  # v1.01 (entfallen)
+#             return  # v1.00  # v1.01 (entfallen)
+#         left=min(p.get('x',0) for p in pictures)  # v1.00  # v1.01 (entfallen)
+#         top=min(p.get('y',0) for p in pictures)  # v1.00  # v1.01 (entfallen)
+#         height=0  # v1.00  # v1.01 (entfallen)
+#         with self.picture_area:  # v1.00  # v1.01 (entfallen)
+#             for pic in pictures:  # v1.00  # v1.01 (entfallen)
+#                 x,y=pic.get('x',0)-left,pic.get('y',0)-top  # v1.00  # v1.01 (entfallen)
+#                 width,h=pic.get('w',100),pic.get('h',100)  # v1.00  # v1.01 (entfallen)
+#                 ui.image(pic['url']).style(f'position:absolute;left:{x}px;top:{y}px;width:{width}px;height:{h}px').props('fit=contain no-spinner')  # v1.00  # v1.01 (entfallen)
+#                 height=max(height,y+h)  # v1.00  # v1.01 (entfallen)
+#         self.picture_area.style(f'height:{height}px')  # v1.00  # v1.01 (entfallen)
+    def show_pictures(self,pattern):  # v1.01
+        pictures=picture_layout(self.shapes_payload(self.ws))  # v1.01
+        if not pictures:  # v1.01
+            return  # v1.01
+        height=max(p['h'] for p in pictures)  # v1.01
+        width=max(312+66*len(pattern.steps),max(p['x']+p['w'] for p in pictures))  # v1.01
+        with ui.element('div').classes('mll-timeline-pictures').style(f'position:relative;margin-top:24px;width:{width}px;height:{height}px;flex-shrink:0'):  # v1.01
+            for pic in pictures:  # v1.01
+                x,w,h=pic['x'],pic['w'],pic['h']  # v1.01
+                ui.image(pic['url']).style(f'position:absolute;left:{x}px;top:0;width:{w}px;height:{h}px').props('fit=contain no-spinner')  # v1.01
 
 def build(ctrl,page,grid_scale,offer_download=None):  # v1.00
     return TimelineView(ctrl,page,grid_scale,offer_download)  # v1.00

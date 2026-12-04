@@ -1,4 +1,4 @@
-Datei-Version: 1.193 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.194 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,26 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline v37: Bildpositionen korrigiert (2026-12-04)
+
+Ursache: Die Einbindung zog von allen Bildern die kleinste gespeicherte X- und Y-Position ab. Das schob das erste Signal an den linken Rand, löste die Bilder von ihren Spalten und ließ die beiden Platinen untereinander stehen. Zusätzlich lag die Bildreihe außerhalb des horizontalen Bildlaufs der LED-Tabelle.
+
+Korrektur: Wie in der bisherigen Referenz werden Bilder nach gespeicherter horizontaler Reihenfolge mittig unter Spalten 2, 4, 6 usw. angeordnet, alle auf gleicher Höhe. Sie stehen mit einer Zeile Abstand unter der letzten LED. Die Bildgrößen und gespeicherten Bilddaten werden nicht geändert. Die Bildreihe wird innerhalb desselben horizontalen Bildlaufs wie die Tabelle erzeugt; auch die Bilder rechts der letzten Schrittspalte bleiben erreichbar. Keine Änderung an Berechnung, Übersetzungen, M08 oder Firmware.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.01 | picture_layout, Bildspalten und gemeinsame Oberkante; alter Code kommentiert erhalten |
+| _web/timeline_editor.py | 1.01 | Bilddarstellung direkt nach der LED-Tabelle im selben Scrollbereich |
+| test_timeline_v37.py | 1.01 | Drei neue Tests für Spaltenmitten, unveränderte Größen/Metadaten und gemeinsamen Bildlauf |
+| install/ANLEITUNG_Installation.md | 6.08 | Bildanordnung und gemeinsamer Bildlauf |
+| install/BETATEST_Checkliste.md | 4.77 | Bildspalten und Platinen prüfen |
+| TIMELINE_V37.md | 1.01 | Korrektur und Prüfstand |
+| HOC_intern.md / HOC_Anwender.md | 1.194 / 1.199 | Korrektur dokumentiert |
+
+Geprüft: 19 Timeline-Tests unter Windows und 19 unter Debian erfolgreich. Browserprüfung mit dem originalen Beispiel HS 5 Plus 2812 2020: zehn Bilder, Signale unter den geraden Spalten, beide Platinen nebeneinander und alle Oberkanten gleich; gemeinsamer horizontaler Bildlauf bestätigt. Syntax und Prüflisten werden vor Lieferung geprüft.
+
+Nicht geprüft: alle anderen Bildsammlungen, Touch/iPad und macOS; keine Hardwareprüfung nötig oder vorgenommen. Die Änderung ist eine Darstellungsänderung. Bestehende Dateien müssen nicht neu importiert werden.
 
 ## Beitrag Timeline-Editor v37 auf Original 6.05 (2026-12-04)
 

@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.76 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 4.77 (2026-12-04), gilt für Version 6.05*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -17,6 +17,8 @@ Zu prüfen:
 - Stehen Bilder mit einer Zeile Abstand unter der letzten LED-Zeile? Bleiben Größe und Abstände brauchbar?
 - Funktionieren zwei Browseransichten, alle sieben Sprachen, schmale Bildschirme, Dunkelmodus und Touchbedienung?
 - Bitte macOS, Raspberry Pi und iPad sowie reale Uploads zur LichtMaschine gesondert prüfen.
+
+- Bildkorrektur v37: Stehen beim Beispiel HS 5 Plus 2812 2020 alle acht Signale unter Spalten 2, 4, 6 usw. und die beiden Platinen rechts nebeneinander? Bleiben die Zuordnung beim horizontalen Scrollen und die Bildgrößen erhalten?
 
 ## 1. Vorher notieren
 

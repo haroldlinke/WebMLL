@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-04) - timeline_editor.py
+# Datei-Version: 1.01 (2026-12-04) - timeline_editor.py
 # Name: timeline_editor.py
 # Path: _web/timeline_editor.py
-# Version: 1.00
+# Version: 1.01
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01 2026-12-04 moosbewohner: Bilder direkt unter der LED-Tabelle innerhalb desselben horizontalen Bildlaufs.
 #   1.00 2026-12-04 moosbewohner: Bereitgestellten Timeline-Editor v0.37 in WebMLL integriert.
 from dataclasses import dataclass, field  # v1.00
 from enum import Enum, IntEnum  # v1.00
@@ -94,7 +95,9 @@ EDITOR_CSS = '.mll-timeline-v37{--blue:#1976c9;--line:#b3b6ba;--pale:#dfe7f1}.ml
 
 class TimelineEditor:  # v1.00
 
-    def __init__(self, pattern=None, on_change=None, result_provider=None):  # v1.00
+#     def __init__(self, pattern=None, on_change=None, result_provider=None):  # v1.00  # v1.01 (entfallen)
+    def __init__(self, pattern=None, on_change=None, result_provider=None, picture_renderer=None):  # v1.01
+        self.picture_renderer=picture_renderer  # v1.01
         self.result_provider = result_provider  # v1.00
         self.pattern = pattern if pattern is not None else Pattern()  # v1.00
         if not self.pattern.steps:  # v1.00
@@ -858,6 +861,9 @@ class TimelineEditor:  # v1.00
                             value_input.on('blur', lambda e: self.timeline.refresh())  # v1.00
                             value_input.on('keydown.enter', lambda e: self.timeline.refresh())  # v1.00
                             value_input.on('keydown.enter', lambda e, r=ch, c=i: self.focus_cell_below('value', r, c))  # v1.00
+
+            if self.picture_renderer is not None:  # v1.01
+                self.picture_renderer(self.pattern)  # v1.01
 
     def set_top_hidden(self, hidden: bool):  # v1.00
         self.top_hidden['value'] = hidden  # v1.00

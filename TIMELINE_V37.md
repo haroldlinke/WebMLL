@@ -1,4 +1,4 @@
-Datei-Version: 1.00 (2026-12-04) - TIMELINE_V37.md
+Datei-Version: 1.01 (2026-12-04) - TIMELINE_V37.md
 Gilt für Original-Version 6.05 (2026-12-03)
 
 # Timeline-Editor v37 in WebMLL
@@ -8,6 +8,10 @@ Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-
 Der neue Editor ersetzt die sichtbare Oberfläche im vorhandenen Reiter. Die bisherige Pattern-Arbeitsmappe und ihre Datei-, Berechnungs- und Gerätefunktionen bleiben die gemeinsame Grundlage. Die Originalansicht wird intern nur für ihre vorhandenen Dialoge und Aktionen weiterverwendet. Es gibt keinen zweiten Server, Port 8116 wird nicht übernommen.
 
 Die Ergebnisanzeige stammt aus der Originalberechnung. Bestehende, nicht dargestellte Einstellungen werden erhalten. Spaltenoperationen und Goto-Ziele verwenden die mitgelieferte v37-Logik. Fehlerhafte Zeiten verhindern Vorschau/Export. Konflikte mit einer zwischenzeitlich geänderten Arbeitsmappe laden den Editor neu. Einbindung und Versionsmarkierungen stehen in den betroffenen Dateien; die Dateitabelle steht im obersten HOC_intern-Eintrag.
+
+## Bildkorrektur 1.01
+
+Die Bildreihe steht wieder mittig unter Spalten 2, 4, 6 usw., alle Bilder auf gleicher Höhe mit einer Zeile Abstand zur letzten LED. Die Tabelle und die Bildreihe verwenden denselben horizontalen Bildlauf. Bildgrößen und gespeicherte Daten bleiben erhalten; ein erneuter Import ist nicht nötig. 19 Timeline-Tests unter Windows und Debian sowie Browserprüfung mit den zehn Originalbildern von HS 5 Plus 2812 2020 erfolgreich.
 
 ## Prüfung
 

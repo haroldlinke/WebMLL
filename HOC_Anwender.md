@@ -1,9 +1,18 @@
-Datei-Version: 1.198 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.199 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline v37: Bildpositionen (2026-12-04)
+
+Korrekturen:
+- Die Bilder stehen wieder mittig unter Spalten 2, 4, 6 usw. und mit einer Zeile Abstand unter der letzten LED.
+- Platinenbilder stehen nebeneinander; die Bildgrößen bleiben erhalten.
+- Bilder und Tabelle behalten beim horizontalen Scrollen ihre Zuordnung.
+
+Ein erneuter Import vorhandener Dateien ist nicht erforderlich.
 
 ## Beitrag für Version 6.05 (2026-12-04): Timeline-Editor v37
 
