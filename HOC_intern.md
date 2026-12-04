@@ -1,4 +1,4 @@
-Datei-Version: 1.199 (2026-12-04) - HOC_intern.md
+Datei-Version: 1.200 (2026-12-04) - HOC_intern.md
 Stand: Version 6.05
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,21 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Timeline: Bilder proportional auf Spaltenbreite (2026-12-04)
+
+Die bisherige Anzeige übernahm die gespeicherten Bildmaße. picture_layout skaliert jetzt jede Bildbreite auf die Schrittspaltenbreite (derzeit 66 Pixel) und die Höhe im selben Verhältnis. Zentrierung unter Spalten 2, 4, 6 usw., Bildreihenfolge und das nachfolgende Kamera-Plus bleiben erhalten. Nur die Darstellung ändert sich: Bilddateien und gespeicherte Maße werden nicht überschrieben; vorhandene Bilder benötigen keinen Neuimport.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline.py | 1.07 | Proportionale Skalierung im Anzeige-Payload |
+| test_timeline_v37.py | 1.02 | Breite, Seitenverhältnis und unveränderte Quelldaten prüfen |
+| install/ANLEITUNG_Installation.md | 6.14 | Bildbreite erklärt |
+| install/BETATEST_Checkliste.md | 4.83 | Hoch-/Querformat und bestehende Bilder prüfen |
+| TIMELINE_V37.md | 1.07 | Anzeigeänderung dokumentiert |
+| HOC_intern.md / HOC_Anwender.md | 1.200 / 1.205 | Beitrag dokumentiert |
+
+Geprüft: 34 Timeline-Tests unter Windows erfolgreich; der angepasste Test prüft Standardbreite 66, abweichende Breite 80, Seitenverhältnis und unveränderte Quelldaten. Syntax und Prüflisten werden bei Installation geprüft. Nicht erneut geprüft: alle Bildformate und Browserdarstellung, Touch. Keine neuen UI-Texte, Symbole, Fachlogik- oder M08-Änderungen.
 
 ## Timeline: interne Hilfsblätter nicht anbieten (2026-12-04)
 

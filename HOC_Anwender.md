@@ -1,9 +1,18 @@
-Datei-Version: 1.204 (2026-12-04) - HOC_Anwender.md
+Datei-Version: 1.205 (2026-12-04) - HOC_Anwender.md
 Stand: Version 6.05
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Timeline: Bildbreite an Spalten angepasst (2026-12-04)
+
+Neue Funktionen:
+- Keine.
+
+Korrekturen:
+- Bilder unter der Timeline werden auf eine Schrittspaltenbreite skaliert; das Seitenverhältnis bleibt erhalten.
+- Das gilt auch für vorhandene Bilder, ohne deren Dateien oder gespeicherte Maße zu ändern.
 
 ## Timeline: Hilfsblätter ausgeblendet (2026-12-04)
 

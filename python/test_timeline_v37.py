@@ -1,11 +1,12 @@
-# Datei-Version: 1.01 (2026-12-04) - test_timeline_v37.py
+# Datei-Version: 1.02 (2026-12-04) - test_timeline_v37.py
 # Name: test_timeline_v37.py
 # Path: test_timeline_v37.py
-# Version: 1.01
+# Version: 1.02
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.02 2026-12-04 moosbewohner: Proportionale Bildskalierung auf Spaltenbreite und unveränderte Quelle prüfen.
 #   1.01 2026-12-04 moosbewohner: Bildspalten, Größen und gemeinsamer Bildlauf mit der Timeline geprüft.
 #   1.00 2026-12-04 moosbewohner: V37-Referenzen und echte WebMLL-Dateianbindung geprüft.
 import os  # v1.00
@@ -217,7 +218,8 @@ class ZLanguageTests(unittest.TestCase):  # v1.00
                         self.assertEqual(tr(key,**values),row[language].format(**values))  # v1.00
 
 class ZPictureLayoutTests(unittest.TestCase):  # v1.01
-    def test_pictures_are_centered_under_even_columns_without_changing_size(self):  # v1.01
+#     def test_pictures_are_centered_under_even_columns_without_changing_size(self):  # v1.01  # v1.02 (entfallen)
+    def test_pictures_fit_columns_and_preserve_aspect_ratio_and_source(self):  # v1.02
         from _web.web_timeline import picture_layout  # v1.01
         shapes=[{'kind':'pic','url':str(i),'x':477.4+122*i,'y':1398.1+i,'w':52.7,'h':252.65} for i in range(8)]  # v1.01
         shapes+=[{'kind':'pic','url':'large_board','x':1453.9,'y':1404.3,'w':41.85,'h':114.7},{'kind':'pic','url':'small_board','x':1444.6,'y':1522.1,'w':58.9,'h':57.35}]  # v1.01
@@ -227,9 +229,13 @@ class ZPictureLayoutTests(unittest.TestCase):  # v1.01
             self.assertAlmostEqual(pic['x']+pic['w']/2,312+66*(1.5+2*i))  # v1.01
             self.assertEqual(pic['y'],0)  # v1.01
             before=next(p for p in original if p['url']==pic['url'])  # v1.01
-            self.assertEqual((pic['w'],pic['h']),(before['w'],before['h']))  # v1.01
+#             self.assertEqual((pic['w'],pic['h']),(before['w'],before['h']))  # v1.01  # v1.02 (entfallen)
+            self.assertEqual(pic['w'],66)  # v1.02
+            self.assertAlmostEqual(pic['h']/pic['w'],before['h']/before['w'])  # v1.02
         self.assertEqual([p['url'] for p in pictures[-2:]],['small_board','large_board'])  # v1.01
         self.assertEqual(shapes,original)  # v1.01
+        for pic in picture_layout(shapes,step_width=80):  # v1.02
+            self.assertEqual(pic['w'],80)  # v1.02
 
     def test_empty_pictures_and_nonpicture_shapes(self):  # v1.01
         from _web.web_timeline import picture_layout  # v1.01

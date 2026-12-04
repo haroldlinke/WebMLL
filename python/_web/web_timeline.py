@@ -1,11 +1,12 @@
-# Datei-Version: 1.06 (2026-12-04) - web_timeline.py
+# Datei-Version: 1.07 (2026-12-04) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.06
+# Version: 1.07
 # Last Update: 2026-12-04
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.07 2026-12-04 moosbewohner: Bilddarstellung proportional auf Schrittspaltenbreite skalieren; Quelldaten erhalten.
 #   1.06 2026-12-04 moosbewohner: Hilfsblätter unabhängig von ShowHiddentables ausblenden; ungültige Auswahl abfangen.
 #   1.05 2026-12-04 moosbewohner: Einfüge-Icon ohne Text unter Spalte 2 bzw. hinter dem letzten Bild.
 #   1.04 2026-12-04 moosbewohner: Neue Bilder rechts anfügen; Kontextmenü zum Löschen und Ersetzen.
@@ -29,9 +30,12 @@ from _web.web_i18n import tr  # v1.00
 logger=logging.getLogger(__name__)  # v1.00
 
 def picture_layout(shapes, prefix=312, step_width=66):  # v1.01
-    """Bilder nach ihrer gespeicherten Reihenfolge unter Spalten 2, 4, 6 usw.; Größen bleiben erhalten."""  # v1.01
+#     """Bilder nach ihrer gespeicherten Reihenfolge unter Spalten 2, 4, 6 usw.; Größen bleiben erhalten."""  # v1.01  # v1.07 (entfallen)
+    """Bilder unter Spalten 2, 4, 6 usw. auf Spaltenbreite skalieren; Quelldaten bleiben erhalten."""  # v1.07
     pictures=sorted((dict(p) for p in shapes if p.get('kind')=='pic'),key=lambda p:p.get('x',0))  # v1.01
     for index,picture in enumerate(pictures):  # v1.01
+        picture['h']=picture['h']*step_width/picture['w']  # v1.07
+        picture['w']=step_width  # v1.07
 #         picture['x']=prefix+step_width*(1.5+2*index)-picture['w']/2  # v1.01  # v1.04 (entfallen)
         anchor=prefix+step_width*(1.5+2*index)-picture['w']/2  # v1.04
         picture['x']=max(anchor,pictures[index-1]['x']+pictures[index-1]['w']+24) if index else anchor  # v1.04

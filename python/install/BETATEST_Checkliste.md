@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.82 (2026-12-04), gilt für Version 6.05*
+*Datei-Version: 4.83 (2026-12-04), gilt für Version 6.05*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -33,6 +33,8 @@ Zu prüfen:
 - Steht das Kamera-Plus ohne Text bei leerer Bildreihe unter Spalte 2 und nach dem Einfügen rechts hinter dem letzten Bild? Rückt es nach Löschen zurück und bleibt es anklickbar? Ist oben kein zusätzlicher Bild-einfügen-Knopf mehr vorhanden?
 
 - Zeigt Blatt nur Main und Timeline-Blätter? Bitte auch mit eingeschaltetem ShowHiddentables prüfen: Languages, PG-Temp und Goto_Activation_Entries dürfen nicht erscheinen. Bleiben geladene und neue Timelines auswählbar?
+
+- Sind eingefügte und vorhandene Bilder jeweils eine Schrittspalte breit und unverzerrt? Bitte Hoch- und Querformat testen. Bleiben die Zentrierung und das nachrückende Kamera-Plus korrekt?
 
 ## 1. Vorher notieren
 
