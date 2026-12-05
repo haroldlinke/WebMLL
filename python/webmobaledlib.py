@@ -1,9 +1,9 @@
-# Datei-Version: 6.05 (2026-12-03) - webmobaledlib.py
+# Datei-Version: 6.06 (2026-12-05) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.05
-# Last Update:    2026-12-03
+# Version:        6.06
+# Last Update:    2026-12-05
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
@@ -120,6 +120,7 @@
 #   6.03  2026-12-03  Wunsch (Forum): Meldungen beim Start nach nicht gespeicherten Aenderungen verstaendlicher (Absturz oder geschlossenes Fenster: 'Gesicherter Stand gefunden'; Beenden ohne Speichern: 'Sicherungskopie gefunden') und die Frage nach 'Beenden ohne Speichern' abschaltbar (Einstellung AskDiscardedOnStart, Allgemeine Einstellungen; die Meldung nach Absturz kommt immer; web_tabs 1.43, web_params 1.21)
 #   6.04  2026-12-03  Wunsch (Forum): Set_CandleTab: Min_Hue und Max_Hue mit Farbbalken wie bei RGB_Heartbeat_Color, alle Farbbalken mit Schalter 'An LED zeigen' (LED 0 in der Farbe des Reglers) (web_form_other 1.26)
 #   6.05  2026-12-03  Fehler in 6.04: der Farbbalken bei Set_CandleTab erschien nicht, weil die Parameter in Lib_Macros.csv MinHue und MaxHue heissen (web_form_other 1.27, test_hue_led 1.01)
+#   6.06  2026-12-05  Fehler nach frischer Installation (Forum): 'Internal Server Error' beim Start, TypeError get_logger() in fastapi/telemetry. Ursache: opentelemetry-api 1.46.0 (4.12.2026, von FastAPI gebraucht). Neu install/constraints-web.txt mit den getesteten Paketversionen; alle Installer und das Update installieren mit --upgrade -c constraints-web.txt (web_update 1.18, install_windows 1.14, install_linux 1.12, install_mac 1.16, install_pi 1.14, requirements 1.02)
 #   5.73  2026-11-30  MLL_PGF speichern: Seiten waehlen mit Knoepfen Alle auswaehlen / Keine auswaehlen (web_dialogs 1.17)
 #   5.72  2026-11-30  MLL_PGF speichern: Seiten waehlen bot versteckte Tabellen an, jetzt nicht mehr (M18_Save_Load 1.12)
 #   5.71  2026-11-30  MLL_PGF speichern mit mehreren Seiten: Absturz nach OK behoben (M18_Save_Load 1.11)
@@ -849,6 +850,7 @@ REQUIRED_FILES = {  # v1.75
     "_web/web_macro_tree.py": "1.16",  # v6.02
     "_web/web_tabs.py": "1.43", "_web/web_params.py": "1.21",  # v6.03
     "_web/web_form_other.py": "1.27",  # v6.05
+    "_web/web_update.py": "1.18",  # v6.06
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75
 
@@ -2055,7 +2057,8 @@ def font_scales(ctrl) -> dict:
 # VERSION = "6.02 (2026-12-03)"  # v6.03 (entfallen)
 # VERSION = "6.03 (2026-12-03)"  # v6.04 (entfallen)
 # VERSION = "6.04 (2026-12-03)"  # v6.05 (entfallen)
-VERSION = "6.05 (2026-12-03)"  # v6.05
+# VERSION = "6.05 (2026-12-03)"  # v6.06 (entfallen)
+VERSION = "6.06 (2026-12-05)"  # v6.06
 # VERSION = "4.09 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.08 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.07 (2026-11-19)"  # v3.64 (entfallen)

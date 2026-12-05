@@ -1,9 +1,14 @@
-Datei-Version: 1.196 (2026-12-03) - HOC_Anwender.md
-Stand: Version 6.05
+Datei-Version: 1.197 (2026-12-05) - HOC_Anwender.md
+Stand: Version 6.06
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Version 6.06 (2026-12-05): Internal Server Error nach frischer Installation
+
+Korrekturen:
+- Nach einer Installation am 4. oder 5.12.2026 zeigte der Browser nur „Internal Server Error“. Schuld war eine fehlerhafte Version eines Zusatzpakets (opentelemetry-api 1.46.0). Die Installation nimmt jetzt immer die getesteten Paketversionen; ein erneuter Start des Installers repariert eine betroffene Installation.
 
 ## Version 6.05 (2026-12-03): Farbbalken bei Set_CandleTab erscheint
 
