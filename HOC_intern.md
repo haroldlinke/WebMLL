@@ -1,5 +1,5 @@
-Datei-Version: 1.191 (2026-12-03) - HOC_intern.md
-Stand: Version 6.05
+Datei-Version: 1.192 (2026-12-05) - HOC_intern.md
+Stand: Version 6.06
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,24 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 6.06 (2026-12-05): Internal Server Error nach frischer Installation (Paketversionen festgelegt)
+
+Ein Anwender (Windows 11, frische Installation) bekam beim Start nur „Internal Server Error“: `TypeError: get_logger() takes 1 positional argument but 3 positional arguments (and 1 keyword-only argument) were given` in `fastapi/telemetry/_asgi.py`, Zeile 332. Ursache: FastAPI braucht seit 0.160 `opentelemetry-api`. Version 1.46.0 (4.12.2026, 17:20 UTC) machte die Argumente von `get_logger()` keyword-only, 1.46.1 (21:25 UTC) nahm das zurück. Die Installer installierten ungepinnt und ohne `--upgrade`, ein erneuter Lauf reparierte daher nichts. Mit 1.46.0 nachgestellt (HTTP 500, gleicher TypeError), mit den neuen Constraints unter Python 3.10 und 3.13 repariert und gestartet (HTTP 200).
+
+Neu: `install/constraints-web.txt` mit den getesteten Versionen der reinen Python-Pakete (nicegui, fastapi, starlette, uvicorn, opentelemetry-api, python-socketio, python-engineio, pydantic, pyserial, openpyxl); für Python 3.10 eigene Zeilen (NiceGUI 4 und FastAPI ab 0.163 brauchen 3.11). Pakete mit übersetztem Code bleiben frei. Neue Paketversionen erst testen, dann dort eintragen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| install/constraints-web.txt | 1.00 | neu: getestete Paketversionen |
+| install/requirements-web.txt | 1.02 | opentelemetry-api!=1.46.0 |
+| pi/requirements-pi.txt | 1.02 | opentelemetry-api!=1.46.0 |
+| install/install_windows.bat | 1.14 | pip install --upgrade -c constraints-web.txt |
+| install/install_linux.sh | 1.12 | pip install --upgrade -c constraints-web.txt |
+| install/install_mac.command | 1.16 | pip install --upgrade -c constraints-web.txt |
+| pi/install_pi.sh | 1.14 | pip install --upgrade -c install/constraints-web.txt |
+| _web/web_update.py | 1.18 | pip_install mit --upgrade und Constraints; geänderte constraints-web.txt löst die Paketaktualisierung aus |
+| webmobaledlib.py | 6.06 | VERSION, History, REQUIRED_FILES |
 
 ## 6.05 (2026-12-03): Korrektur zu 6.04: Parameternamen MinHue und MaxHue
 
