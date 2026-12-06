@@ -1,11 +1,14 @@
-# Datei-Version: 1.04 (2026-12-06) - timeline_editor.py
+# Datei-Version: 1.07 (2026-12-06) - timeline_editor.py
 # Name: timeline_editor.py
 # Path: _web/timeline_editor.py
-# Version: 1.04
+# Version: 1.07
 # Last Update: 2026-12-06
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.07 2026-12-06 moosbewohner: RGB/HSV-Umschaltung speichert und aktualisiert die Tabelle nacheinander.
+#   1.06 2026-12-06 moosbewohner: Nullwerte im HSV-Modus leer anzeigen.
+#   1.05 2026-12-06 moosbewohner: Gemeinsame HSV-Dreiecke und Farbverläufe über drei Kanalzeilen, zunächst lokal.
 #   1.04 2026-12-06 moosbewohner: HSV-Kanalbeschriftung, numerische Werte und Farbvorschau.
 #   1.03 2026-12-06 moosbewohner: Grafik bei Fokusverlust ohne Löschen der Zellmenüs aktualisieren.
 #   1.02 2026-12-06 moosbewohner: Werte-Kontextmenü und LED-Farbauswahl schreiben RGB-Werte in die Tabelle.
@@ -156,7 +159,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                 ui.select(list(LEVELS), value=str(1 << self.pattern.bits), label='Helligkeitswerte', on_change=self.changed(lambda e: (setattr(self.pattern, 'bits', LEVELS[e.value]), self.result.refresh(), self.timeline.refresh()))).props('outlined dense').classes('w-full field').tooltip('Mehr Stufen ermöglichen feinere Übergänge, benötigen aber mehr Speicher. 2 = Ein/Aus; 4 = 25-%-Schritte; 256 = maximale Feinheit.')  # v1.00
                 for label, attr, val in [('Minimale Helligkeit', 'minimum', 0), ('Maximale Helligkeit', 'maximum', 128), ('Helligkeit inaktiv', 'inactive', 0)]:  # v1.00
                     ui.number(label, value=getattr(self.pattern,attr), min=0, max=255, on_change=self.changed(lambda e, a=attr, d=val: (setattr(self.pattern, a, self.integer(e.value, 0, 255, d)), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.00
-                ui.select(['Aus', 'Ein'], value='Ein' if self.pattern.hsv else 'Aus', label='HSV-Werte statt RGB-Werte verwenden', on_change=self.changed(lambda e: (setattr(self.pattern, 'hsv', e.value == 'Ein'), self.refresh_all()))).props('outlined dense').classes('w-full field').tooltip('Profioption: Die drei Kanäle stehen für H, S und V, jeweils 0 bis 255.')  # v1.00
+#                 ui.select(['Aus', 'Ein'], value='Ein' if self.pattern.hsv else 'Aus', label='HSV-Werte statt RGB-Werte verwenden', on_change=self.changed(lambda e: (setattr(self.pattern, 'hsv', e.value == 'Ein'), self.refresh_all()))).props('outlined dense').classes('w-full field').tooltip('Profioption: Die drei Kanäle stehen für H, S und V, jeweils 0 bis 255.')  # v1.00  # v1.07 (entfallen)
+                ui.select(['Aus', 'Ein'], value='Ein' if self.pattern.hsv else 'Aus', label='HSV-Werte statt RGB-Werte verwenden', on_change=self.set_hsv_mode).props('outlined dense').classes('w-full field').tooltip('Profioption: Die drei Kanäle stehen für H, S und V, jeweils 0 bis 255.')  # v1.07
             with ui.element('section').classes('cardx'):  # v1.00
                 ui.label('Art des Ablaufs (Mode)').classes('heading')  # v1.00
                 ui.select(list(MODES), value=next(k for k,v in MODES.items() if v == self.pattern.mode), label='Wiedergabemodus', on_change=self.changed(lambda e: (setattr(self.pattern, 'mode', MODES[e.value]), self.result.refresh()))).props('outlined dense').classes('w-full field')  # v1.00
@@ -536,6 +540,13 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         pattern, _ = self.packed_pattern()  # v1.00
         return len(pattern) + len(self.encoded_goto())  # v1.00
 
+    async def set_hsv_mode(self, event):  # v1.07
+        with self.root:  # v1.07
+            self.pattern.hsv = event.value == 'Ein'  # v1.07
+            self.commit()  # v1.07
+            await self.result.refresh()  # v1.07
+            await self.timeline.refresh()  # v1.07
+
     def refresh_all(self):  # v1.00
         self.result.refresh()  # v1.00
         self.timeline.refresh()  # v1.00
@@ -606,12 +617,31 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         if group is None:return None  # v1.04
         return tuple(round(255*self.visual_level(self.pattern.steps[step].values[c])) for c in group)  # v1.04
 
-    def hsv_visual_html(self, channel, step):  # v1.04
-        values=self.hsv_values(channel,step)  # v1.04
-        if values is None:return ''  # v1.04
-        h,s,v=values;rgb=tuple(round(255*c) for c in colorsys.hsv_to_rgb(h/255,s/255,v/255))  # v1.04
-        label=f'H {h} · S {s} · V {v}'  # v1.04
-        return f'<div class="pattern-visual" title="{label}"><div style="position:absolute;inset:0;background:rgb{rgb};opacity:.22"></div><div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:rgb{rgb}"></div></div>'  # v1.04
+#     def hsv_visual_html(self, channel, step):  # v1.04  # v1.05 (entfallen)
+#         values=self.hsv_values(channel,step)  # v1.04  # v1.05 (entfallen)
+#         if values is None:return ''  # v1.04  # v1.05 (entfallen)
+#         h,s,v=values;rgb=tuple(round(255*c) for c in colorsys.hsv_to_rgb(h/255,s/255,v/255))  # v1.04  # v1.05 (entfallen)
+#         label=f'H {h} · S {s} · V {v}'  # v1.04  # v1.05 (entfallen)
+#         return f'<div class="pattern-visual" title="{label}"><div style="position:absolute;inset:0;background:rgb{rgb};opacity:.22"></div><div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:rgb{rgb}"></div></div>'  # v1.04  # v1.05 (entfallen)
+
+    def hsv_visual_html(self, channel, step):  # v1.05
+        group=self.rgb_group(channel)  # v1.05
+        if group is None or channel!=group[0]:return ''  # v1.05
+        values=self.hsv_values(channel,step)  # v1.05
+        previous=(0,0,0) if self.is_sequence_start(step) else self.hsv_values(channel,step-1)  # v1.05
+        def rgb(hsv):  # v1.05
+            return 'rgb('+','.join(str(round(255*c)) for c in colorsys.hsv_to_rgb(*(v/255 for v in hsv)))+')'  # v1.05
+        label=f'H {values[0]} · S {values[1]} · V {values[2]}'  # v1.05
+        end=rgb(values);begin=rgb(previous)  # v1.05
+        current=self.visual_level(self.pattern.steps[step].values[group[2]])  # v1.05
+        prior=0.0 if self.is_sequence_start(step) else self.visual_level(self.pattern.steps[step-1].values[group[2]])  # v1.05
+        y1=100-current*100;y0=100-(prior if self.pattern.fade else current)*100  # v1.05
+        background=f'linear-gradient(90deg,{begin} 0%,{end} 100%)' if self.pattern.fade else end  # v1.05
+        main=f'<div class="pattern-fill" style="background:{background};opacity:.504;clip-path:polygon(0 {y0:.2f}%,100% {y1:.2f}%,100% 100%,0 100%)"></div>'  # v1.05
+        possible=''  # v1.05
+        if self.pattern.fade and self.pattern.from_current and self.is_sequence_start(step):  # v1.05
+            possible='<div class="pattern-fill x-possible" style="background:#808080;opacity:.46;clip-path:polygon(0 0,100% 100%,0 100%)"></div>'  # v1.05
+        return f'<div class="pattern-visual rgb-shared-visual" title="{label}">{possible}{main}</div>'  # v1.05
 
     def pattern_visual_html(self, channel_index, step_index):  # v1.00
         """First browser renderer: Pattern=step, APattern=linear ramp,
@@ -877,14 +907,16 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                                 self.menu_row('Farbe entfernen', '')  # v1.00
                     for i, s in enumerate(self.pattern.steps):  # v1.00
                         v = s.values[ch] if ch < len(s.values) else ''  # v1.00
-                        group = self.rgb_group(ch) if self.pattern.rgb_together and (not self.pattern.hsv) else None  # v1.00
+#                         group = self.rgb_group(ch) if self.pattern.rgb_together and (not self.pattern.hsv) else None  # v1.00  # v1.05 (entfallen)
+                        group = self.rgb_group(ch) if (self.pattern.rgb_together or self.pattern.hsv) else None  # v1.05
                         group_class = (' rgb-shared-anchor' if ch == group[0] else ' rgb-shared-member') if group else ''  # v1.00
                         with ui.element('div').classes('cell data-cell pattern-data-cell' + group_class):  # v1.00
                             visual = self.pattern_visual_html(ch, i)  # v1.00
                             # if visual: ui.html(visual, sanitize=False)  # v1.03 (entfallen)
                             visual_element = ui.html(visual or '', sanitize=False)  # v1.03
                             self.cell_visuals[(ch,i)] = visual_element  # v1.03
-                            shown_value=str(self.pattern_cell_value(v)) if self.pattern.hsv else str(v)  # v1.04
+#                             shown_value=str(self.pattern_cell_value(v)) if self.pattern.hsv else str(v)  # v1.04  # v1.06 (entfallen)
+                            shown_value=(str(self.pattern_cell_value(v)) if self.pattern_cell_value(v) else '') if self.pattern.hsv else str(v)  # v1.06
                             value_input = ui.input(value=shown_value, on_change=self.changed(lambda e, si=i, c=ch: self.set_step(si, c, e.value))).props(f'dense borderless data-cell={ch}-{i}')  # v1.04
                             self.cell_context_menu(i,ch,value_input)  # v1.02
                             # value_input.on('blur', lambda e: self.timeline.refresh())  # v1.03 (entfallen)

@@ -1,7 +1,58 @@
-Datei-Version: 1.206 (2026-12-06) - HOC_intern.md
+Datei-Version: 1.212 (2026-12-06) - HOC_intern.md
 Stand: Version 6.13
 
 # webMobaLedLib: History of Change (intern, ausführlich)
+
+## Timeline-Branch für GitHub aktualisiert (2026-12-06)
+
+Aktueller Stand auf Basis Original 6.13: Zellmenü und RGB-Farbauswahl, H/S/V-Kennzeichnung mit Zahlenwerten, gemeinsame HSV-Dreiecke und Farbverläufe, ausgeblendete Nullwerte, unmittelbare RGB/HSV-Umschaltung sowie Direktübertragung über die vorhandene Setup-Funktion mit WLAN/USB-Auswahl. Die Änderungen sind auf Windows und Linux-VM installiert. Die zuvor als lokale Tests bezeichneten Einträge dokumentieren die Entwicklungsschritte; dieser Stand ist zur Veröffentlichung im Branch feature/timeline-editor-v37 bestimmt.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/timeline_editor.py | 1.07 | HSV-Grafik, Nullwerte und sofortige Modusumschaltung |
+| _web/timeline_cells.py | 1.01 | Zellmenü, RGB-Werte und stabile Grafikaktualisierung |
+| _web/web_form_exchange.py | 1.06 | Direkter Export mit anschließender gemeinsamer Übertragung |
+| webmobaledlib.py | 6.21 | Einbindung und Mindestversionen; zentrale VERSION bleibt 6.13 |
+| test_timeline_cells.py | 1.04 | HSV-Darstellung und Reihenfolge der Umschaltung |
+| test_timeline_transfer.py | 1.00 | Erfolgreicher Export, Fehlerfälle und gemeinsame Transferfunktion |
+
+Validierung: 62 Timeline-/Ansichtstests auf Windows und 87 kombinierte Timeline-/M08-Tests auf der Linux-VM erfolgreich. Im Testbrowser wurden Zellmenü, RGB-Farbauswahl, HSV-Beschriftung und -Grafik sowie beide Umschaltrichtungen geprüft. Hardware-Upload nicht ausgelöst. Die VM-eigenen M08-Erweiterungen bleiben auf der VM; sie werden nicht in diesen Timeline-Branch übernommen.
+
+
+## Linux-VM: alle bisherigen Timeline-Änderungen installiert (2026-12-06)
+
+Auch auf der Linux-VM sind jetzt Zellmenü, RGB-Farbauswahl, HSV-Beschriftung und Zahlen, gemeinsame HSV-Dreiecke und Farbverläufe, leere Nullwerte, unmittelbare RGB/HSV-Umschaltung sowie die direkte Übertragung über den normalen Setup-Weg mit WLAN/USB-Auswahl installiert. Tabellen und Einstellungen im Benutzer-Datenordner wurden nicht ersetzt. Das VM-Hauptprogramm wurde konfliktfrei mit den vorhandenen M08-Anpassungen zusammengeführt; proggen/M08_ARDUINO.py blieb nach Hashprüfung unverändert auf 1.47.
+
+Geprüft auf der VM: 87 Timeline-/M08-Tests erfolgreich, Release-Prüfliste in Ordnung, Dienst mobaledlib-web.service aktiv und HTTP 200 auf Port 8080. Vorherige Programmdateien sind außerhalb der Installation gesichert. Installierte Komponenten: webmobaledlib.py 6.21, timeline_editor.py 1.07, timeline_cells.py 1.01, web_form_exchange.py 1.06; zentrale Version weiterhin 6.13. Hardware-Upload nicht ausgelöst. Browser auf der VM-Oberfläche neu laden. Keine Veröffentlichung auf GitHub.
+
+
+## Lokaler PC-Fix: Timeline direkt per WLAN oder USB übertragen (2026-12-06)
+
+Der Haken „gleich zur LichtMaschine schicken“ führte bisher innerhalb des ursprünglichen Export-Rückrufs direkt zur Header-Erstellung und USB-Prüfung. Das Web-Hinweisband exportiert jetzt zunächst ohne diesen Direktaufruf. Nur nach erfolgreichem Rückruf und abgeschlossener Zielzeilenauswahl ruft es die vorhandene Funktion „Setup übertragen“ auf. Damit gelten dieselbe ESP32-WLAN/USB-Auswahl, dieselben Geräteeinstellungen und dasselbe Wiederverbinden wie beim normalen Übertragen. Kein zusätzlicher Compiler- oder Uploadweg. Nano und Pico verwenden weiterhin ihren normalen USB-Weg; ESP32 bietet WLAN nach den bestehenden WLAN-/OTA-Einstellungen an.
+
+Ohne Haken erfolgt nur der Export. Ungültige Auswahl und Exportfehler starten keinen Upload. Aufrufer ohne neue optionale Transferfunktion behalten das bisherige Verhalten. Komponenten: web_form_exchange.py 1.06, webmobaledlib.py 6.21 (zentrale VERSION 6.13), test_timeline_transfer.py 1.00. Automatisierte Tests prüfen Aufrufreihenfolge, deaktivierten Haken, ungültige Auswahl, Fehler und alte Aufrufer. Hardwareübertragung wurde nicht ausgelöst. Nur auf dem PC installiert; kein GitHub-Push und keine VM-Änderung. Nach Neustart: Timeline übertragen, Zielzeile wählen, Haken setzen und bei eingerichtetem ESP32 WLAN/USB-Auswahl kontrollieren; Abbrechen darf keine USB-Prüfung starten.
+
+
+## Lokaler PC-Fix: RGB/HSV sofort aktualisieren (2026-12-06)
+
+Der Moduswechsel speichert zuerst den neuen Zustand und wartet anschließend nacheinander auf Ergebnis- und Tabellenaktualisierung. Dadurch wird der Tabellenaufbau nicht nur im Hintergrund angestoßen. Es ist kein anschließender Klick in eine Werte-Zelle erforderlich. Zahlen, Kanalbeschriftungen und Grafik wechseln gemeinsam. Komponenten: timeline_editor.py 1.07, webmobaledlib.py 6.20 (zentrale VERSION weiter 6.13), test_timeline_cells.py 1.04.
+
+57 Tests erfolgreich, einschließlich beider Umschaltrichtungen und Reihenfolge der Aktualisierung. Im Windows-Testbrowser RGB → HSV und HSV → RGB ohne Zellbearbeitung geprüft: H/S/V-Zeilen und Zahlen erscheinen bzw. verschwinden; gespeicherte x-Werte bleiben erhalten. Nur lokal auf dem PC installiert. Anwendung neu starten und Browser neu laden.
+
+
+## Lokaler PC-Test: HSV-Nullwerte ausblenden (2026-12-06)
+
+Nullwerte erscheinen in der HSV-Tabelle als leere Zellen. Die internen Werte und die Farbberechnung bleiben erhalten; Werte ungleich 0 bleiben sichtbar. Komponenten: timeline_editor.py 1.06, webmobaledlib.py 6.19, zentrale VERSION weiter 6.13. Nur lokal auf dem PC installiert. Prüfen: HSV aktivieren, leere/0-Zellen bleiben leer und x erscheint weiterhin als Höchstwert.
+
+
+## Lokaler PC-Test: HSV-Grafik im bisherigen Dreiecksdesign (2026-12-06)
+
+Die HSV-Mischfarbe erscheint jetzt gemeinsam über drei Kanalzeilen, unabhängig von der RGB-Darstellung zusammen/separat. Bei weichen Übergängen werden Höhe und Dreiecksform aus den V-Werten des vorherigen und aktuellen Schritts gebildet; die Farbe verläuft zwischen den beiden Mischfarben. Am Sequenzbeginn beginnt die Rampe bei 0. „Vom aktuellen Wert beginnen“ ergänzt dort das symbolische graue Startdreieck. Ohne weichen Übergang zeigt die Grafik einen konstanten Füllstand. H/S/V-Zahlen, Kanalnamen und gespeicherte Werte bleiben erhalten.
+
+Komponenten: timeline_editor.py 1.05, webmobaledlib.py 6.18; zentrale VERSION bleibt 6.13. 56 automatisierte Tests erfolgreich. Browserprüfung: gemeinsame Grafik über drei Zeilen, graues Startdreieck, V von 0 auf 255 mit ansteigender Rampe und Farbverlauf, editierbare Werte darüber. Standard-HSV-Farbvorschau bleibt eine Annäherung an die FastLED-Hardwarekennlinie. Nur auf dem Windows-PC installiert; keine Veröffentlichung auf GitHub und keine VM-Installation.
+
+Zum Testen Anwendung neu starten, Browser neu laden, HSV und grafische Anzeige einschalten sowie „Weicher Übergang“ aktivieren. V-Werte benachbarter Schritte verändern und steigende/fallende Dreiecke kontrollieren.
+
 
 ## HSV-Anzeige im Timeline Editor2 (2026-12-06)
 

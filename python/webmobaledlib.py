@@ -1,12 +1,16 @@
-# Datei-Version: 6.17 (2026-12-06) - webmobaledlib.py
+# Datei-Version: 6.21 (2026-12-06) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.17
+# Version:        6.21
 # Last Update:    2026-12-06
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   6.21 2026-12-06 moosbewohner: Timeline-Direktübertragung verwendet Setup übertragen einschließlich WLAN/USB-Auswahl.
+#   6.20 2026-12-06 moosbewohner: Mindestversion der unmittelbaren RGB/HSV-Umschaltung.
+#   6.19 2026-12-06 moosbewohner: Mindestversion für leere HSV-Nullwerte.
+#   6.18 2026-12-06 moosbewohner: Mindestversion der gemeinsamen HSV-Grafik (lokaler Test).
 #   6.17 2026-12-06 moosbewohner: Mindestversion der HSV-Anzeige im Timeline Editor2.
 #   6.16 2026-12-06 moosbewohner: Mindestversionen für stabilen Aufruf des LED-Farbdialogs.
 #   6.15 2026-12-06 moosbewohner: Mindestversionen für Werte-Kontextmenü und RGB-Farbauswahl im Timeline Editor2.
@@ -816,7 +820,8 @@ REQUIRED_FILES = {  # v1.75
     "_web/web_colorcheck.py": "1.14",  # v5.74
     "_web/web_dcckeyboard.py": "1.06",  # v5.74
     "_web/web_form_comport.py": "1.57",  # v5.74
-    "_web/web_form_exchange.py": "1.05",  # v5.74
+#     "_web/web_form_exchange.py": "1.05",  # v5.74  # v6.21 (entfallen)
+    "_web/web_form_exchange.py": "1.06",  # v6.21
     "_web/web_form_ledcoloranim.py": "1.03",  # v5.74
     "_web/web_form_options.py": "1.90",  # v5.74 (entfallen)
     "_web/web_form_other.py": "1.22",  # v5.74 (entfallen)
@@ -873,7 +878,10 @@ REQUIRED_FILES = {  # v1.75
 #     '_web/timeline_editor.py': '1.01',  # v6.14  # v6.15 (entfallen)
 #     '_web/timeline_editor.py': '1.02',  # v6.15  # v6.16 (entfallen)
 #     '_web/timeline_editor.py': '1.03',  # v6.16 (entfallen)
-    '_web/timeline_editor.py': '1.04',  # v6.17
+#     '_web/timeline_editor.py': '1.04',  # v6.17 (entfallen)
+#     '_web/timeline_editor.py': '1.05',  # v6.18 (entfallen)
+#     '_web/timeline_editor.py': '1.06',  # v6.19 (entfallen)
+    '_web/timeline_editor.py': '1.07',  # v6.20
 #     '_web/timeline_cells.py': '1.00',  # v6.15  # v6.16 (entfallen)
     '_web/timeline_cells.py': '1.01',  # v6.16
     '_web/timeline_bridge.py': '1.00',  # v6.14
@@ -3339,7 +3347,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
     # Zeilenauswahl fuer Export zu ProgGen und Import von ProgGen des Patterngenerators: Hinweisband ueber der Tabelle statt der Tk-Fenster
     from _web import web_form_exchange  # v1.46
     web_form_exchange.build_banner(ctrl, show_tab=lambda name: tabs.set_value(name), run_in_worker=lambda fn: run_in_worker(fn),  # v1.46
-                                   refresh_pg=lambda: show(state["ws"]), get_workbook=lambda: wb)  # v1.46
+#                                    refresh_pg=lambda: show(state["ws"]), get_workbook=lambda: wb)  # v1.46  # v6.21 (entfallen)
+                                   refresh_pg=lambda: show(state["ws"]), get_workbook=lambda: wb, transfer_setup=lambda: transfer_setup())  # v6.21
 
     graph_state = {"view": {}, "key": None, "guard": False}           # Ansicht je Blatt (Name -> Tabelle, Grafik oder Beides)  # v2.29
 

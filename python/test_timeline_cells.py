@@ -1,11 +1,13 @@
-# Datei-Version: 1.02 (2026-12-06) - test_timeline_cells.py
+# Datei-Version: 1.04 (2026-12-06) - test_timeline_cells.py
 # Name: test_timeline_cells.py
 # Path: test_timeline_cells.py
-# Version: 1.02
+# Version: 1.04
 # Last Update: 2026-12-06
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.04 2026-12-06 moosbewohner: Sofortige RGB/HSV-Umschaltung und Aktualisierungsreihenfolge prüfen.
+#   1.03 2026-12-06 moosbewohner: HSV-Gruppengrafik, Rampen und Startdreieck prüfen.
 #   1.02 2026-12-06 moosbewohner: HSV-Werte, Gruppen und Vorschau prüfen.
 #   1.01 2026-12-06 moosbewohner: Fokusverlust darf Menü und Eingaben nicht löschen.
 #   1.00 2026-12-06 moosbewohner: RGB-Zellwerte, Bitstufen, Undo, Einfügen und Originalberechnung prüfen.
@@ -65,12 +67,36 @@ class CellTests(unittest.TestCase):  # v1.00
         source=(Path(__file__).parent/'_web/timeline_editor.py').read_text(encoding='utf-8')  # v1.01
         self.assertIn("value_input.on('blur', lambda e: self.refresh_cell_visuals())",source)  # v1.01
 
+    def test_hsv_toggle_awaits_both_refreshes_without_cell_edit(self):  # v1.04
+        import asyncio  # v1.04
+        from contextlib import nullcontext  # v1.04
+        e=self.editor();e.root=nullcontext();order=[];before=deepcopy(e.pattern.steps)  # v1.04
+        e.on_change=lambda p:order.append(('store',p.hsv))  # v1.04
+        async def result():order.append(('result',e.pattern.hsv))  # v1.04
+        async def timeline():order.append(('timeline',e.pattern.hsv))  # v1.04
+        e.result.refresh=result;e.timeline.refresh=timeline  # v1.04
+        for value,expected in [('Ein',True),('Aus',False)]:  # v1.04
+            order.clear();asyncio.run(e.set_hsv_mode(SimpleNamespace(value=value)))  # v1.04
+            self.assertEqual(order,[('store',expected),('result',expected),('timeline',expected)])  # v1.04
+            self.assertEqual(e.pattern.steps,before)  # v1.04
+
     def test_hsv_values_and_color_preview(self):  # v1.02
         e=self.editor();e.ensure_values();e.pattern.channel_defs=[base.Channel() for _ in range(6)];e.pattern.hsv=True;e.pattern.steps[0].values[:3]=['0','x','x']  # v1.02
         self.assertEqual(e.hsv_values(1,0),(0,255,255))  # v1.02
-        html=e.pattern_visual_html(1,0);self.assertIn('rgb(255, 0, 0)',html);self.assertIn('H 0 · S 255 · V 255',html)  # v1.02
-        e.pattern.steps[0].values[:3]=['0','','x'];self.assertIn('rgb(255, 255, 255)',e.pattern_visual_html(0,0))  # v1.02
+        html=e.pattern_visual_html(0,0);self.assertIn('rgb(255,0,0)',html);self.assertIn('H 0 · S 255 · V 255',html)  # v1.02
+        e.pattern.steps[0].values[:3]=['0','','x'];self.assertIn('rgb(255,255,255)',e.pattern_visual_html(0,0))  # v1.02
         e.pattern.graphic=False;self.assertEqual(e.pattern_visual_html(0,0),'')  # v1.02
+
+    def test_hsv_shared_ramps_follow_value_channel_and_sequence_start(self):  # v1.03
+        e=self.editor();e.pattern.hsv=True;e.pattern.fade=True;e.pattern.from_current=True  # v1.03
+        e.pattern.steps[0].values[:3]=['0','15','0'];e.pattern.steps[1].values[:3]=['0','15','15']  # v1.03
+        html=e.hsv_visual_html(0,1)  # v1.03
+        self.assertIn('rgb-shared-visual',html);self.assertIn('linear-gradient',html)  # v1.03
+        self.assertIn('polygon(0 100.00%,100% 0.00%',html)  # v1.03
+        self.assertEqual(e.hsv_visual_html(1,1),'');self.assertEqual(e.hsv_visual_html(2,1),'')  # v1.03
+        self.assertIn('x-possible',e.hsv_visual_html(0,0))  # v1.03
+        e.pattern.fade=False;html=e.hsv_visual_html(0,1);self.assertNotIn('linear-gradient',html);self.assertNotIn('x-possible',html)  # v1.03
+        self.assertIn('polygon(0 0.00%,100% 0.00%',html)  # v1.03
 
     def test_hsv_groups_respect_start_and_keep_values(self):  # v1.02
         e=self.editor();e.pattern.hsv=True;e.pattern.start=StartChannel.GRUEN;before=deepcopy(e.pattern)  # v1.02
