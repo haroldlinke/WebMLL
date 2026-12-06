@@ -1,9 +1,22 @@
-Datei-Version: 1.62 (2026-11-30) - LIESMICH_Wiki_Gesamt.md
-Gilt für Version 5.90
+Datei-Version: 1.64 (2026-12-05) - LIESMICH_Wiki_Gesamt.md
+Gilt für Version 6.13
 
 # Wiki-Kapitel „MobaLedLib Studio“: alle Seiten, Stand 4.93
 
 Dieses Paket enthält **alle 41 Seiten** in ihrer neuesten Fassung (Seitenstand jeweils um 0,01 erhöht). Es ersetzt die früheren Pakete der sechs Wellen. **Die Seiten erst veröffentlichen, wenn ein Release mit 3.04 (oder neuer) auf GitHub liegt.**
+
+## Neu seit Stand 6.05 (Stand 6.13)
+
+* **Ansicht-Knopf (6.07, 6.08):** `pg_werkzeugleiste` (1.17, ein Knopf statt Tabelle/Grafik/Beides, Rechtsklick-Menü, Tooltip), `pg_grafisch` (1.09), `programmgenerator` (1.13).
+* **Timeline Editor2 (6.09, 6.10):** `patterngenerator` (1.06, neuer Abschnitt „Timeline Editor2“), `wz_programm_einstellungen` (1.26, Spezialeinstellung „Timeline Editor2 anzeigen“), `programmgenerator` (1.13).
+* **Tabelle (6.11 bis 6.13):** `pg_tabelle` (1.25, „Kopierte Zeilen vor aktueller Zeile einfügen“, Rückgängig für Zeilenbefehle), `pg_werkzeugleiste` (1.17, Start LedNr und Testtasten nach Löschen und Duplizieren, Rückgängig), `faq` (1.08), `pg_grafisch` (1.09, Rückgängig für Löschen und Verschieben in der Grafik).
+* **Installation (6.06):** `installation` (1.07, getestete Paketversionen, Installer erneut starten), `fehlersuche` (1.18, „Internal Server Error“ nach frischer Installation).
+* `seiten_update` (1.24).
+* **Bild fehlt noch:** Die Werkzeugleiste (`pg_03_werkzeugleiste.png`) zeigt noch die drei Ansicht-Knöpfe.
+
+## Neu seit Stand 5.90 (Stand 6.05)
+
+* **Geändert:** `linux` (1.09, neuer Abschnitt „FEDORA Installation“: udev-Regeln nach PlatformIO, Gruppe dialout, ggf. Python 3.13, ggf. Firewall-Port 8080, bei Problemen Ordner mobaledlib löschen und neu installieren; Hinweis aus dem Forum), `seiten_update` (1.23).
 
 ## Neu seit Stand 5.84 (Stand 5.90)
 
@@ -138,7 +151,7 @@ Dieses Paket enthält **alle 41 Seiten** in ihrer neuesten Fassung (Seitenstand 
 | `fehlersuche.txt` | `anleitungen:mobaledlibstudio:fehlersuche` | 1.09 |
 | `installation.txt` | `anleitungen:mobaledlibstudio:installation` | 1.02 |
 | `led_farbanimation.txt` | `anleitungen:mobaledlibstudio:led_farbanimation` | 1.02 |
-| `linux.txt` | `anleitungen:mobaledlibstudio:linux` | 1.02 |
+| `linux.txt` | `anleitungen:mobaledlibstudio:linux` | 1.09 |
 | `macos.txt` | `anleitungen:mobaledlibstudio:macos` | 1.04 |
 | `modus.txt` | `anleitungen:mobaledlibstudio:modus` | 1.01 |
 | `patterngenerator.txt` | `anleitungen:mobaledlibstudio:patterngenerator` | 1.00 |

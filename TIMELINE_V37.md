@@ -1,11 +1,11 @@
-Datei-Version: 1.09 (2026-12-04) - TIMELINE_V37.md
-Gilt für Original-Version 6.05 (2026-12-03)
+Datei-Version: 1.10 (2026-12-06) - TIMELINE_V37.md
+Gilt für Original-Version 6.13 (2026-12-05)
 
 # Timeline-Editor v37 in WebMLL
 
-Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-editor-v37 auf Original 468870b. Die zentrale VERSION bleibt 6.05; webmobaledlib.py erhält die Dateiversion 6.07. Der Beitrag ist vom M08-Branch unabhängig. Bei lokaler gemeinsamer Verwendung bleiben beide Anpassungen erhalten.
+Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-editor-v37 auf Original 8fc9472 (6.13). Die zentrale VERSION bleibt 6.13; webmobaledlib.py trägt als angepasste Komponente Version 6.14. Der Beitrag bleibt vom M08-Branch unabhängig.
 
-Der neue Editor ersetzt die sichtbare Oberfläche im vorhandenen Reiter. Die bisherige Pattern-Arbeitsmappe und ihre Datei-, Berechnungs- und Gerätefunktionen bleiben die gemeinsame Grundlage. Die Originalansicht wird intern nur für ihre vorhandenen Dialoge und Aktionen weiterverwendet. Es gibt keinen zweiten Server, Port 8116 wird nicht übernommen.
+Der angebundene Editor steht im vorhandenen optionalen Reiter Timeline Editor2. Die ursprüngliche Tabellenansicht Timeline Editor bleibt erhalten. Beide verwenden dieselbe Pattern-Arbeitsmappe und deren Datei-, Berechnungs- und Gerätefunktionen. Unser Editor verwendet die Originalansicht intern zusätzlich für ihre Dialoge und Aktionen. Es gibt keinen zweiten Server. Die Originaldemo /timeline2 bleibt als eigenständige Testseite erhalten.
 
 Die Ergebnisanzeige stammt aus der Originalberechnung. Bestehende, nicht dargestellte Einstellungen werden erhalten. Spaltenoperationen und Goto-Ziele verwenden die mitgelieferte v37-Logik. Fehlerhafte Zeiten verhindern Vorschau/Export. Konflikte mit einer zwischenzeitlich geänderten Arbeitsmappe laden den Editor neu. Einbindung und Versionsmarkierungen stehen in den betroffenen Dateien; die Dateitabelle steht im obersten HOC_intern-Eintrag.
 
@@ -14,6 +14,10 @@ Die Ergebnisanzeige stammt aus der Originalberechnung. Bestehende, nicht dargest
 Die sechs Aktionen stehen in der gewünschten Reihenfolge: Timeline übertragen (Export zu ProgGen), Timeline abrufen (Import von ProgGen), Timeline simulieren (Test Pattern), Timeline löschen, Neue Timeline (bisheriges Neues Blatt) und Optionen. Neue Timeline bleibt eine benannte Kopie der aktuellen Seite. Blattauswahl, Bild einfügen und Spezialmodus bleiben unverändert. Vorläufige grüne/rote Pfeile ersetzen die noch nicht endgültigen ersten beiden Symbole; die anderen vier sind vorhandene Originalsymbole. Die Originalfunktion für Werkzeugschaltflächen und PGIconSize werden wiederverwendet. Löschen erfordert Bestätigung und schützt Main/Hilfsseiten.
 
 25 Timeline-/Werkzeugleisten-Tests unter Windows erfolgreich. Im Browser wurden Symbolanzeige, Neue Timeline, Simulation und Abbrechen der Löschrückfrage geprüft; eine echte Löschung wurde im Browser nicht ausgeführt. Neue Texte sind in allen sieben Sprachen vorhanden. Auch unter Debian sind alle 25 Tests erfolgreich. Syntax und Paketprüfliste sind in Ordnung. Nach Installation bestehen unter Windows und Debian jeweils alle 50 kombinierten Timeline-/M08-Tests; M08 bleibt unverändert.
+
+## Basis 6.13 (2026-12-06)
+
+Der Beitrag ist auf Original 6.13 aktualisiert und wird im vorhandenen optionalen Reiter Timeline Editor2 angezeigt. Timeline Editor bleibt als Originalansicht erhalten. Beide verwenden dieselbe Pattern-Arbeitsmappe. Die eigenständige Originaldemo /timeline2 bleibt verfügbar. Einschalten: Programm Einstellungen → Spezialeinstellungen → Timeline Editor2 anzeigen (außerhalb des Anfänger-Modus). Alle bisherigen Beiträge sind erhalten.
 
 ## Kontextmenü und Beschreibung 1.09
 
@@ -59,6 +63,6 @@ Offen bleiben Hardware, alle alten Dateisammlungen, alle Spezial-/Charlieplexing
 
 ## Änderungspakete und Rückkehr
 
-Das kleine Werkzeugleisten-Paket ergänzt den Timeline-Stand 1.01. Das kumulative Paket enthält alle Timeline-Änderungen gegenüber Original 6.05. Sie enthalten nur geänderte Dateien unter python/ und die neue Prüfliste. Dokumentation liegt unter python/Feature_Dokumentation/Timeline_v37/. Keine Symbole, Nutzertabellen oder Zugangsdaten werden mitgeliefert. Kein vollständiges Release.
+Das kleine Updatepaket führt den bisherigen Timeline-Beitrag auf Basis 6.05 zu 6.13. Das kumulative Paket enthält nur die Timeline-Ergänzungen gegenüber dem offiziellen Stand 6.13. Die unveränderten Symbole liegen separat in Timeline_Symbole.zip. Sie enthalten nur geänderte Dateien unter python/ und die neue Prüfliste. Dokumentation liegt unter python/Feature_Dokumentation/Timeline_v37/. Keine Symbole, Nutzertabellen oder Zugangsdaten werden mitgeliefert. Kein vollständiges Release.
 
 Vor dem Einspielen werden ersetzte Programmdateien und die Prüfliste gesichert. Zur Rückkehr diese Sicherung wiederherstellen und die Anwendung neu starten. Nutzerdaten werden nicht ersetzt. Nach dem Update muss WebMLL neu gestartet und die Browserseite neu geladen werden.
