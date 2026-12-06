@@ -3048,3 +3048,7 @@ Timeline umbenennen;Rename timeline;Timeline hernoemen;Renommer la timeline;Rino
 Neuer Name der Timeline;New timeline name;Nieuwe naam van de timeline;Nouveau nom de la timeline;Nuovo nome della timeline;Nuevo nombre de la timeline;Nyt navn på timeline
 Timeline duplizieren;Duplicate timeline;Timeline dupliceren;Dupliquer la timeline;Duplica timeline;Duplicar timeline;Dupliker timeline
 Beschreibung bearbeiten;Edit description;Beschrijving bewerken;Modifier la description;Modifica descrizione;Editar descripción;Rediger beskrivelse
+LED-Farbe wählen;Choose LED color;LED-kleur kiezen;Choisir la couleur de la LED;Scegli colore LED;Elegir color del LED;Vælg LED-farve
+RGB-Farbe für Schritt {step};RGB color for step {step};RGB-kleur voor stap {step};Couleur RVB pour l’étape {step};Colore RGB per il passo {step};Color RGB para el paso {step};RGB-farve for trin {step}
+Bitte eine gültige RGB-Farbe wählen.;Please choose a valid RGB color.;Kies een geldige RGB-kleur.;Veuillez choisir une couleur RVB valide.;Scegli un colore RGB valido.;Elige un color RGB válido.;Vælg en gyldig RGB-farve.
+Die Farbauswahl benötigt vollständige RGB-Kanäle ohne HSV-Modus.;Color selection requires complete RGB channels without HSV mode.;Kleurselectie vereist volledige RGB-kanalen zonder HSV-modus.;Le choix de couleur nécessite des canaux RVB complets sans mode HSV.;La scelta del colore richiede canali RGB completi senza modalità HSV.;La selección de color requiere canales RGB completos sin modo HSV.;Farvevalg kræver komplette RGB-kanaler uden HSV-tilstand.

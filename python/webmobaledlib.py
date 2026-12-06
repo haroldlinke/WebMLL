@@ -1,12 +1,13 @@
-# Datei-Version: 6.14 (2026-12-06) - webmobaledlib.py
+# Datei-Version: 6.15 (2026-12-06) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.14
+# Version:        6.15
 # Last Update:    2026-12-06
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   6.15 2026-12-06 moosbewohner: Mindestversionen für Werte-Kontextmenü und RGB-Farbauswahl im Timeline Editor2.
 #   6.14 2026-12-06 moosbewohner: Timeline-Beitrag auf Original 6.13; angebundener Editor im vorgesehenen Testreiter patt2, Original patt erhalten.
 #   1.39  2026-10-17  Reiter Patterngenerator (Runde 1): Anzeige der Tabelle, Aufbau erst beim ersten Oeffnen (build_patt, _PATT); Kopf eingefuegt; davor bis 1.38 nicht erfasst
 #   1.40  2026-10-17  Patterngenerator Runde 2: Bearbeiten, Werkzeugleiste, Beschreibung, Balken (Module web_pattgen, headless_pattgen)
@@ -867,7 +868,9 @@ REQUIRED_FILES = {  # v1.75
     "_web/web_tabs.py": "1.45",  # v6.10
     '_web/web_timeline2.py': '1.01',  # v6.14
     '_web/web_timeline.py': '1.10',  # v6.14
-    '_web/timeline_editor.py': '1.01',  # v6.14
+#     '_web/timeline_editor.py': '1.01',  # v6.14  # v6.15 (entfallen)
+    '_web/timeline_editor.py': '1.02',  # v6.15
+    '_web/timeline_cells.py': '1.00',  # v6.15
     '_web/timeline_bridge.py': '1.00',  # v6.14
     '_web/timeline_columns.py': '1.00',  # v6.14
     '_web/timeline_history.py': '1.00',  # v6.14

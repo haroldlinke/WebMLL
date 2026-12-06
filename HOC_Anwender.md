@@ -1,7 +1,18 @@
-Datei-Version: 1.208 (2026-12-06) - HOC_Anwender.md
+Datei-Version: 1.209 (2026-12-06) - HOC_Anwender.md
 Stand: Version 6.13
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
+
+## Timeline Editor2: Zellmenü und RGB-Farbauswahl (2026-12-06)
+
+Rechtsklick auf eine Werte-Zelle bietet wieder Zelle bearbeiten, Kopieren, Ausschneiden, Einfügen, Löschen und LED-Farbe wählen. Die Farbe schreibt die drei RGB-Kanäle im gewählten Schritt; bei 4 Bit ergibt Weiß 15/15/15. Die Anzeige zusammen/separat ändert daran nichts. Vollständige RGB-Gruppen werden anhand des Startkanals bestimmt; im HSV-Modus ist die RGB-Farbauswahl deaktiviert. Kanalbezeichnungen behalten ihre getrennte Zeilenfarbe.
+
+Technik: timeline_editor.py 1.02, neues timeline_cells.py 1.00, webmobaledlib.py Komponente 6.15 mit Mindestversionen; zentrale VERSION bleibt 6.13. Vier neue Texte sind in allen sieben Sprachen enthalten. Ein Fokuswechsel beim Menüöffnen wird vermieden. Zwischenablage unterstützt tabulatorgetrennte Blöcke und intern kopierte Werte als Rückfall. Rückgängig/Wiederholen berücksichtigt Menüänderungen.
+
+Geprüft: 52 automatisierte Tests einschließlich Bitauflösung 1–8, RGB-Gruppen, HSV-Schutz, Einfügen, Undo/Redo, Originalberechnung und PCF-Speichern/Laden. Im isolierten Windows-Browser: alle sechs Menüeinträge, Farbdialog und Weiß als 255/255/255 bei 8 Bit. Hardware und externe Systemzwischenablage auf weiteren Plattformen wurden nicht geprüft.
+
+Prüfschritte: Werte-Zelle rechts anklicken; Weiß wählen und drei passende Kanalwerte kontrollieren; mit 16 Helligkeitswerten 15/15/15 erwarten; Speichern und neu laden; Kopieren, Ausschneiden, Einfügen und Löschen prüfen. Nach Installation Anwendung neu starten und Browser neu laden.
+
 
 Gilt ab Version 1.39. Neueste Version oben.
 
