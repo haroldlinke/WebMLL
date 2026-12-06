@@ -1,5 +1,14 @@
 # MobaLedLib Studio – Checkliste für Betatester
 
+## HSV-Anzeige im Timeline Editor2 (2026-12-06)
+
+Bei „HSV-Werte statt RGB-Werte verwenden: Ein“ steht an jeder Kanalnummer H (Farbton), S (Sättigung) oder V (Helligkeit). Vorhandene Kanalnamen bleiben erhalten. Die Wertefelder zeigen Zahlen: x erscheint als Höchstwert der eingestellten Bitauflösung, leere Werte als 0. Das Umschalten allein ändert diese gespeicherten Werte nicht.
+
+Bei eingeschalteter grafischer Anzeige zeigt jede vollständige HSV-Gruppe die resultierende Farbe als Hintergrund und Farbstreifen; der Hinweis nennt H/S/V auf 0–255 skaliert. Unvollständige Gruppen erhalten keine Mischung. Die Vorschau verwendet Standard-HSV (colorsys), sie ist eine Orientierung und bildet die FastLED-Regenbogenkennlinie der Hardware nicht exakt nach. Die RGB-Farbauswahl bleibt im HSV-Modus deaktiviert. Zur RGB-Ansicht zurückschalten stellt die bisherige Darstellung wieder her.
+
+Komponenten: timeline_editor.py 1.04, webmobaledlib.py 6.17 (zentrale VERSION bleibt 6.13), test_timeline_cells.py 1.02; neue Texte in sieben Sprachen. 55 automatisierte Tests erfolgreich. Browserprüfung: HSV einschalten, H/S/V-Beschriftung, Zahlen statt x und Farbstreifen sichtbar. Hardwarevergleich nicht ausgeführt. Nach Installation Anwendung neu starten und Browser neu laden.
+
+
 ## Korrektur: LED-Farbdialog nach Fokuswechsel (2026-12-06)
 
 Beim Verlassen einer Werte-Zelle wurde die gesamte Tabelle samt Kontextmenüs gelöscht. Jetzt werden nur die vorhandenen Grafikflächen aktualisiert, sodass der Menüaufruf erhalten bleibt. Komponenten: timeline_editor.py 1.03, timeline_cells.py 1.01, webmobaledlib.py 6.16; zentrale Version weiterhin 6.13.
@@ -17,7 +26,7 @@ Geprüft: 52 automatisierte Tests einschließlich Bitauflösung 1–8, RGB-Grupp
 
 Prüfschritte: Werte-Zelle rechts anklicken; Weiß wählen und drei passende Kanalwerte kontrollieren; mit 16 Helligkeitswerten 15/15/15 erwarten; Speichern und neu laden; Kopieren, Ausschneiden, Einfügen und Löschen prüfen. Nach Installation Anwendung neu starten und Browser neu laden.
 
-*Datei-Version: 4.88 (2026-12-06), gilt für Version 6.13*
+*Datei-Version: 4.89 (2026-12-06), gilt für Version 6.13*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.

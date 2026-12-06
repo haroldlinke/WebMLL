@@ -1,7 +1,16 @@
-Datei-Version: 1.210 (2026-12-06) - HOC_Anwender.md
+Datei-Version: 1.211 (2026-12-06) - HOC_Anwender.md
 Stand: Version 6.13
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
+
+## HSV-Anzeige im Timeline Editor2 (2026-12-06)
+
+Bei „HSV-Werte statt RGB-Werte verwenden: Ein“ steht an jeder Kanalnummer H (Farbton), S (Sättigung) oder V (Helligkeit). Vorhandene Kanalnamen bleiben erhalten. Die Wertefelder zeigen Zahlen: x erscheint als Höchstwert der eingestellten Bitauflösung, leere Werte als 0. Das Umschalten allein ändert diese gespeicherten Werte nicht.
+
+Bei eingeschalteter grafischer Anzeige zeigt jede vollständige HSV-Gruppe die resultierende Farbe als Hintergrund und Farbstreifen; der Hinweis nennt H/S/V auf 0–255 skaliert. Unvollständige Gruppen erhalten keine Mischung. Die Vorschau verwendet Standard-HSV (colorsys), sie ist eine Orientierung und bildet die FastLED-Regenbogenkennlinie der Hardware nicht exakt nach. Die RGB-Farbauswahl bleibt im HSV-Modus deaktiviert. Zur RGB-Ansicht zurückschalten stellt die bisherige Darstellung wieder her.
+
+Komponenten: timeline_editor.py 1.04, webmobaledlib.py 6.17 (zentrale VERSION bleibt 6.13), test_timeline_cells.py 1.02; neue Texte in sieben Sprachen. 55 automatisierte Tests erfolgreich. Browserprüfung: HSV einschalten, H/S/V-Beschriftung, Zahlen statt x und Farbstreifen sichtbar. Hardwarevergleich nicht ausgeführt. Nach Installation Anwendung neu starten und Browser neu laden.
+
 
 ## Korrektur: LED-Farbdialog nach Fokuswechsel (2026-12-06)
 

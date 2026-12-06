@@ -1,11 +1,12 @@
-# Datei-Version: 1.01 (2026-12-06) - test_timeline_cells.py
+# Datei-Version: 1.02 (2026-12-06) - test_timeline_cells.py
 # Name: test_timeline_cells.py
 # Path: test_timeline_cells.py
-# Version: 1.01
+# Version: 1.02
 # Last Update: 2026-12-06
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.02 2026-12-06 moosbewohner: HSV-Werte, Gruppen und Vorschau prüfen.
 #   1.01 2026-12-06 moosbewohner: Fokusverlust darf Menü und Eingaben nicht löschen.
 #   1.00 2026-12-06 moosbewohner: RGB-Zellwerte, Bitstufen, Undo, Einfügen und Originalberechnung prüfen.
 import unittest,csv  # v1.00
@@ -63,6 +64,18 @@ class CellTests(unittest.TestCase):  # v1.00
         graphic.set_content.assert_called_once_with('<svg></svg>');e.timeline.refresh.assert_not_called()  # v1.01
         source=(Path(__file__).parent/'_web/timeline_editor.py').read_text(encoding='utf-8')  # v1.01
         self.assertIn("value_input.on('blur', lambda e: self.refresh_cell_visuals())",source)  # v1.01
+
+    def test_hsv_values_and_color_preview(self):  # v1.02
+        e=self.editor();e.ensure_values();e.pattern.channel_defs=[base.Channel() for _ in range(6)];e.pattern.hsv=True;e.pattern.steps[0].values[:3]=['0','x','x']  # v1.02
+        self.assertEqual(e.hsv_values(1,0),(0,255,255))  # v1.02
+        html=e.pattern_visual_html(1,0);self.assertIn('rgb(255, 0, 0)',html);self.assertIn('H 0 · S 255 · V 255',html)  # v1.02
+        e.pattern.steps[0].values[:3]=['0','','x'];self.assertIn('rgb(255, 255, 255)',e.pattern_visual_html(0,0))  # v1.02
+        e.pattern.graphic=False;self.assertEqual(e.pattern_visual_html(0,0),'')  # v1.02
+
+    def test_hsv_groups_respect_start_and_keep_values(self):  # v1.02
+        e=self.editor();e.pattern.hsv=True;e.pattern.start=StartChannel.GRUEN;before=deepcopy(e.pattern)  # v1.02
+        self.assertIsNone(e.hsv_values(0,0));self.assertIsNotNone(e.hsv_values(3,0))  # v1.02
+        e.hsv_visual_html(3,0);self.assertEqual(e.pattern,before)  # v1.02
 
     def test_color_texts_are_translated(self):  # v1.00
         from _web.web_i18n import use_language,tr  # v1.00

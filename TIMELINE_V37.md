@@ -1,7 +1,16 @@
-Datei-Version: 1.12 (2026-12-06) - TIMELINE_V37.md
+Datei-Version: 1.13 (2026-12-06) - TIMELINE_V37.md
 Gilt für Original-Version 6.13 (2026-12-05)
 
 # Timeline-Editor v37 in WebMLL
+
+## HSV-Anzeige im Timeline Editor2 (2026-12-06)
+
+Bei „HSV-Werte statt RGB-Werte verwenden: Ein“ steht an jeder Kanalnummer H (Farbton), S (Sättigung) oder V (Helligkeit). Vorhandene Kanalnamen bleiben erhalten. Die Wertefelder zeigen Zahlen: x erscheint als Höchstwert der eingestellten Bitauflösung, leere Werte als 0. Das Umschalten allein ändert diese gespeicherten Werte nicht.
+
+Bei eingeschalteter grafischer Anzeige zeigt jede vollständige HSV-Gruppe die resultierende Farbe als Hintergrund und Farbstreifen; der Hinweis nennt H/S/V auf 0–255 skaliert. Unvollständige Gruppen erhalten keine Mischung. Die Vorschau verwendet Standard-HSV (colorsys), sie ist eine Orientierung und bildet die FastLED-Regenbogenkennlinie der Hardware nicht exakt nach. Die RGB-Farbauswahl bleibt im HSV-Modus deaktiviert. Zur RGB-Ansicht zurückschalten stellt die bisherige Darstellung wieder her.
+
+Komponenten: timeline_editor.py 1.04, webmobaledlib.py 6.17 (zentrale VERSION bleibt 6.13), test_timeline_cells.py 1.02; neue Texte in sieben Sprachen. 55 automatisierte Tests erfolgreich. Browserprüfung: HSV einschalten, H/S/V-Beschriftung, Zahlen statt x und Farbstreifen sichtbar. Hardwarevergleich nicht ausgeführt. Nach Installation Anwendung neu starten und Browser neu laden.
+
 
 ## Korrektur: LED-Farbdialog nach Fokuswechsel (2026-12-06)
 
@@ -21,7 +30,7 @@ Geprüft: 52 automatisierte Tests einschließlich Bitauflösung 1–8, RGB-Grupp
 Prüfschritte: Werte-Zelle rechts anklicken; Weiß wählen und drei passende Kanalwerte kontrollieren; mit 16 Helligkeitswerten 15/15/15 erwarten; Speichern und neu laden; Kopieren, Ausschneiden, Einfügen und Löschen prüfen. Nach Installation Anwendung neu starten und Browser neu laden.
 
 
-Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-editor-v37 auf Original 8fc9472 (6.13). Die zentrale VERSION bleibt 6.13; webmobaledlib.py trägt als angepasste Komponente Version 6.16. Der Beitrag bleibt vom M08-Branch unabhängig.
+Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-editor-v37 auf Original 8fc9472 (6.13). Die zentrale VERSION bleibt 6.13; webmobaledlib.py trägt als angepasste Komponente Version 6.17. Der Beitrag bleibt vom M08-Branch unabhängig.
 
 Der angebundene Editor steht im vorhandenen optionalen Reiter Timeline Editor2. Die ursprüngliche Tabellenansicht Timeline Editor bleibt erhalten. Beide verwenden dieselbe Pattern-Arbeitsmappe und deren Datei-, Berechnungs- und Gerätefunktionen. Unser Editor verwendet die Originalansicht intern zusätzlich für ihre Dialoge und Aktionen. Es gibt keinen zweiten Server. Die Originaldemo /timeline2 bleibt als eigenständige Testseite erhalten.
 

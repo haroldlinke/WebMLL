@@ -1,11 +1,12 @@
-# Datei-Version: 1.03 (2026-12-06) - timeline_editor.py
+# Datei-Version: 1.04 (2026-12-06) - timeline_editor.py
 # Name: timeline_editor.py
 # Path: _web/timeline_editor.py
-# Version: 1.03
+# Version: 1.04
 # Last Update: 2026-12-06
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.04 2026-12-06 moosbewohner: HSV-Kanalbeschriftung, numerische Werte und Farbvorschau.
 #   1.03 2026-12-06 moosbewohner: Grafik bei Fokusverlust ohne Löschen der Zellmenüs aktualisieren.
 #   1.02 2026-12-06 moosbewohner: Werte-Kontextmenü und LED-Farbauswahl schreiben RGB-Werte in die Tabelle.
 #   1.01 2026-12-04 moosbewohner: Bilder direkt unter der LED-Tabelle innerhalb desselben horizontalen Bildlaufs.
@@ -14,6 +15,7 @@ from dataclasses import dataclass, field  # v1.00
 from enum import Enum, IntEnum  # v1.00
 from typing import List  # v1.00
 import re  # v1.00
+import colorsys  # v1.04
 from copy import deepcopy  # v1.00
 from _web.timeline_columns import inspect_delete, delete_step  # v1.00
 from _web.timeline_cells import TimelineCellMenuMixin  # v1.02
@@ -599,12 +601,26 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
             return f'linear-gradient(90deg,{rgb(begin)} 0%,{rgb(end)} 100%)'  # v1.00
         return rgb(end)  # v1.00
 
+    def hsv_values(self, channel, step):  # v1.04
+        group=self.rgb_group(channel)  # v1.04
+        if group is None:return None  # v1.04
+        return tuple(round(255*self.visual_level(self.pattern.steps[step].values[c])) for c in group)  # v1.04
+
+    def hsv_visual_html(self, channel, step):  # v1.04
+        values=self.hsv_values(channel,step)  # v1.04
+        if values is None:return ''  # v1.04
+        h,s,v=values;rgb=tuple(round(255*c) for c in colorsys.hsv_to_rgb(h/255,s/255,v/255))  # v1.04
+        label=f'H {h} · S {s} · V {v}'  # v1.04
+        return f'<div class="pattern-visual" title="{label}"><div style="position:absolute;inset:0;background:rgb{rgb};opacity:.22"></div><div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:rgb{rgb}"></div></div>'  # v1.04
+
     def pattern_visual_html(self, channel_index, step_index):  # v1.00
         """First browser renderer: Pattern=step, APattern=linear ramp,
     XPattern=linear ramp plus the symbolic 100→0 wedge at sequence starts.
     """
         if not self.pattern.graphic or channel_index >= len(self.pattern.channel_defs):  # v1.00
             return ''  # v1.00
+        if self.pattern.hsv:  # v1.04
+            return self.hsv_visual_html(channel_index,step_index)  # v1.04
         group = self.rgb_group(channel_index) if self.pattern.rgb_together and (not self.pattern.hsv) else None  # v1.00
         base = self.pattern.channel_defs[channel_index].background  # v1.00
         if group and channel_index != group[0]:  # v1.00
@@ -845,8 +861,11 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                         with column_header:  # v1.00
                             self.column_context_menu(i)  # v1.00
                 for ch in range(self.pattern.channels):  # v1.00
-                    ui.label(str(ch + 1)).classes('cell data-cell')  # v1.00
-                    hint = ('H', 'S', 'V')[ch] if self.pattern.hsv and ch < 3 else ''  # v1.00
+                    # ui.label(str(ch + 1)).classes('cell data-cell')  # v1.04 (entfallen)
+                    hsv_label=('H','S','V')[(int(self.pattern.start)+ch)%3] if self.pattern.hsv else ''  # v1.04
+                    ui.label(f'{ch+1} {hsv_label}'.strip()).classes('cell data-cell').tooltip(tr({'H':'Farbton','S':'Sättigung','V':'Helligkeit'}.get(hsv_label,'Kanal-Nr.')))  # v1.04
+                    # hint = ('H', 'S', 'V')[ch] if self.pattern.hsv and ch < 3 else ''  # v1.00  # v1.04 (entfallen)
+                    hint = hsv_label  # v1.04
                     channel = self.pattern.channel_defs[ch]  # v1.00
                     with ui.row().classes('cell data-cell designation-cell').style(f"background:{channel.background};color:{channel.foreground};--designation-fg:{channel.foreground};font-weight:{('700' if channel.bold else '400')}"):  # v1.00
                         name_input = ui.input(value=channel.name, placeholder=hint, on_change=self.changed(lambda e, c=ch: setattr(self.pattern.channel_defs[c], 'name', str(e.value or '')))).props(f'dense borderless data-designation={ch}').classes('designation-input')  # v1.00
@@ -865,7 +884,8 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                             # if visual: ui.html(visual, sanitize=False)  # v1.03 (entfallen)
                             visual_element = ui.html(visual or '', sanitize=False)  # v1.03
                             self.cell_visuals[(ch,i)] = visual_element  # v1.03
-                            value_input = ui.input(value=str(v), on_change=self.changed(lambda e, si=i, c=ch: self.set_step(si, c, e.value))).props(f'dense borderless data-cell={ch}-{i}')  # v1.00
+                            shown_value=str(self.pattern_cell_value(v)) if self.pattern.hsv else str(v)  # v1.04
+                            value_input = ui.input(value=shown_value, on_change=self.changed(lambda e, si=i, c=ch: self.set_step(si, c, e.value))).props(f'dense borderless data-cell={ch}-{i}')  # v1.04
                             self.cell_context_menu(i,ch,value_input)  # v1.02
                             # value_input.on('blur', lambda e: self.timeline.refresh())  # v1.03 (entfallen)
                             value_input.on('blur', lambda e: self.refresh_cell_visuals())  # v1.03
