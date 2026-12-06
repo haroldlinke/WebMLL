@@ -1,11 +1,12 @@
-# Datei-Version: 1.02 (2026-12-06) - timeline_editor.py
+# Datei-Version: 1.03 (2026-12-06) - timeline_editor.py
 # Name: timeline_editor.py
 # Path: _web/timeline_editor.py
-# Version: 1.02
+# Version: 1.03
 # Last Update: 2026-12-06
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.03 2026-12-06 moosbewohner: Grafik bei Fokusverlust ohne Löschen der Zellmenüs aktualisieren.
 #   1.02 2026-12-06 moosbewohner: Werte-Kontextmenü und LED-Farbauswahl schreiben RGB-Werte in die Tabelle.
 #   1.01 2026-12-04 moosbewohner: Bilder direkt unter der LED-Tabelle innerhalb desselben horizontalen Bildlaufs.
 #   1.00 2026-12-04 moosbewohner: Bereitgestellten Timeline-Editor v0.37 in WebMLL integriert.
@@ -797,6 +798,7 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 
     @ui.refreshable  # v1.00
     def timeline(self):  # v1.00
+        self.cell_visuals = {}  # v1.03
         self.commit()  # v1.00
         with ui.element('div').classes('timelinebox'):  # v1.00
             with ui.row().classes('timeline-tools items-center gap-1').style(f'min-width:{312 + 66 * len(self.pattern.steps)}px;border-top:1px solid var(--line)'):  # v1.00
@@ -860,11 +862,13 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
                         group_class = (' rgb-shared-anchor' if ch == group[0] else ' rgb-shared-member') if group else ''  # v1.00
                         with ui.element('div').classes('cell data-cell pattern-data-cell' + group_class):  # v1.00
                             visual = self.pattern_visual_html(ch, i)  # v1.00
-                            if visual:  # v1.00
-                                ui.html(visual, sanitize=False)  # v1.00
+                            # if visual: ui.html(visual, sanitize=False)  # v1.03 (entfallen)
+                            visual_element = ui.html(visual or '', sanitize=False)  # v1.03
+                            self.cell_visuals[(ch,i)] = visual_element  # v1.03
                             value_input = ui.input(value=str(v), on_change=self.changed(lambda e, si=i, c=ch: self.set_step(si, c, e.value))).props(f'dense borderless data-cell={ch}-{i}')  # v1.00
                             self.cell_context_menu(i,ch,value_input)  # v1.02
-                            value_input.on('blur', lambda e: self.timeline.refresh())  # v1.00
+                            # value_input.on('blur', lambda e: self.timeline.refresh())  # v1.03 (entfallen)
+                            value_input.on('blur', lambda e: self.refresh_cell_visuals())  # v1.03
                             value_input.on('keydown.enter', lambda e: self.timeline.refresh())  # v1.00
                             value_input.on('keydown.enter', lambda e, r=ch, c=i: self.focus_cell_below('value', r, c))  # v1.00
 

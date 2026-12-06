@@ -1,7 +1,14 @@
-Datei-Version: 1.204 (2026-12-06) - HOC_intern.md
+Datei-Version: 1.205 (2026-12-06) - HOC_intern.md
 Stand: Version 6.13
 
 # webMobaLedLib: History of Change (intern, ausführlich)
+
+## Korrektur: LED-Farbdialog nach Fokuswechsel (2026-12-06)
+
+Beim Verlassen einer Werte-Zelle wurde die gesamte Tabelle samt Kontextmenüs gelöscht. Jetzt werden nur die vorhandenen Grafikflächen aktualisiert, sodass der Menüaufruf erhalten bleibt. Komponenten: timeline_editor.py 1.03, timeline_cells.py 1.01, webmobaledlib.py 6.16; zentrale Version weiterhin 6.13.
+
+Geprüft: 53 automatisierte Tests; im isolierten Windows-Testbrowser eine Zelle bearbeiten, auf einer anderen rechts klicken, LED-Farbe wählen, Dialog öffnen und Rot übernehmen (255/leer/leer, leere Werte entsprechen 0). Firefox am Benutzer-PC war durch die Browserzugriffsbeschränkung nicht direkt prüfbar. Anwendung nach Installation neu starten.
+
 
 ## Timeline Editor2: Zellmenü und RGB-Farbauswahl (2026-12-06)
 

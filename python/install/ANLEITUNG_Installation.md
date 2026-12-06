@@ -1,5 +1,12 @@
 # MobaLedLib Studio – Installation und Betrieb
 
+## Korrektur: LED-Farbdialog nach Fokuswechsel (2026-12-06)
+
+Beim Verlassen einer Werte-Zelle wurde die gesamte Tabelle samt Kontextmenüs gelöscht. Jetzt werden nur die vorhandenen Grafikflächen aktualisiert, sodass der Menüaufruf erhalten bleibt. Komponenten: timeline_editor.py 1.03, timeline_cells.py 1.01, webmobaledlib.py 6.16; zentrale Version weiterhin 6.13.
+
+Geprüft: 53 automatisierte Tests; im isolierten Windows-Testbrowser eine Zelle bearbeiten, auf einer anderen rechts klicken, LED-Farbe wählen, Dialog öffnen und Rot übernehmen (255/leer/leer, leere Werte entsprechen 0). Firefox am Benutzer-PC war durch die Browserzugriffsbeschränkung nicht direkt prüfbar. Anwendung nach Installation neu starten.
+
+
 ## Timeline Editor2: Zellmenü und RGB-Farbauswahl (2026-12-06)
 
 Rechtsklick auf eine Werte-Zelle bietet wieder Zelle bearbeiten, Kopieren, Ausschneiden, Einfügen, Löschen und LED-Farbe wählen. Die Farbe schreibt die drei RGB-Kanäle im gewählten Schritt; bei 4 Bit ergibt Weiß 15/15/15. Die Anzeige zusammen/separat ändert daran nichts. Vollständige RGB-Gruppen werden anhand des Startkanals bestimmt; im HSV-Modus ist die RGB-Farbauswahl deaktiviert. Kanalbezeichnungen behalten ihre getrennte Zeilenfarbe.
@@ -10,7 +17,7 @@ Geprüft: 52 automatisierte Tests einschließlich Bitauflösung 1–8, RGB-Grupp
 
 Prüfschritte: Werte-Zelle rechts anklicken; Weiß wählen und drei passende Kanalwerte kontrollieren; mit 16 Helligkeitswerten 15/15/15 erwarten; Speichern und neu laden; Kopieren, Ausschneiden, Einfügen und Löschen prüfen. Nach Installation Anwendung neu starten und Browser neu laden.
 
-*Datei-Version: 6.18 (2026-12-06), gilt für Version 6.13*
+*Datei-Version: 6.19 (2026-12-06), gilt für Version 6.13*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und

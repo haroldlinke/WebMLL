@@ -1,7 +1,14 @@
-Datei-Version: 1.11 (2026-12-06) - TIMELINE_V37.md
+Datei-Version: 1.12 (2026-12-06) - TIMELINE_V37.md
 Gilt für Original-Version 6.13 (2026-12-05)
 
 # Timeline-Editor v37 in WebMLL
+
+## Korrektur: LED-Farbdialog nach Fokuswechsel (2026-12-06)
+
+Beim Verlassen einer Werte-Zelle wurde die gesamte Tabelle samt Kontextmenüs gelöscht. Jetzt werden nur die vorhandenen Grafikflächen aktualisiert, sodass der Menüaufruf erhalten bleibt. Komponenten: timeline_editor.py 1.03, timeline_cells.py 1.01, webmobaledlib.py 6.16; zentrale Version weiterhin 6.13.
+
+Geprüft: 53 automatisierte Tests; im isolierten Windows-Testbrowser eine Zelle bearbeiten, auf einer anderen rechts klicken, LED-Farbe wählen, Dialog öffnen und Rot übernehmen (255/leer/leer, leere Werte entsprechen 0). Firefox am Benutzer-PC war durch die Browserzugriffsbeschränkung nicht direkt prüfbar. Anwendung nach Installation neu starten.
+
 
 ## Timeline Editor2: Zellmenü und RGB-Farbauswahl (2026-12-06)
 
@@ -14,7 +21,7 @@ Geprüft: 52 automatisierte Tests einschließlich Bitauflösung 1–8, RGB-Grupp
 Prüfschritte: Werte-Zelle rechts anklicken; Weiß wählen und drei passende Kanalwerte kontrollieren; mit 16 Helligkeitswerten 15/15/15 erwarten; Speichern und neu laden; Kopieren, Ausschneiden, Einfügen und Löschen prüfen. Nach Installation Anwendung neu starten und Browser neu laden.
 
 
-Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-editor-v37 auf Original 8fc9472 (6.13). Die zentrale VERSION bleibt 6.13; webmobaledlib.py trägt als angepasste Komponente Version 6.15. Der Beitrag bleibt vom M08-Branch unabhängig.
+Quelle: TimelineEditor_v37_komplett.zip des Anwenders. Branch: feature/timeline-editor-v37 auf Original 8fc9472 (6.13). Die zentrale VERSION bleibt 6.13; webmobaledlib.py trägt als angepasste Komponente Version 6.16. Der Beitrag bleibt vom M08-Branch unabhängig.
 
 Der angebundene Editor steht im vorhandenen optionalen Reiter Timeline Editor2. Die ursprüngliche Tabellenansicht Timeline Editor bleibt erhalten. Beide verwenden dieselbe Pattern-Arbeitsmappe und deren Datei-, Berechnungs- und Gerätefunktionen. Unser Editor verwendet die Originalansicht intern zusätzlich für ihre Dialoge und Aktionen. Es gibt keinen zweiten Server. Die Originaldemo /timeline2 bleibt als eigenständige Testseite erhalten.
 

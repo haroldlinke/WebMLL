@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-06) - test_timeline_cells.py
+# Datei-Version: 1.01 (2026-12-06) - test_timeline_cells.py
 # Name: test_timeline_cells.py
 # Path: test_timeline_cells.py
-# Version: 1.00
+# Version: 1.01
 # Last Update: 2026-12-06
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01 2026-12-06 moosbewohner: Fokusverlust darf Menü und Eingaben nicht löschen.
 #   1.00 2026-12-06 moosbewohner: RGB-Zellwerte, Bitstufen, Undo, Einfügen und Originalberechnung prüfen.
 import unittest,csv  # v1.00
 from pathlib import Path  # v1.00
@@ -55,6 +56,13 @@ class CellTests(unittest.TestCase):  # v1.00
         self.assertEqual([s.values[1:3] for s in e.pattern.steps],[['3','5'],['4','6']])  # v1.00
         e.undo_edit();self.assertEqual(e.pattern.steps,before.steps)  # v1.00
         e.redo_edit();self.assertEqual(e.pattern.steps[0].values[1:3],['3','5'])  # v1.00
+
+    def test_blur_only_updates_graphics_without_rebuilding_inputs(self):  # v1.01
+        e=self.editor();graphic=Mock();e.cell_visuals={(0,0):graphic};e.pattern_visual_html=Mock(return_value='<svg></svg>')  # v1.01
+        e.refresh_cell_visuals()  # v1.01
+        graphic.set_content.assert_called_once_with('<svg></svg>');e.timeline.refresh.assert_not_called()  # v1.01
+        source=(Path(__file__).parent/'_web/timeline_editor.py').read_text(encoding='utf-8')  # v1.01
+        self.assertIn("value_input.on('blur', lambda e: self.refresh_cell_visuals())",source)  # v1.01
 
     def test_color_texts_are_translated(self):  # v1.00
         from _web.web_i18n import use_language,tr  # v1.00

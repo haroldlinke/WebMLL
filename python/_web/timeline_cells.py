@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-06) - timeline_cells.py
+# Datei-Version: 1.01 (2026-12-06) - timeline_cells.py
 # Name: timeline_cells.py
 # Path: _web/timeline_cells.py
-# Version: 1.00
+# Version: 1.01
 # Last Update: 2026-12-06
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01 2026-12-06 moosbewohner: Grafik ohne Neuaufbau der Eingaben und Kontextmenüs aktualisieren.
 #   1.00 2026-12-06 moosbewohner: Werte-Kontextmenü und RGB-Farbauswahl mit Bitstufen, Undo und Zwischenablage.
 import re  # v1.00
 from functools import partial  # v1.00
@@ -14,6 +15,10 @@ from _web import web_dialogs  # v1.00
 from _web.web_i18n import tr  # v1.00
 
 class TimelineCellMenuMixin:  # v1.00
+    def refresh_cell_visuals(self):  # v1.01
+        for (channel,step),visual in getattr(self,'cell_visuals',{}).items():  # v1.01
+            visual.set_content(self.pattern_visual_html(channel,step) or '')  # v1.01
+
     def apply_cell_changes(self, changes):  # v1.00
         self.ensure_values()  # v1.00
         changes=[(s,c,str(v).strip()) for s,c,v in changes if 0<=s<len(self.pattern.steps) and 0<=c<self.pattern.channels and self.pattern.steps[s].values[c]!=str(v).strip()]  # v1.00
