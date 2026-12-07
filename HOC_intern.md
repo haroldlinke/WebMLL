@@ -1,5 +1,5 @@
-Datei-Version: 1.192 (2026-12-04) - HOC_intern.md
-Stand: Version 6.05
+Datei-Version: 1.209 (2026-12-07) - HOC_intern.md
+Stand: Version 6.20
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -9,43 +9,234 @@ Pfade beziehen sich auf den Ordner `python`.
 
 ---
 
-## Beitrag M08 auf Original 6.05 (2026-12-04)
+## Beitrag M08 auf aktueller Basis 6.20 (2026-12-07)
 
-Basis: Original-Release V3.6.0-6.05 und Git 468870b91f8c434ee4b82669f3e6445896b07282 wurden abgeglichen. Der Beitrag wird neu auf diesem Stand aufgebaut; die zentrale Programmvariable VERSION bleibt unverändert bei 6.05. Die Dateiversionen kennzeichnen ausschließlich den Beitrag.
+Basis: main 504ce224 (Release V3.6.0-6.20). Die zentrale VERSION und die Hauptprogrammversion bleiben 6.20. Die bereits in main enthaltenen Timeline-Änderungen werden nicht erneut als Beitrag geliefert. Die aktuellen Korrekturen für Zeilenmarkierung, Duplizieren und Icon-Spalte bleiben erhalten.
 
-Ursache: Programmgenerator, ESP32-WLAN und Minimalfirmware besaßen unterschiedliche Build- und Prozesswege. Die bisherige M08-Fassung basierte auf einem älteren Original und konnte die neuen Pico- und Fortschrittskorrekturen noch nicht berücksichtigen.
+Programmgenerator, Timeline-Direktübertragung und ESP32-Minimalfirmware verwenden die gemeinsamen M08-/PlatformIO-Adapter. Nano alt/neu/Full und Uno behalten USB und vorhandene HEX-Dateien; Pico behält die Originalentscheidung picotool/mbed, Bootmodus erst nach erfolgreichem Build; ESP32 behält USB/WLAN-Auswahl und einen gemeinsamen Build. Schnelle Konfiguration, Prozessabbruch, Fortschritt, Pfade mit Leerzeichen/Umlauten und Passwortmaskierung bleiben erhalten. Mindestversionen der gemeinsamen Module sind im Hauptprogramm ergänzt.
 
-Umsetzung: M08 erzeugt die PlatformIO-Aufträge für Nano alt/neu/Full, Uno, Pico und ESP32. Programmgenerator, Timeline/Patterngenerator und ESP32-Einrichtung verwenden denselben Prozessunterbau. Die USB-Anschlüsse kommen weiterhin aus der originalen M07-Erkennung; der gespeicherte WLAN-Hostname ergänzt die Auswahl, die vertrauten USB/WLAN-Schaltflächen bleiben bestehen. Die optionale Arduino-Entwicklungsumgebung und vorgefertigte Nano-HEX-Dateien bleiben unterstützt.
+| Datei | Version | Änderung gegenüber main 6.20 |
+|---|---|---|
+| proggen/M08_ARDUINO.py | 1.47 | Gemeinsame Build-/Uploadadapter und Pico-Schrittkette |
+| headless/headless_upload.py | 1.06 | Gemeinsamer Prozessunterbau |
+| headless/headless_esp32_ota.py | 1.20 | OTA-Adapter |
+| mlpyproggen/Prog_Generator.py | 1.16 | Gemeinsame Prozessausführung |
+| proggen/M07_COM_Port.py | 1.23 | Gemeinsame Zielauswahl |
+| proggen/M42_Dyn_Config.py | 1.16 | AVR-Werkzeugpfade aus M08 |
+| _web/web_esp32_ota.py | 1.14 | USB-Ziele im vorhandenen Auswahlfenster |
+| LEDs_AutoProg/ESP32Extensions.h | 1.05 | Gespeichertes WLAN erneut verbinden |
+| webmobaledlib.py | 6.20 | Adapter-Aufrufe und Mindestversionen, keine eigene Releasezählung |
+| test_m08_upload.py | 1.07 | Firmwareversion gegen aktuelle VERSION prüfen |
 
-Erhaltene Originalkorrekturen: Boards-Verzeichnis für NanoFull unter Linux; Pico mit WinUSB/picotool oder ohne WinUSB über mbed; erneute Pico-Erkennung anhand Seriennummer/Location; schnelle Konfiguration über eine vorhandene passende EFFECT-Verbindung; sichtbarer Grund beim Rückfall auf vollständigen Upload; PlatformIO-Kernordner einschließlich C:\.platformio; rohe Fortschrittsausgabe mit read1, UTF-8, ANSI und Wagenrücklauf. Bei Pico/mbed werden Build, Bootmodus und Upload nacheinander ausgeführt, ohne COM-Port beim Laufwerksupload. Nur Kompilieren startet keinen Bootmodus und keinen Upload.
+Tests: 147 Windows-Softwaretests erfolgreich (M08, Konfiguration, ESP32-Pfade, Pico, Timeline und Ansichten). Isolierter Linux-Branchtest: 147 Tests erfolgreich, davon ein plattformspezifischer Test übersprungen. Die laufende VM-Installation wurde dabei nicht verändert. Hardware-Upload, reale USB-/WLAN-Wiederverbindung, macOS, Raspberry Pi und Tablet nicht geprüft.
 
-Abbruch und Zeitüberschreitung beenden den Prozessbaum und melden keinen erfolgreichen Upload. Ein Abbruch zwischen Pico-Schritten verhindert den nächsten Schritt. ESP32-USB und WLAN verwenden denselben Build, mit vorübergehender Protokollkonfiguration und nobuild ohne automatische Bereinigung der fertigen Firmware. Passwörter werden nicht in die Befehlszeile geschrieben und in der Ausgabe maskiert. Gespeichertes ESP32-WLAN wird nach fehlgeschlagenem Start erneut versucht.
+
+## 6.20 (2026-12-07): Fehler Harold: Ziehen auf der Zeilennummer erst nach einem Klick
+
+Harold: Nach dem Öffnen einer Tabelle wird beim Ziehen auf der Zeilennummer nur die Markierung bewegt. Erst nachdem man einmal eine Zelle oder Zeile angeklickt hat, funktioniert das Ziehen.
+
+Ursache: `mllRowDragApi` und `mllGetApi` holen die Grid-API über die Element-ID von `.nicegui-aggrid` und entfernten dafür das Präfix `ng-` (NiceGUI 4). Unter NiceGUI 3 (Python 3.10) heißt das Element `c143`, die Zahl war damit ungültig und es blieb nur `window.mllApi`, das erst `mllCellFocused` beim ersten Klick setzt. Jetzt wird jedes Präfix aus Nicht-Ziffern entfernt. Das betrifft auch alle anderen Stellen mit `mllGetApi` (zum Beispiel Fokus nach Befehlen), die unter NiceGUI 3 bis zum ersten Klick ebenfalls auf die alte API angewiesen waren.
+
+Geprüft im Cloud-Browser (ganze App): mit NiceGUI 3.19 vorher nachgestellt (API nicht gefunden), nachher markiert Ziehen gleich nach dem Öffnen 5 Zeilen, auch nach Wechsel auf Selectrix; mit NiceGUI 4.1 weiter alle Prüfungen aus 6.19 in Ordnung.
 
 | Datei | Version | Änderung |
 |---|---|---|
-| proggen/M08_ARDUINO.py | 1.47 | Gemeinsame Build-/Uploadadapter, Minimalfirmware und Pico-Schrittkette |
-| headless/headless_upload.py | 1.06 | Gemeinsame Prozessausführung, Fortschritt, Abbruch, Protokoll und Pfade |
-| headless/headless_esp32_ota.py | 1.20 | Quellen-/Werkzeugadapter an den gemeinsamen Unterbau |
-| mlpyproggen/Prog_Generator.py | 1.16 | Gemeinsame Ausführung; Originalfehler- und Fortschrittsbehandlung erhalten |
-| proggen/M07_COM_Port.py | 1.23 | Gemeinsame USB-/WLAN-Zielliste über Originalerkennung |
-| proggen/M42_Dyn_Config.py | 1.16 | AVR-Werkzeugpfade aus M08 für schnelle Konfiguration |
-| _web/web_esp32_ota.py | 1.14 | USB-Auswahl im bestehenden WLAN/USB-Dialog |
-| webmobaledlib.py | 6.06 | Oberfläche delegiert Minimalfirmware an M08; VERSION bleibt 6.05 |
-| LEDs_AutoProg/ESP32Extensions.h | 1.05 | WLAN-Wiederverbindung mit gespeicherten Zugangsdaten |
-| csv/Web_Languages.csv | Katalog | Neue Meldungen in DE/EN/NL/FR/IT/ES/DA |
-| test_m08_upload.py | 1.06 | Gemeinsamer Ablauf, Prozessabbruch, Maskierung, Pico-Kette und Übersetzungen |
-| test_esp32_build_directory.py | 1.07 | Abweichende Build-/Paketpfade und Quelldateien |
-| test_dyn_config_wlan.py | 1.12 | Konfigurationsübertragung und Rückverbindung |
-| test_pico_driver.py | 1.01 | Original-Pico-Tests an strukturierte Aufträge angepasst; nur kompilieren |
-| install/ANLEITUNG_Installation.md | 6.06 | Hinweis zum gemeinsamen Upload |
-| install/BETATEST_Checkliste.md | 4.75 | Hardware-Prüfmatrix für den Beitrag |
-| HOC_intern.md / HOC_Anwender.md | 1.192 / 1.197 | Dokumentation dieses Beitrags |
+| `webmobaledlib.py` | 6.20 | Element-ID für NiceGUI 3 und 4 (mllGetApi, mllRowDragApi), VERSION, History |
+| install/BETATEST_Checkliste.md | 4.77 | Release 6.20: Punkte 495 bis 498 (6.14 bis 6.20) |
+| install/ANLEITUNG_Installation.md | 6.20 | Release 6.20: Kopfzeile |
 
-Prüfung: Windows: 140 Softwaretests erfolgreich; echter Backend-Start mit frischem Datenordner erfolgreich. Enthalten sind reale Kindprozesse für Ausgabe, Argumente mit Leerzeichen/Umlauten, Abbruch und Zeitüberschreitung; Hardwarezugriffe in Tests sind ersetzt. Der echte Übersetzer wurde für alle sieben Sprachen ausgeführt. Debian: 139 Tests erfolgreich (7 plattformbedingte Auslassungen), Backend-Start mit frischem Datenordner erfolgreich. Der einzelne Windows-Laufwerkstest wurde wie unten beschrieben nur unter Windows gewertet. Paketprüfung siehe M08_UPLOAD_6.05.md.
+## 6.19 (2026-12-07): Wunsch Harold: mehrere Zeilen mit der Maus markieren
 
-Nicht geprüft: echte Uploads und Wiederverbindungen an Nano, Pico und ESP32; WLAN-Einrichtung, Firewall und Bootloader an Hardware; macOS und Raspberry Pi; Browser-/Tablet-Bedienung. Ein Windows-Laufwerks-Simulationstest des unveränderten Originals (`test_windows_drive_folder_wins_when_present`) ist unter Linux nicht portabel (os.path statt ntpath); dieser einzelne Fall wird nur unter Windows gewertet. Die übrigen Linux-Tests laufen nativ auf Debian.
+Harold: Mehrere Zeilen wie in Excel markieren: Maus auf die erste Zeile, linke Maustaste drücken, bis zur letzten gewünschten Zeile ziehen und loslassen.
 
-Die Prüfliste wird für die Testinstallation und Änderungspakete neu erstellt. Sie ist kein Teil des Quellcodebeitrags; die Release-Metadaten führt der Maintainer. Mehrzeilige erzeugte Firmwaretexte bleiben unverändert, statt Versionskommentare in ihre Nutzdaten einzufügen.
+AG Grid Community kann das nicht selbst (Bereichsauswahl gibt es nur in Enterprise). Neu ist `JS_ROW_DRAG` (Kopf der Seite): Drücken der linken Maustaste auf der Zeilennummer (Spalte `_rn`, ohne Strg, Umschalt, Alt) merkt die Zeile; beim Ziehen markiert der Browser alle Zeilen von dort bis zur Zeile unter der Maus (auch nach oben) mit `setNodesSelected(..., source: 'mllRowDrag')`. Am oberen und unteren Rand der Datenzeilen rollt die Tabelle mit. Beim Loslassen kommt einmal `mll_row_drag` mit den Zeilen an den Server; `on_row_drag` setzt die Auswahl im Blatt wie ein Klick auf die Zeilennummer (aktive Zelle = erste Zelle der obersten Zeile), die Grafik folgt, das Auswahlereignis läuft. `on_selection_changed` übergeht die Zwischenstände mit der Quelle `mllRowDrag`. Der Klick, den der Browser nach dem Ziehen eventuell noch auslöst, wird 300 ms lang verworfen. Nur auf der Zeilennummer, damit Zellbearbeitung, Testtasten und Symbolklick unverändert bleiben. AG Grid 35 (NiceGUI 4) hat einen neuen DOM-Aufbau (`.ag-grid-viewport` mit Kopf und angehefteten Zeilen darin); der Code kennt auch den alten (`.ag-body-viewport`, NiceGUI 3 für Python 3.10).
+
+Geprüft im Cloud-Browser (ganze App, NiceGUI 4.1, Reiter Program Generator): Ziehen von Zeile 6 bis 11 markiert 6 Zeilen, von unten nach oben ebenso, Ziehen über den unteren Rand rollt mit (16 Zeilen), Einzelklick markiert danach wieder eine Zeile, Kopieren liefert alle Zeilen, „Zeilen duplizieren“ nach Ziehen über Zeile 3 bis 4 dupliziert beide. Nicht geprüft: NiceGUI 3 (Python 3.10), iPad (Touch rollt weiter, kein Markieren per Ziehen). Tests: dieselben 8 Tests scheitern im Cloud-Container auch ohne die Änderung.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `webmobaledlib.py` | 6.19 | JS_ROW_DRAG, on_row_drag, on_selection_changed übergeht Quelle mllRowDrag, VERSION, History |
+
+## 6.18 (2026-12-07): Fehler Harold: Zeilen duplizieren kopiert in das falsche Blatt
+
+Harold: Der Knopf „Zeilen duplizieren“ kopiert die Zeile immer in die Tabelle, in der zuerst dupliziert wurde, nicht in die eigene.
+
+Ursache: `M23.Proc_Copy_Row` schreibt die Kopie mit `P01.RowDict["von:bis"] = Werte`. `RowDict` ist ein einziges Objekt auf Modulebene von `XLA_Application` (`CRowDict()` ohne Blatt). `CRowDict.__setitem__` setzte beim ersten Aufruf `self.ws = ActiveSheet` und nahm danach immer dieses Blatt. Die Leerzeilen wurden im richtigen Blatt eingefügt (`Rows(...).Insert` nutzt das aktive Blatt), die Werte landeten im ersten Blatt. Behoben: ohne festes Blatt wird bei jedem Zugriff das aktuell aktive Blatt genommen. `CSheetsDict` hatte dasselbe Muster (Arbeitsmappe des ersten aktiven Blatts): `Workbook.SheetsDict` bekommt jetzt die eigene Arbeitsmappe (`CSheetsDict(workbook=self)`), sonst gilt das aktuell aktive Blatt.
+
+Geprüft im Cloud-Browser (ganze App, Reiter Program Generator): Zeile 3 in DCC, dann in Examples, dann in CAN dupliziert. Ohne Korrektur bekamen Examples und CAN nur eine Leerzeile, mit Korrektur hat jedes Blatt (auch Selectrix) seine eigene Kopie. Tests: `test_timeline_v37.py` lief mit einer ersten Fassung nicht (die Pattern-Arbeitsmappe fand das Blatt Main nicht), mit der endgültigen Fassung OK. 8 Tests (u. a. test_hardware_type, test_servo_slider) scheitern im Cloud-Container auch ohne diese Änderung.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `ExcelAPI/XLA_Application.py` | 1.26 | CRowDict ohne festgehaltenes Blatt, CSheetsDict mit eigener Arbeitsmappe, Kopf |
+| `webmobaledlib.py` | 6.18 | VERSION, REQUIRED_FILES (XLA_Application 1.26), History |
+
+## 6.17 (2026-12-07): Wunsch Harold: History im Dateikopf von webmobaledlib.py sortiert
+
+Die History of Change im Kopf von `webmobaledlib.py` lag in Blöcken durcheinander (nach 1.80 folgte 5.39, nach 6.16 kam 5.73 abwärts bis 5.19, dann 1.79 abwärts bis 1.69, und weitere absteigende Blöcke zwischen 4.10 und 5.18). Alle 481 Einträge sind jetzt aufsteigend nach Version sortiert (wie überwiegend in der Datei üblich, neueste unten). Sortiert wurde stabil: Text jeder Zeile unverändert, keine Zeile entfernt oder ergänzt (per Skript geprüft: gleiche Zeilenmenge vorher und nachher). Keine Code-Änderung.
+
+Gefunden, aber nicht geändert:
+- Versionsnummer doppelt vergeben: 1.63 (Balken nach Neustart / Stufe 3b), 2.87 (zwei Einträge Makroauswahl), 5.50 (Anschluss als negative Zahl / Issue 77). Beide Einträge bleiben in der ursprünglichen Reihenfolge.
+- 5.62 trägt das Datum 2026-11-27, 5.61 das Datum 2026-11-28.
+- Keine Lücken in der Nummerierung von 1.39 bis 6.17.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `webmobaledlib.py` | 6.17 | History of Change aufsteigend sortiert, VERSION, Kopf |
+
+## 6.16 (2026-12-07): Wunsch Harold: Symbol als Überschrift der Spalte Icon
+
+Harold hat ein Symbol für die Überschrift der Spalte Icon geliefert (Icon_Icon.zip: 64 px und 200 px, weiß auf transparent). Die mitgeschickten Knopfsymbole Btn_Send_to_ARDUINO.png und Btn_Simulate.png sind byte-gleich mit denen aus 6.14 und daher nicht geändert.
+
+Spalte Icon (J, `M25.MacIcon_Col`): In `show()` bekommt die Überschriftenzeile (Zeile 2, `_r == 1`) in dieser Spalte statt des Textes das Bild `/mll_icons/Icon_Icon.png` (Feld `_img`, gezeichnet von `cell_renderer_js`, 18 px); der Tooltip bleibt. Die Spalte hat eine feste Anzeigebreite `icon_column_width(scale)` (18 px Symbol plus Rand), ist nicht verschiebbar in der Breite und hat die Klasse `mll-icon-col` (Rand 2 px, stärker als der einstellbare Zellrand `--mll-outer-margin` aus web_layout). Die im Blatt gespeicherte Spaltenbreite ändert sich nicht; `on_column_resized` übergeht die Spalte, damit Shapes nicht verschoben werden.
+
+Geprüft im Cloud-Browser (Reiter Program Generator, Blatt DCC): Überschrift J zeigt das Symbol (18 px), Spalte 26 px breit, Buchstabe J im Kopf sichtbar.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `icons/Icon_Icon.png` | – | neu: Symbol der Spalte Icon (64 × 64) |
+| `icons_gross/Icon_Icon.png` | – | neu: Symbol der Spalte Icon (200 × 200) |
+| `webmobaledlib.py` | 6.16 | ICON_HEADER_URL, icon_column_width, Spalte Icon in show(), CSS mll-icon-col, on_column_resized, VERSION, History |
+
+## 6.15 (2026-12-07): Beitrag moosbewohner: angebundener Timeline Editor2 (PR 117)
+
+Pull Request 117 von moosbewohner (Branch feature/timeline-editor-v37, Basis 6.13) übernommen, aber nicht direkt gemergt: Er zählte die Dateiversion von webmobaledlib.py eigenständig 6.14 bis 6.21 (Konflikt mit 6.14), ließ VERSION auf 6.13 und schrieb Entwicklungsprotokolle in ANLEITUNG_Installation.md und BETATEST_Checkliste.md. Übernommen sind alle Programmdateien, Tests, Bilder und Texte; die Änderungen in webmobaledlib.py sind als 6.15 eingetragen. Nicht übernommen: TIMELINE_V37.md, die Protokolle in Anleitung und Checkliste, seine HOC-Einträge (hier zusammengefasst).
+
+Inhalt: Der Reiter Timeline Editor2 (patt2, weiter nur mit ShowTimelineEditor2) zeigt nicht mehr die iframe-Demo, sondern `web_timeline.TimelineView`, angebunden an dieselbe Pattern-Arbeitsmappe wie der Reiter Timeline Editor (`_PATT["page"]`, Auffrischen beim Wechsel auf den Reiter). Editor-Kern `timeline_editor.py` (Timeline v37), Umsetzung Tabelle ↔ Editor `timeline_bridge.py`, Zellmenü und RGB-Farbauswahl `timeline_cells.py`, HSV-Anzeige mit Dreiecken und Farbverlauf, sofortige RGB/HSV-Umschaltung, Bilder unter den Spalten 2, 4, 6 … (`timeline_pictures.py`), Blattreiter unten mit Kontextmenü (`timeline_tabs.py`), Werkzeugleiste mit Symbolen aus `Buttons_TL.png`. Die Demo-Seite /timeline2 bleibt. „Gleich zur LichtMaschine schicken“ nach dem Export: das Hinweisband exportiert ohne Direktaufruf und ruft danach `transfer_setup` (Setup übertragen mit WLAN/USB-Auswahl).
+
+Geprüft: `ast.parse` aller geänderten Python-Dateien. Die Tests des Beitrags (test_timeline_*.py) konnten in der Cloud nicht ausgeführt werden (Ausführung von Fremdcode gesperrt); laut moosbewohner 62 Tests unter Windows und 87 auf einer Linux-VM erfolgreich. Nicht an Hardware übertragen. `Web_Languages.csv` mit BOM wie bisher.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `_web/web_timeline.py` | 1.10 | neu: Reiterinhalt des angebundenen Timeline Editors (TimelineView), Werkzeugleiste, Bilder |
+| `_web/timeline_editor.py` | 1.07 | neu: Editor-Kern v37 mit RGB/HSV, Zellmenüs |
+| `_web/timeline_cells.py` | 1.01 | neu: Zellmenü und RGB-Farbauswahl |
+| `_web/timeline_bridge.py` | 1.00 | neu: Lesen und Schreiben des Musters aus der Tabelle |
+| `_web/timeline_columns.py`, `timeline_history.py`, `timeline_validation.py` | 1.00 | neu: Spalten, Rückgängig, Prüfung |
+| `_web/timeline_pictures.py` | 1.00 | neu: Bilder einfügen, ersetzen, löschen |
+| `_web/timeline_tabs.py` | 1.00 | neu: Blattreiter, Kontextmenü, Beschreibung |
+| `_web/web_timeline2.py` | 1.01 | `build` mit Studio-Argumenten baut den angebundenen Editor, sonst Demo im iframe |
+| `_web/web_form_exchange.py` | 1.06 | Parameter `transfer_setup`; Übertragung nach erfolgreichem Export |
+| `_web/web_pattgen.py` | 1.26 | Löschbereich der Optionen abschaltbar (`options_allow_delete`) |
+| `_web/web_sheet_tabs.py` | 1.06 | eigene Begriffe im Reitermenü (`labels`) |
+| `images_btn/Buttons_TL.png`, `Btn_Timeline_Picture.png` | – | neu: Symbole |
+| `csv/Web_Languages.csv` | – | 132 neue Texte, fünf Übersetzungen ergänzt oder verbessert |
+| `test_timeline_*.py` (7 Dateien) | – | neu: Tests des Beitrags |
+| `install/BETATEST_Checkliste.md` | 4.76 | Punkte 492 bis 494 |
+| `webmobaledlib.py` | 6.15 | build_patt2 angebunden, transfer_setup an das Hinweisband, REQUIRED_FILES, VERSION, History |
+
+## 6.14 (2026-12-07): Neue Symbole für Setup übertragen und Setup simulieren
+
+Harold hat zwei überarbeitete Knopfsymbole des Programm Generators geliefert (gleiche Größe 214 × 164 RGBA, gleiche Dateinamen, daher keine Codeänderung). Geprüft im Cloud-Browser (Reiter Program Generator): beide Symbole werden in 214 × 164 geladen und richtig angezeigt; Setup simulieren dafür eingeblendet (sonst nur mit der Option Simulator anzeigen).
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `images_btn/Btn_Send_to_ARDUINO.png` | – | neues Symbol (Haus mit blauem Pfeil) für Setup übertragen |
+| `images_btn/Btn_Simulate.png` | – | neues Symbol (Würfel mit blauem Pfeil) für Setup simulieren |
+| `webmobaledlib.py` | 6.14 | VERSION, History |
+
+## 6.13 (2026-12-05): Wunsch Harold: Start LedNr und Testtasten nach Löschen und Duplizieren
+
+Beim Test von 6.12 aufgefallen: Zeilen löschen und Zeilen duplizieren über die Werkzeugleiste ließen die alten Werte in Start LedNr stehen, und die Kopie hatte keine Testtaste. Neu `after_row_command` (in `run_command` nach F00_delete und F00_copy, vor dem Rückgängig-Schritt, damit dieser den berechneten Stand enthält): bei Duplizieren Update_TestButtons für die Kopien (erste Kopie = insert_at, Anzahl = markierte Zeilen), dann Update_Start_LedNr und sync_shapes, Ereignisse aus.
+
+Geprüft im Cloud-Browser: drei Zeilen (LED 1, 2, 3), mittlere gelöscht: letzte Zeile hat LED 2; Rückgängig stellt 1, 2, 3 wieder her. Erste Zeile dupliziert: Kopie mit Testtaste und Symbol, LED 1 bis 4; Rückgängig.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| webmobaledlib.py | 6.13 | after_row_command, VERSION, History |
+| install/BETATEST_Checkliste.md | 4.75 | Release 6.13: Punkte 486 bis 491 (6.06 bis 6.13) |
+| install/ANLEITUNG_Installation.md | 6.13 | Release 6.13: Kopfzeile, Fehlersuche „Internal Server Error“ |
+| wiki/webmobaledlib/*.txt | - | Release 6.13: pg_werkzeugleiste 1.17, pg_grafisch 1.09, programmgenerator 1.13, pg_tabelle 1.25, faq 1.08, patterngenerator 1.06, wz_programm_einstellungen 1.26, fehlersuche 1.18, installation 1.07, seiten_update 1.24; LIESMICH_Wiki_Gesamt.md 1.64 |
+
+## 6.12 (2026-12-05): Wunsch Harold: Rückgängig für Zeilenbefehle
+
+Bisher merkte sich der Rückgängig-Verlauf (4.02) nur Zellinhalte mit Position; nach Einfügen, Löschen oder Verschieben von Zeilen passten die Positionen nicht mehr, und der Verlauf wurde geleert. Jetzt legt jeder Zeilenbefehl einen Schritt `{"kind": "sheet", "before", "after"}` an: `sheet_snapshot` sichert das Blatt mit `getData` (wie beim Speichern: Inhalte, Feldfarben, manuelle Farben, ausgeblendete Zeilen, Zeilenhöhen, Spaltenbreiten, Testtasten und Symbole, Anlagenansicht) und die Zeilenzahl; `sheet_restore` setzt es mit `setData` zurück (vorher Shapes, Daten und Farben leeren, danach `sync_shapes`, Update_Start_LedNr). Weil die Zeilenzahl danach wieder stimmt, bleiben die Zellschritte davor gültig. Harold: „Tabelle löschen“ ja, Aus- und Einblenden nein. Bei „Tabelle löschen“ mit „Ja“ (ganze Seite entfernen) gibt es keinen Schritt, nur bei „Nein“ (Inhalt löschen).
+
+Angebunden: Werkzeugleiste Zeile einfügen, Zeilen löschen, Zeilen duplizieren, Tabelle löschen (`run_command`, `ROW_COMMAND_LABELS`), Zeilen verschieben (Zielklick in `fire_selection_event`), Kontextmenü „Kopierte Zeilen vor aktueller Zeile einfügen“ (Einfügen und Schreiben sind ein Schritt), Grafik: Löschen, Verschieben einzeln und mehrfach.
+
+Geprüft im Cloud-Browser: Zeilen löschen, Rückgängig, Wiederholen, Rückgängig; Duplizieren, Verschieben, Kopierte Zeilen einfügen, Tabelle löschen (Nein) jeweils mit Rückgängig, Inhalte, Testtasten und Symbole kommen zurück; Zelländerung, dann Zeile löschen, zweimal Rückgängig und zweimal Wiederholen. Die Grafik-Befehle sind nicht im Browser geprüft (gleicher Ablauf). Nebenbei gesehen, nicht geändert: Zeilen löschen und Duplizieren über die Werkzeugleiste rechnen Start LedNr nicht neu, und die duplizierte Zeile bekommt keine Testtaste.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| webmobaledlib.py | 6.12 | sheet_snapshot, sheet_record, sheet_restore, Rückgängig/Wiederholen für Blattschritte, Anbindung der Zeilenbefehle, import copy, VERSION, History |
+| csv/Web_Languages.csv | - | 5 Texte (Namen der Schritte, „Zeilen“; 7 Sprachen, Vorschläge von Claude) |
+
+## 6.11 (2026-12-05): Wunsch Harold: Kopierte Zeilen vor aktueller Zeile einfügen; Korrektur Adresse und Typ beim Einfügen ganzer Zeilen
+
+Wunsch: Kontextmenü der Tabelle, unter „Einfügen“ ein Punkt „Kopierte Zeilen vor aktueller Zeile einfügen“, nur aktiv nach dem Kopieren ganzer Zeilen. Umgesetzt als Umbenennung und Umbau von „Als Zeilen einfügen“: Der Punkt nimmt die beim Kopieren gemerkten Zeilen (`clip_buf`, neu `whole` und `cols`) samt Feldfarben, liest nicht die Zwischenablage des Browsers, wirkt auch von einer Zelle aus (Zeile der Zelle) und schreibt jede Spalte an ihre echte Position (ausgeblendete Spalten verschieben nichts mehr). Beim Öffnen des Menüs wird er mit `set_enabled` aktiv oder grau geschaltet.
+
+Fehler (Harold): Beim Kopieren und Einfügen einer ganzen Zeile fehlten die Spalten D und E (Adresse, Typ). Im Cloud-Browser nachgestellt: `write_cells` schrieb die Zeile Zelle für Zelle mit Worksheet_Change. Beim Schreiben der Adresse rief M20 `Update_TestButtons` auf; InCnt der Zielzeile war noch leer (die Spalte kommt weiter rechts), und seit der Änderung vom 08.12.25 löscht `Update_TestButtons` dann Typ und Adresse. Korrektur: Zeilen, in denen Adresse oder Typ und InCnt geschrieben werden (`block_rows`), werden wie in Excel als Block ohne Ereignisse geschrieben; danach `after_block_write`: Format_Cells_to_Row, je Zeile Complete_Addr_Column_with_InCnt und Update_TestButtons (mit Startwert), zuletzt Update_Start_LedNr. Gilt auch für „Einfügen“ über die Zeilennummer und für Rückgängig/Wiederholen ganzer Zeilen. Außerdem ruft das Einfügen von Zeilen jetzt `sync_shapes` auf; vorher hielt Update_TestButtons die Tasten der verschobenen Zeilen für verwaist und löschte sie.
+
+Geprüft im Cloud-Browser (NiceGUI 4.1.0): Zeile mit Adresse 5, Typ OnOff, InCnt 1 eingefügt, D und E bleiben, Testtaste vorhanden; Menüpunkt nach dem Kopieren einer Zelle grau, nach dem Kopieren der Zeile aktiv; Einfügen von einer Zelle aus vor Zeile 4, Start LedNr neu berechnet, Testtasten beider Zeilen vorhanden.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| webmobaledlib.py | 6.11 | Menüpunkt, clip_buf whole/cols, op_paste_rows_before, block_rows, after_block_write, sync_shapes nach dem Einfügen, VERSION, History |
+| csv/Web_Languages.csv | - | 2 Texte (Menüpunkt, Hinweis; 7 Sprachen, Vorschläge von Claude) |
+
+## 6.10 (2026-12-05): Wunsch Harold: Timeline Editor2 nur mit Einstellung
+
+Damit der neue Reiter die Anwender nicht verwirrt, erscheint er nur mit der neuen Einstellung „Timeline Editor2 anzeigen“ (`ShowTimelineEditor2`, Programm Einstellungen, Spezialeinstellungen, hinter „Z21 Simulator anzeigen“; Vorgabe aus). Umsetzung wie beim Z21 Simulator: `OPTIONAL_TABS["patt2"]`, neue Option in `PARAM_ADDITIONS`; `apply_optional_tabs` blendet den Reiter beim Aufbau der Seite und sofort nach dem Speichern ein oder aus. Im Anfänger-Modus bleibt er ausgeblendet. Wer die Adresse /TimelineEditor2 bei ausgeschalteter Einstellung öffnet, bekommt einen Hinweis, wo man sie einschaltet (bisher hätte der Hinweis „DM Servo Einstellungen anzeigen“ genannt). Die Knopfleiste aus Harolds Screenshot ist dort noch ein Platzhalter und kommt mit der nächsten Version des Editors. Geprüft: `tab_enabled` (leer/aus, an, an mit Anfänger-Modus) und die Reihenfolge der Optionen mit einer nachgebauten Konfiguration; Studio nicht gestartet.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_tabs.py | 1.45 | Option ShowTimelineEditor2, OPTIONAL_TABS |
+| csv/Web_Languages.csv | - | 3 Texte (Option, Hinweistext, Hinweis bei der Adresse; 7 Sprachen, Vorschläge von Claude) |
+| webmobaledlib.py | 6.10 | Hinweis bei /TimelineEditor2, VERSION, History, REQUIRED_FILES |
+
+## 6.09 (2026-12-05): Wunsch Harold: neuer Timeline Editor zum Testen (Reiter Timeline Editor2)
+
+Harold hat eine neue Implementierung des Timeline Editors geschickt (TimelineEditor_v37_komplett.zip: pattern_timeline_editor_gui_v37.py, timeline_history_v32.py, timeline_validation_v33.py, timeline_columns_v36.py, timeline_regression_v37.py). Sie kommt zusätzlich als Reiter „Timeline Editor2“ direkt hinter „Timeline Editor“; der bestehende Timeline Editor bleibt unverändert. Der neue Editor ist eine eigene NiceGUI-Seite `/timeline2`; der Reiter zeigt sie in einem iframe (`web_timeline2.build`), weil das CSS des Editors global gilt (`body`, `.grid`, `.cell`, `.title`, `.top`, `.head`, `.q-page`) und sonst das Studio verstellen würde. Änderungen an den Dateien aus der ZIP: Importe relativ (Paket `_web/timeline2`), CSS als `_CSS`, Aufbau der Oberfläche in `build()` statt beim Import, `ui.run` entfallen. `build()` setzt das Muster bei jedem Laden der Seite auf die Vorgabe zurück (passend zu den Vorgaben der Eingabefelder). Adresse `/TimelineEditor2` öffnet das Studio mit diesem Reiter; im Anfänger-Modus ausgeblendet. Einschränkungen: Der Zustand liegt im Modul (zwei offene Fenster teilen sich ein Muster), keine Übernahme in die Tabelle (Ergebnis nur über die Zwischenablage), kein dunkler Modus im iframe. Regressionstest aus der ZIP als `test_timeline2.py` (läuft ohne NiceGUI). Im Browser mit NiceGUI 4.1.0 und web_i18n.install geprüft: Seite im iframe, Eingabe von Dauer und Werten, erzeugtes Pattern und Kontextmenü der Spalten verhalten sich wie das Original v37; das CSS des Editors wirkt nicht auf die umgebende Seite. Das ganze Studio wurde nicht gestartet.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_timeline2.py | 1.00 | neu: Seite /timeline2, Inhalt des Reiters (iframe) |
+| _web/timeline2/__init__.py | 1.00 | neu: Paket |
+| _web/timeline2/pattern_timeline_editor_gui_v37.py | 1.00 | neu aus v37: relative Importe, build(), ohne ui.run |
+| _web/timeline2/timeline_history_v32.py | 1.00 | neu aus v37, nur Header |
+| _web/timeline2/timeline_validation_v33.py | 1.00 | neu aus v37, nur Header |
+| _web/timeline2/timeline_columns_v36.py | 1.00 | neu aus v37, nur Header |
+| _web/web_tabs.py | 1.44 | Adresse /TimelineEditor2, Titel, Anfänger-Modus |
+| csv/Web_Languages.csv | - | 2 Texte (Reitername, Fehlermeldung) |
+| test_timeline2.py | 1.00 | neu: Regressionstest aus v37 |
+| webmobaledlib.py | 6.09 | Reiter patt2, Container, Seite registrieren, VERSION, History, REQUIRED_FILES |
+
+## 6.08 (2026-12-05): Korrektur zu 6.07: Tooltip des Ansicht-Knopfs
+
+Harold: Der Knopf funktioniert, der Tooltip zeigt aber immer „Tabelle (aktiv)“. Ursache: `web_i18n.install` ersetzt `ui.tooltip` (und `ui.label`) durch abgeleitete Klassen; `element.tooltip()` legt aber die Originalklasse an, `_find(..., ui.tooltip)` fand den Tooltip deshalb nicht, `set_text` lief nie. In 6.07 nur ohne web_i18n getestet. Jetzt sucht `_find` nach den Klassen aus `nicegui.elements` (Image, Label, Tooltip). Mit web_i18n.install nachgestellt und mit NiceGUI 3.19.0 und 4.1.0 im Browser geprüft.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_viewswitch.py | 1.02 | Tooltip, Bild und Beschriftung über die Originalklassen finden |
+| webmobaledlib.py | 6.08 | VERSION, History, REQUIRED_FILES |
+
+## 6.07 (2026-12-05): Wunsch Harold: ein Ansicht-Knopf statt drei
+
+Die drei Knöpfe Tabelle, Grafik, Beides (web_viewswitch 1.00, gewählte Ansicht gelb) sind ein Knopf im Stil der Werkzeugleiste. Klick schaltet Tabelle → Grafik → Beides → Tabelle (Reihenfolge = `VIEWS`). Symbol und Text zeigen die Ansicht, die der nächste Klick einstellt (`next_view`). Rechtsklick öffnet `ui.context_menu` mit allen drei Ansichten (Symbol, Name, Haken bei der aktuellen); auf Touch-Geräten öffnet Quasar das Menü mit langem Drücken. Tooltip (`tooltip_text`, zwei Zeilen): „Ansichten der Reihe nach: Tabelle (aktiv) → Grafik → Beides → von vorn“ und „Klick: Grafik. Rechtsklick (iPad: lange drücken): Ansicht direkt wählen“. Aufrufe der Klasse unverändert (value, set_value, set_visibility, images, labels), neu der Parameter `tr`. Achtung NiceGUI 4: `element.tooltip()` legt den Tooltip neben dem Knopf an (target), nicht darin; `_find` sucht in Knopf und Zeile. Die CSS-Regeln `mll-view-on` in web_layout.py werden nicht mehr benutzt, bleiben aber stehen. Im Browser mit NiceGUI 3.19.0 und 4.1.0 geprüft (Klick, Kontextmenü, Tooltip), nicht auf dem iPad.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| _web/web_viewswitch.py | 1.01 | ein Knopf, Kontextmenü, Tooltip mit allen Ansichten |
+| csv/Web_Languages.csv | - | 3 Texte des Tooltips (7 Sprachen, Vorschläge von Claude) |
+| test_viewswitch.py | 1.00 | neu: Reihenfolge, Tooltip, Texte in Web_Languages.csv |
+| webmobaledlib.py | 6.07 | ViewSwitch mit tr, VERSION, History, REQUIRED_FILES |
+
+## 6.06 (2026-12-05): Internal Server Error nach frischer Installation (Paketversionen festgelegt)
+
+Ein Anwender (Windows 11, frische Installation) bekam beim Start nur „Internal Server Error“: `TypeError: get_logger() takes 1 positional argument but 3 positional arguments (and 1 keyword-only argument) were given` in `fastapi/telemetry/_asgi.py`, Zeile 332. Ursache: FastAPI braucht seit 0.160 `opentelemetry-api`. Version 1.46.0 (4.12.2026, 17:20 UTC) machte die Argumente von `get_logger()` keyword-only, 1.46.1 (21:25 UTC) nahm das zurück. Die Installer installierten ungepinnt und ohne `--upgrade`, ein erneuter Lauf reparierte daher nichts. Mit 1.46.0 nachgestellt (HTTP 500, gleicher TypeError), mit den neuen Constraints unter Python 3.10 und 3.13 repariert und gestartet (HTTP 200).
+
+Neu: `install/constraints-web.txt` mit den getesteten Versionen der reinen Python-Pakete (nicegui, fastapi, starlette, uvicorn, opentelemetry-api, python-socketio, python-engineio, pydantic, pyserial, openpyxl); für Python 3.10 eigene Zeilen (NiceGUI 4 und FastAPI ab 0.163 brauchen 3.11). Pakete mit übersetztem Code bleiben frei. Neue Paketversionen erst testen, dann dort eintragen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| install/constraints-web.txt | 1.00 | neu: getestete Paketversionen |
+| install/requirements-web.txt | 1.02 | opentelemetry-api!=1.46.0 |
+| pi/requirements-pi.txt | 1.02 | opentelemetry-api!=1.46.0 |
+| install/install_windows.bat | 1.14 | pip install --upgrade -c constraints-web.txt |
+| install/install_linux.sh | 1.12 | pip install --upgrade -c constraints-web.txt |
+| install/install_mac.command | 1.16 | pip install --upgrade -c constraints-web.txt |
+| pi/install_pi.sh | 1.14 | pip install --upgrade -c install/constraints-web.txt |
+| _web/web_update.py | 1.18 | pip_install mit --upgrade und Constraints; geänderte constraints-web.txt löst die Paketaktualisierung aus |
+| webmobaledlib.py | 6.06 | VERSION, History, REQUIRED_FILES |
 
 ## 6.05 (2026-12-03): Korrektur zu 6.04: Parameternamen MinHue und MaxHue
 

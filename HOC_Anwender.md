@@ -1,21 +1,107 @@
-Datei-Version: 1.197 (2026-12-04) - HOC_Anwender.md
-Stand: Version 6.05
+Datei-Version: 1.212 (2026-12-07) - HOC_Anwender.md
+Stand: Version 6.20
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
 
-## Beitrag für Version 6.05 (2026-12-04): Gemeinsamer Upload über M08
+## Beitrag M08 auf Basis 6.20 (2026-12-07)
 
 Neue Funktionen:
-- Die bestehende Auswahl USB/WLAN nutzt einen gemeinsamen Build- und Uploadweg für Programmgenerator, Timeline/Patterngenerator und ESP32-Einrichtung.
+- Build und Upload verwenden gemeinsame M08-Adapter für Nano, Uno, Pico und ESP32.
 
 Korrekturen:
-- Die neuen Pico-Verfahren und Fortschrittsanzeigen des Originals bleiben erhalten.
-- Abbrechen beendet auch mehrstufige Pico-Uploads; nur Kompilieren startet keine Übertragung.
-- Abweichende PlatformIO-Paketpfade werden berücksichtigt, und gespeichertes ESP32-WLAN wird nach einem fehlgeschlagenen Start erneut versucht.
+- Der Beitrag berücksichtigt jetzt main 6.20 einschließlich Timeline Editor2 und Tabellenkorrekturen.
+- USB/WLAN-Auswahl, Pico-Bootmodus und Fortschrittsanzeige bleiben erhalten.
 
-Hinweis: Beitrag auf Original 6.05; Hardwareprüfung durch Betatester steht noch aus.
+
+## Version 6.20 (2026-12-07): Zeilen markieren gleich nach dem Öffnen
+
+Korrekturen:
+- Zeilen per Ziehen auf der Zeilennummer markieren klappt jetzt sofort nach dem Öffnen einer Tabelle, nicht erst nach einem Klick in die Tabelle (betraf Installationen mit Python 3.10).
+
+## Version 6.19 (2026-12-07): Zeilen mit der Maus markieren
+
+Neue Funktionen:
+- Mehrere Zeilen lassen sich wie in Excel markieren: linke Maustaste auf der Zeilennummer der ersten Zeile drücken, bis zur letzten Zeile ziehen und loslassen; am Rand rollt die Tabelle mit.
+
+## Version 6.18 (2026-12-07): Zeilen duplizieren im richtigen Blatt
+
+Korrekturen:
+- „Zeilen duplizieren“ legt die Kopie jetzt immer in der Tabelle an, in der man gerade arbeitet, nicht mehr in der Tabelle, in der zuerst dupliziert wurde.
+
+## Version 6.17 (2026-12-07): Aufgeräumte Versionsliste
+
+Korrekturen:
+- Die Liste der Änderungen im Kopf der Programmdatei ist wieder nach Version geordnet; am Programm ändert sich nichts.
+
+## Version 6.16 (2026-12-07): Schmale Spalte Icon
+
+Neue Funktionen:
+- Die Spalte Icon im Programm Generator zeigt als Überschrift ein Symbol statt des Wortes „Icon“ und ist nur noch so breit wie die Symbole.
+
+## Version 6.15 (2026-12-07): Timeline Editor2 arbeitet mit der Tabelle (Beitrag von moosbewohner)
+
+Neue Funktionen:
+- Der Reiter „Timeline Editor2“ (Einstellung „Timeline Editor2 anzeigen“) bearbeitet jetzt dieselben Blätter wie der Timeline Editor, mit Blattreitern unten und eigener Werkzeugleiste.
+- Wertezellen haben ein Kontextmenü mit Farbauswahl; die RGB-Werte werden direkt eingetragen.
+- Im HSV-Modus zeigt der Editor Kanalnamen, Zahlen und eine Farbgrafik; die Umschaltung RGB/HSV wirkt sofort.
+- Bilder lassen sich unter den Spalten einfügen, ersetzen und löschen.
+
+Korrekturen:
+- „Gleich zur LichtMaschine schicken“ nach dem Export einer Timeline nutzt jetzt den normalen Weg „Setup übertragen“, beim ESP32 also mit Auswahl WLAN oder USB.
+
+## Version 6.14 (2026-12-07): Neue Knopfsymbole
+
+Neue Funktionen:
+- Die Knöpfe „Setup übertragen“ und „Setup simulieren“ im Programm Generator haben überarbeitete Symbole.
+
+## Version 6.13 (2026-12-05): LED-Nummern und Testtasten nach Löschen und Duplizieren
+
+Korrekturen:
+- Nach „Zeilen löschen“ und „Zeilen duplizieren“ in der Werkzeugleiste werden die Start-LED-Nummern sofort neu berechnet.
+- Duplizierte Zeilen bekommen ihre Testtasten gleich mit.
+
+## Version 6.12 (2026-12-05): Zeilenbefehle rückgängig machen
+
+Neue Funktionen:
+- Zeile einfügen, Zeilen löschen, verschieben und duplizieren, Tabelle löschen (nur der Inhalt) und „Kopierte Zeilen vor aktueller Zeile einfügen“ lassen sich mit Strg+Z oder über das Kontextmenü rückgängig machen und mit Strg+Y wiederholen. Das gilt auch für Löschen und Verschieben in der Grafik. Testtasten, Symbole und Farben kommen mit zurück.
+- Nach einem Zeilenbefehl bleibt der Verlauf erhalten: Auch die Änderungen davor lassen sich weiter rückgängig machen.
+
+## Version 6.11 (2026-12-05): Kopierte Zeilen vor der aktuellen Zeile einfügen
+
+Neue Funktionen:
+- Im Kontextmenü der Tabelle heißt „Als Zeilen einfügen“ jetzt „Kopierte Zeilen vor aktueller Zeile einfügen“. Der Punkt ist nur aktiv, wenn vorher ganze Zeilen kopiert wurden, und wirkt auch beim Rechtsklick auf eine Zelle: Die kopierten Zeilen kommen als neue Zeilen über die angeklickte Zeile.
+
+Korrekturen:
+- Beim Einfügen ganzer Zeilen gingen Adresse und Typ (Spalten D und E) verloren. Jetzt bleiben sie erhalten, und die Testtasten werden angelegt.
+- Nach dem Einfügen von Zeilen über das Kontextmenü verschwanden die Testtasten der folgenden Zeilen. Sie wandern jetzt mit.
+
+## Version 6.10 (2026-12-05): Timeline Editor2 nur auf Wunsch
+
+Neue Funktionen:
+- Der Reiter „Timeline Editor2“ erscheint nur, wenn in den Programm Einstellungen unter Spezialeinstellungen „Timeline Editor2 anzeigen“ eingeschaltet ist. Die Einstellung wirkt sofort nach dem Speichern.
+
+## Version 6.09 (2026-12-05): Neuer Timeline Editor zum Testen
+
+Neue Funktionen:
+- Neuer Reiter „Timeline Editor2“ hinter „Timeline Editor“ mit einer neuen Implementierung des Timeline Editors zum Testen. Der bisherige Timeline Editor bleibt unverändert. Das erzeugte Pattern wird über die Zwischenablage übernommen.
+
+## Version 6.08 (2026-12-05): Tooltip des Ansicht-Knopfs
+
+Korrekturen:
+- Der Tooltip des Ansicht-Knopfs zeigte immer „Tabelle (aktiv)“, auch wenn Grafik oder Beides eingestellt war. Jetzt ist die tatsächlich aktive Ansicht markiert.
+
+## Version 6.07 (2026-12-05): Ein Knopf für die Ansicht im Programm Generator
+
+Neue Funktionen:
+- Statt der drei Knöpfe Tabelle, Grafik und Beides gibt es einen Knopf. Jeder Klick schaltet weiter: Tabelle, Grafik, Beides, dann wieder von vorn. Der Knopf zeigt die Ansicht, die der nächste Klick einstellt.
+- Ein Rechtsklick auf den Knopf (iPad: lange drücken) öffnet ein Menü, in dem man die Ansicht direkt wählt. Der Tooltip nennt alle drei Ansichten in ihrer Reihenfolge und zeigt, welche gerade aktiv ist.
+
+## Version 6.06 (2026-12-05): Internal Server Error nach frischer Installation
+
+Korrekturen:
+- Nach einer Installation am 4. oder 5.12.2026 zeigte der Browser nur „Internal Server Error“. Schuld war eine fehlerhafte Version eines Zusatzpakets (opentelemetry-api 1.46.0). Die Installation nimmt jetzt immer die getesteten Paketversionen; ein erneuter Start des Installers repariert eine betroffene Installation.
 
 ## Version 6.05 (2026-12-03): Farbbalken bei Set_CandleTab erscheint
 

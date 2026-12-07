@@ -1,11 +1,12 @@
-# Datei-Version: 1.06 (2026-12-04) - test_m08_upload.py
+# Datei-Version: 1.07 (2026-12-07) - test_m08_upload.py
 # Name: test_m08_upload.py
 # Path: test_m08_upload.py
-# Version: 1.06
-# Last Update: 2026-12-04
+# Version: 1.07
+# Last Update: 2026-12-07
 # Author: Harold Linke, moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.07 2026-12-07 moosbewohner: Firmwareversion gegen den aktuellen Programmstand statt feste 6.05 prüfen.
 #   1.06 2026-12-04 moosbewohner: Gemeinsamer M08-Upload auf 6.05; Pico-mbed, Fortschrittsanzeige und Originalkorrekturen erhalten.
 import no_tk  # v1.06
 no_tk.install(force=True)  # v1.06
@@ -146,7 +147,9 @@ class Upstream512Tests(unittest.TestCase):  # v1.06
 
     def test_current_program_version_is_available_for_firmware_signature(self):  # v1.06
         from proggen import M42_Dyn_Config as dyn  # v1.06
-        self.assertEqual(dyn._program_version(), "6.05 (2026-12-03)")  # v1.06
+#         self.assertEqual(dyn._program_version(), "6.05 (2026-12-03)")  # v1.06  # v1.07 (entfallen)
+        import webmobaledlib as program  # v1.07
+        self.assertEqual(dyn._program_version(), program.VERSION)  # v1.07
 
     def test_minimal_firmware_keeps_static_network_settings_and_restores_header(self):  # v1.06
         from proggen import M08_ARDUINO as m08  # v1.06
