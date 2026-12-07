@@ -1,4 +1,4 @@
-Datei-Version: 1.209 (2026-12-07) - HOC_intern.md
+Datei-Version: 1.210 (2026-12-07) - HOC_intern.md
 Stand: Version 6.20
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -10,6 +10,8 @@ Pfade beziehen sich auf den Ordner `python`.
 ---
 
 ## Beitrag M08 auf aktueller Basis 6.20 (2026-12-07)
+
+Branch am 07.12.2026 auf Wunsch des Anwenders von feature/m08-upload-6.05 in feature/m08-upload-6.20 umbenannt; M08_UPLOAD.md 1.02 nennt den neuen Namen. Keine Programmänderung.
 
 Basis: main 504ce224 (Release V3.6.0-6.20). Die zentrale VERSION und die Hauptprogrammversion bleiben 6.20. Die bereits in main enthaltenen Timeline-Änderungen werden nicht erneut als Beitrag geliefert. Die aktuellen Korrekturen für Zeilenmarkierung, Duplizieren und Icon-Spalte bleiben erhalten.
 

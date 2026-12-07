@@ -1,9 +1,9 @@
-Datei-Version: 1.01 (2026-12-07) - M08_UPLOAD.md
+Datei-Version: 1.02 (2026-12-07) - M08_UPLOAD.md
 Gilt für Original-Version 6.20 (2026-12-07)
 
 # Gemeinsamer Build und Upload über M08
 
-Basis ist main 504ce224 (6.20). Der bestehende Branch feature/m08-upload-6.05 behält seinen Namen, damit offene Verweise erhalten bleiben; sein Inhalt basiert jetzt auf 6.20. Die zentrale Programmversion wird für diesen Beitrag nicht eigenständig erhöht.
+Basis ist main 504ce224 (6.20). Der Branch heißt feature/m08-upload-6.20 und basiert auf 6.20. Der frühere Branchname feature/m08-upload-6.05 wurde auf Wunsch des Anwenders ersetzt. Die zentrale Programmversion wird für diesen Beitrag nicht eigenständig erhöht.
 
 
 ## Beitrag M08 auf aktueller Basis 6.20 (2026-12-07)
