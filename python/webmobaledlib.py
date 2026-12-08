@@ -7,6 +7,7 @@
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   Beitrag auf 6.20 2026-12-07 moosbewohner: Gemeinsame M08-Uploadadapter erhalten; aktuelle Timeline- und Tabellenkorrekturen aus main übernommen.
 #   1.39  2026-10-17  Reiter Patterngenerator (Runde 1): Anzeige der Tabelle, Aufbau erst beim ersten Oeffnen (build_patt, _PATT); Kopf eingefuegt; davor bis 1.38 nicht erfasst
 #   1.40  2026-10-17  Patterngenerator Runde 2: Bearbeiten, Werkzeugleiste, Beschreibung, Balken (Module web_pattgen, headless_pattgen)
 #   1.41  2026-10-17  Patterngenerator: lesbare Spalten, Textueberlauf, Balken bei jedem Start (web_pattgen 1.02, headless_pattgen 1.02)
@@ -876,6 +877,14 @@ REQUIRED_FILES = {  # v1.75
     "_web/web_timeline2.py": "1.01", "_web/web_timeline.py": "1.10", "_web/timeline_editor.py": "1.07", "_web/timeline_cells.py": "1.01",  # v6.15
     "_web/timeline_bridge.py": "1.00", "_web/timeline_columns.py": "1.00", "_web/timeline_history.py": "1.00", "_web/timeline_validation.py": "1.00",  # v6.15
     "_web/timeline_pictures.py": "1.00", "_web/timeline_tabs.py": "1.00", "_web/web_pattgen.py": "1.26", "_web/web_sheet_tabs.py": "1.06",  # v6.15
+    "headless/headless_upload.py": "1.06",  # v6.20 Beitrag M08
+    "headless/headless_esp32_ota.py": "1.20",  # v6.20 Beitrag M08
+    "mlpyproggen/Prog_Generator.py": "1.16",  # v6.20 Beitrag M08
+    "proggen/M07_COM_Port.py": "1.23",  # v6.20 Beitrag M08
+    "proggen/M08_ARDUINO.py": "1.47",  # v6.20 Beitrag M08
+    "proggen/M42_Dyn_Config.py": "1.16",  # v6.20 Beitrag M08
+    "_web/web_esp32_ota.py": "1.14",  # v6.20 Beitrag M08
+    "LEDs_AutoProg/ESP32Extensions.h": "1.05",  # v6.20 Beitrag M08
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75
 
@@ -7644,6 +7653,16 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
     _connect_command = run_command(lambda: ctrl.connect(), "Verbinden")
     _connect_usb_command = run_command(lambda: ctrl.connect(wlan=False), "Verbinden")   # v3.42: Antwort USB im Dialog WLAN oder USB: nicht erneut WLAN versuchen
 
+    async def ask_upload_target(address="", **kwargs):  # v6.06
+        def select_usb(port):  # v6.06
+            wb.Activate()  # v6.06
+            state["ws"].Select()  # v6.06
+            M25.Make_sure_that_Col_Variables_match()  # v6.06
+            state["ws"].Cells(M02.SH_VARS_ROW, M25.COMPort_COL).Value = port  # v6.06
+            ctrl.setConfigData("serportname", port)  # v6.06
+        choices = ota_arduino.Upload_Targets(wlan_host=address, board=M02.HT_ESP32) if kwargs.get("allow_usb") else None  # v6.06
+        return await web_esp32_ota.ask_target(address, usb_targets=choices, on_usb=select_usb, **kwargs)  # v6.06
+
     def wifi_target():  # v3.42
         """(Adresse, Passwort) der eingetragenen ESP32-WLAN-Verbindung des aktiven Blatts, sonst None -> USB"""
         if not esp32_board():
@@ -7700,7 +7719,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             await run_command(lambda: M20.Option_Dialog(), "Optionen")()  # v4.04
             return  # v4.04
         if esp32_board() and settings["wifi"] and settings["ota"]:
-            target = await web_esp32_ota.ask_target(web_esp32_ota.target_address(settings), allow_usb=True, connect=True, saved_password=settings["password"])
+            # target = await web_esp32_ota.ask_target(web_esp32_ota.target_address(settings), allow_usb=True, connect=True, saved_password=settings["password"])  # v6.06 (entfallen)
+            target = await ask_upload_target(web_esp32_ota.target_address(settings), allow_usb=True, connect=True, saved_password=settings["password"])  # v6.06
             if target is None:
                 return
             if target != "usb":
@@ -8108,7 +8128,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             return
         target = "usb"
         if settings["ota"]:
-            target = await web_esp32_ota.ask_target(web_esp32_ota.target_address(settings), allow_usb=True, saved_password=settings["password"])
+            # target = await web_esp32_ota.ask_target(web_esp32_ota.target_address(settings), allow_usb=True, saved_password=settings["password"])  # v6.06 (entfallen)
+            target = await ask_upload_target(web_esp32_ota.target_address(settings), allow_usb=True, saved_password=settings["password"])  # v6.06
             if target is None:
                 return
         host, upload_password = ("", "") if target == "usb" else target
@@ -8197,70 +8218,91 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         password = settings["password"]
         used_port = [port]  # v4.95: der gepruefte Anschluss
 
-        def transfer():
-            log = ctrl.weblog
-            log.set_title(tr("Minimale ESP32-Firmware über USB übertragen"))
-            log.delete_text_from_textwindow()
-            log.show()
-            header = None
-            saved = None
-            try:
-                import proggen.M07_COM_Port as _M07p  # v4.95
-                _found = _M07p.Ensure_Existing_USB_Port(M25.COMPort_COL)  # v4.95: der Anschluss muss am Rechner existieren
-                if not _found:  # v4.95
-                    raise ValueError(tr("Der USB-Anschluss {port} ist nicht vorhanden. Bitte „Board und USB Port erkennen“ ausführen.").replace("{port}", port))  # v4.95
-                used_port[0] = _found  # v4.95
-                network = headless_esp32_ota.validate_network(settings)  # v4.95: feste IP-Adresse auch in der minimalen Firmware (None = DHCP)
-                # if not ota_header.Create_HeaderFile(HeaderOnly=True):  # v4.29 (entfallen: die Minimale Firmware nimmt keine Daten aus der Tabelle)
-                    # raise ValueError(tr("Die Projektkonfiguration konnte nicht erzeugt werden."))  # v4.29 (entfallen)
-                sketch = os.path.join(ota_arduino.GetWorkbookPath(), M02.Ino_Dir_LED)
-                header = os.path.join(sketch, "LEDs_AutoProg.h")
-                if os.path.isfile(header):
-                    with open(header, "rb") as handle:
-                        saved = handle.read()
-                with open(header, "w", encoding="utf-8", newline="\n") as handle:  # nur fuer diesen Build; danach wird die eigene Konfiguration wiederhergestellt
-                    handle.write(headless_esp32_ota.minimal_header())
-                log.add_text_to_textwindow(tr("ESP32-Firmware wird kompiliert …"))
-                pio = None
-                if ota_options.Is_PlatformIO():
-                    pio = ota_arduino.Find_PIO()
-                    if not ota_arduino.Ensure_Git('esp32'):  # v4.98
-                        raise ValueError(tr("git fehlt. Bitte git installieren und den Vorgang wiederholen."))  # v4.98
-                    log.add_text_to_textwindow(tr("Build-Umgebung: PlatformIO"))
-                    image, partitions = headless_esp32_ota.build_platformio_project(
-                        sketch, pio, password, log.add_text_to_textwindow,
-                        lambda path: ota_arduino.Write_PIO_Project("esp32", path),
-                        # hostname=settings["hostname"], ota=True,  # v4.95 (entfallen)
-                        hostname=settings["hostname"], ota=True, network=network,  # v4.95
-                    )
-                else:
-                    log.add_text_to_textwindow(tr("Build-Umgebung: Arduino Builder"))
-                    image, partitions = headless_esp32_ota.build_project(
-                        sketch, ota_arduino.Find_ArduinoExe(), ota_boards.Get_Sketchbook_Path(),
-                        board, password, log.add_text_to_textwindow,
-                        # hostname=settings["hostname"], ota=True,  # v4.95 (entfallen)
-                        hostname=settings["hostname"], ota=True, network=network,  # v4.95
-                    )
-                if ctrl.is_connection_open():
-                    ctrl.disconnect()
-                log.add_text_to_textwindow(tr("Firmware wird per USB übertragen …"))
-                # headless_esp32_ota.flash_usb(port, image, partitions, log.add_text_to_textwindow, pio=pio)  # v4.95 (entfallen)
-                headless_esp32_ota.flash_usb(used_port[0], image, partitions, log.add_text_to_textwindow, pio=pio)  # v4.95
-                log.add_text_to_textwindow(tr("Minimale Firmware übertragen. Als Nächstes im Reiter OTA „WLAN über USB einrichten“."), highlight="OK")
-            except ValueError as error:
-                log.add_text_to_textwindow(tr(str(error)), highlight="Error")
-            except (OSError, subprocess.TimeoutExpired):
-                log.add_text_to_textwindow(tr("Build oder Upload konnte nicht abgeschlossen werden."), highlight="Error")
-            finally:
-                if header:
-                    try:
-                        if saved is not None:
-                            with open(header, "wb") as handle:
-                                handle.write(saved)
-                        elif os.path.isfile(header):
-                            os.remove(header)
-                    except OSError:
-                        pass
+#         def transfer():  # v6.06 (entfallen)
+#             log.set_title(tr("Minimale ESP32-Firmware über USB übertragen"))  # v6.06 (entfallen)
+#             header = None  # v6.06 (entfallen)
+#             saved = None  # v6.06 (entfallen)
+#                 header = os.path.join(sketch, "LEDs_AutoProg.h")  # v6.06 (entfallen)
+#                 if os.path.isfile(header):  # v6.06 (entfallen)
+#                     with open(header, "rb") as handle:  # v6.06 (entfallen)
+#                         saved = handle.read()  # v6.06 (entfallen)
+#                 with open(header, "w", encoding="utf-8", newline="\n") as handle:  # nur fuer diesen Build; danach wird die eigene Konfiguration wiederhergestellt  # v6.06 (entfallen)
+#                     handle.write(headless_esp32_ota.minimal_header())  # v6.06 (entfallen)
+#                 log.add_text_to_textwindow(tr("Minimale Firmware übertragen. Als Nächstes im Reiter OTA „WLAN über USB einrichten“."), highlight="OK")  # v6.06 (entfallen)
+#                 if header:  # v6.06 (entfallen)
+#                         if saved is not None:  # v6.06 (entfallen)
+#                             with open(header, "wb") as handle:  # v6.06 (entfallen)
+#                                 handle.write(saved)  # v6.06 (entfallen)
+#                         elif os.path.isfile(header):  # v6.06 (entfallen)
+#                             os.remove(header)  # v6.06 (entfallen)
+#                     except OSError:  # v6.06 (entfallen)
+                # import proggen.M07_COM_Port as _M07p  # v6.06 (entfallen)
+                # _found = _M07p.Ensure_Existing_USB_Port(M25.COMPort_COL)  # v6.06: der Anschluss muss am Rechner existieren  # v6.06 (entfallen)
+                # if not _found:  # v6.06 (entfallen)
+                    # raise ValueError(tr("Der USB-Anschluss {port} ist nicht vorhanden. Bitte „Board und USB Port erkennen“ ausführen.").replace("{port}", port))  # v6.06 (entfallen)
+                # used_port[0] = _found  # v6.06 (entfallen)
+                # network = headless_esp32_ota.validate_network(settings)  # v6.06: feste IP-Adresse auch in der minimalen Firmware (None = DHCP)  # v6.06 (entfallen)
+                    # if not ota_arduino.Ensure_Git('esp32'):  # v6.06 (entfallen)
+                        # raise ValueError(tr("git fehlt. Bitte git installieren und den Vorgang wiederholen."))  # v6.06 (entfallen)
+                        # hostname=settings["hostname"], ota=True, network=network,  # v6.06 (entfallen)
+                        # hostname=settings["hostname"], ota=True, network=network,  # v6.06 (entfallen)
+                # headless_esp32_ota.flash_usb(used_port[0], image, partitions, log.add_text_to_textwindow, pio=pio)  # v6.06 (entfallen)
+        # v6.06 (verschoben nach M08) def transfer():
+        # v6.06 (verschoben nach M08) log = ctrl.weblog
+        # v6.06 (verschoben nach M08) log.set_title(tr("Minimale ESP32-Firmware über USB übertragen"))
+        # v6.06 (verschoben nach M08) log.delete_text_from_textwindow()
+        # v6.06 (verschoben nach M08) log.show()
+        # v6.06 (verschoben nach M08) header = None
+        # v6.06 (verschoben nach M08) saved = None
+        # v6.06 (verschoben nach M08) try:
+        # v6.06 (verschoben nach M08) # if not ota_header.Create_HeaderFile(HeaderOnly=True):  # v6.06 (entfallen: die Minimale Firmware nimmt keine Daten aus der Tabelle)
+        # v6.06 (verschoben nach M08) # raise ValueError(tr("Die Projektkonfiguration konnte nicht erzeugt werden."))  # v6.06 (entfallen)
+        # v6.06 (verschoben nach M08) sketch = os.path.join(ota_arduino.GetWorkbookPath(), M02.Ino_Dir_LED)
+        # v6.06 (verschoben nach M08) header = os.path.join(sketch, "LEDs_AutoProg.h")
+        # v6.06 (verschoben nach M08) if os.path.isfile(header):
+        # v6.06 (verschoben nach M08) with open(header, "rb") as handle:
+        # v6.06 (verschoben nach M08) saved = handle.read()
+        # v6.06 (verschoben nach M08) with open(header, "w", encoding="utf-8", newline="\n") as handle:  # nur für diesen Build; danach wird die eigene Konfiguration wiederhergestellt
+        # v6.06 (verschoben nach M08) handle.write(headless_esp32_ota.minimal_header())
+        # v6.06 (verschoben nach M08) log.add_text_to_textwindow(tr("ESP32-Firmware wird kompiliert …"))
+        # v6.06 (verschoben nach M08) pio = None
+        # v6.06 (verschoben nach M08) if ota_options.Is_PlatformIO():
+        # v6.06 (verschoben nach M08) pio = ota_arduino.Find_PIO()
+        # v6.06 (verschoben nach M08) log.add_text_to_textwindow(tr("Build-Umgebung: PlatformIO"))
+        # v6.06 (verschoben nach M08) image, partitions = headless_esp32_ota.build_platformio_project(
+        # v6.06 (verschoben nach M08) sketch, pio, password, log.add_text_to_textwindow,
+        # v6.06 (verschoben nach M08) lambda path: ota_arduino.Write_PIO_Project("esp32", path),
+        # v6.06 (verschoben nach M08) hostname=settings["hostname"], ota=True,
+        # v6.06 (verschoben nach M08) )
+        # v6.06 (verschoben nach M08) else:
+        # v6.06 (verschoben nach M08) log.add_text_to_textwindow(tr("Build-Umgebung: Arduino Builder"))
+        # v6.06 (verschoben nach M08) image, partitions = headless_esp32_ota.build_project(
+        # v6.06 (verschoben nach M08) sketch, ota_arduino.Find_ArduinoExe(), ota_boards.Get_Sketchbook_Path(),
+        # v6.06 (verschoben nach M08) board, password, log.add_text_to_textwindow,
+        # v6.06 (verschoben nach M08) hostname=settings["hostname"], ota=True,
+        # v6.06 (verschoben nach M08) )
+        # v6.06 (verschoben nach M08) if ctrl.is_connection_open():
+        # v6.06 (verschoben nach M08) ctrl.disconnect()
+        # v6.06 (verschoben nach M08) log.add_text_to_textwindow(tr("Firmware wird per USB übertragen …"))
+        # v6.06 (verschoben nach M08) headless_esp32_ota.flash_usb(port, image, partitions, log.add_text_to_textwindow, pio=pio)
+        # v6.06 (verschoben nach M08) log.add_text_to_textwindow(tr("Minimale Firmware übertragen. Als Nächstes im Reiter OTA „WLAN über USB einrichten“."), highlight="OK")
+        # v6.06 (verschoben nach M08) except ValueError as error:
+        # v6.06 (verschoben nach M08) log.add_text_to_textwindow(tr(str(error)), highlight="Error")
+        # v6.06 (verschoben nach M08) except (OSError, subprocess.TimeoutExpired):
+        # v6.06 (verschoben nach M08) log.add_text_to_textwindow(tr("Build oder Upload konnte nicht abgeschlossen werden."), highlight="Error")
+        # v6.06 (verschoben nach M08) finally:
+        # v6.06 (verschoben nach M08) if header:
+        # v6.06 (verschoben nach M08) try:
+        # v6.06 (verschoben nach M08) if saved is not None:
+        # v6.06 (verschoben nach M08) with open(header, "wb") as handle:
+        # v6.06 (verschoben nach M08) handle.write(saved)
+        # v6.06 (verschoben nach M08) elif os.path.isfile(header):
+        # v6.06 (verschoben nach M08) os.remove(header)
+        # v6.06 (verschoben nach M08) except OSError:
+        # v6.06 (verschoben nach M08) pass
+        # v6.06 (verschoben nach M08)
+        def transfer():  # v6.06
+            return ota_arduino.Compile_and_Upload_Minimal_ESP32(ctrl, board, port, password, settings)  # v6.06
 
         # nicht ueber run_command: Das Formular ARDUINO Einstellungen laeuft selbst als Befehl und haelt state["busy"] (sonst kam immer "Es laeuft noch ein Vorgang")  # v3.40a
         if minimal_state["running"]:

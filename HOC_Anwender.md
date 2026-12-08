@@ -1,9 +1,19 @@
-Datei-Version: 1.211 (2026-12-07) - HOC_Anwender.md
+Datei-Version: 1.212 (2026-12-07) - HOC_Anwender.md
 Stand: Version 6.20
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Beitrag M08 auf Basis 6.20 (2026-12-07)
+
+Neue Funktionen:
+- Build und Upload verwenden gemeinsame M08-Adapter für Nano, Uno, Pico und ESP32.
+
+Korrekturen:
+- Der Beitrag berücksichtigt jetzt main 6.20 einschließlich Timeline Editor2 und Tabellenkorrekturen.
+- USB/WLAN-Auswahl, Pico-Bootmodus und Fortschrittsanzeige bleiben erhalten.
+
 
 ## Version 6.20 (2026-12-07): Zeilen markieren gleich nach dem Öffnen
 

@@ -1,15 +1,18 @@
-# Datei-Version: 1.00 (2026-11-23) - test_esp32_build_directory.py
+# Datei-Version: 1.07 (2026-12-04) - test_esp32_build_directory.py
 # Name: test_esp32_build_directory.py
 # Path: test_esp32_build_directory.py
-# Version: 1.00
-# Last Update: 2026-11-23
-# Author: Harold Linke
+# Version: 1.07
+# Last Update: 2026-12-04
+# Author: Harold Linke, moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.07 2026-12-04 moosbewohner: Gemeinsamer M08-Upload auf 6.05; Pico-mbed, Fortschrittsanzeige und Originalkorrekturen erhalten.
 #   1.00 2026-11-23 Externe PlatformIO-Build-Pfade nach erfolgreichem ESP32-Build pruefen.
 import json  # v1.00
 import tempfile  # v1.00
 import unittest  # v1.00
+import no_tk  # headless Teststart auch ohne installiertes tkinter  # v1.07
+no_tk.install(force=True)  # v1.07
 from pathlib import Path  # v1.00
 from types import SimpleNamespace  # v1.00
 from unittest.mock import patch  # v1.00
@@ -19,6 +22,29 @@ from headless import headless_esp32_ota as ota  # v1.00
 class BuildDirectoryTests(unittest.TestCase):  # v1.00
     def config(self, options):  # v1.00
         return SimpleNamespace(returncode=0, stdout=json.dumps([["platformio", list(options.items())]]))  # v1.00
+
+    def test_explicit_packages_directory(self):  # v1.07
+        with tempfile.TemporaryDirectory() as folder, patch.object(ota, "platformio_ota_project", return_value=Path(folder)), patch("headless.headless_upload.platformio_project_options", return_value={"packages_dir": folder}):  # v1.07
+            (Path(folder) / "platformio.ini").write_text("[platformio]", encoding="utf-8")  # v1.07
+            self.assertEqual(ota.platformio_packages("pio"), Path(folder))  # v1.07
+
+    def test_runtime_core_directory_instead_of_users_home(self):  # v1.07
+        with tempfile.TemporaryDirectory() as folder, patch.object(ota, "platformio_ota_project", return_value=Path(folder)), patch("headless.headless_upload.platformio_project_options", return_value={}), patch.object(ota.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout=json.dumps({"core_dir": {"value": folder}}))):  # v1.07
+            (Path(folder) / "platformio.ini").write_text("[platformio]", encoding="utf-8")  # v1.07
+            self.assertEqual(ota.platformio_packages("pio"), Path(folder) / "packages")  # v1.07
+
+    def test_usb_uses_esptool_from_selected_packages(self):  # v1.07
+        with tempfile.TemporaryDirectory() as folder:  # v1.07
+            (Path(folder) / "platformio.ini").write_text("[platformio]", encoding="utf-8")  # v1.07
+            packages = Path(folder) / "Werkzeuge ü"  # v1.07
+            script = packages / "tool-esptoolpy/esptool.py"  # v1.07
+            script.parent.mkdir(parents=True)  # v1.07
+            script.touch()  # v1.07
+            with patch.object(ota, "platformio_ota_project", return_value=Path(folder)), patch("headless.headless_upload.platformio_project_options", return_value={"packages_dir": str(packages)}), patch.object(ota.subprocess, "run", return_value=SimpleNamespace(returncode=1, stdout="test", stderr="")) as run:  # v1.07
+                with self.assertRaisesRegex(ValueError, "Partitionstabelle"):  # v1.07
+                    ota.flash_usb("COM7", b"image", b"partitions", lambda line: None, pio="pio")  # v1.07
+                self.assertIn(str(script), run.call_args.args[0])  # v1.07
+                self.assertIn("read_flash", run.call_args.args[0])  # v1.07
 
     def test_default_relative_workspace_and_absolute_build(self):  # v1.00
         with tempfile.TemporaryDirectory() as folder, patch.dict(ota.os.environ, {"PLATFORMIO_BUILD_DIR": "", "PLATFORMIO_WORKSPACE_DIR": ""}):  # v1.00
@@ -51,7 +77,8 @@ class BuildDirectoryTests(unittest.TestCase):  # v1.00
             def config(path):  # v1.00
                 (Path(path).parent / "platformio.ini").write_text("[platformio]\n", encoding="utf-8")  # v1.00
                 return True  # v1.00
-            with patch.object(ota, "platformio_ota_project", return_value=project), patch.object(ota, "prepare_ota_sketch", return_value="secret"), patch.object(ota, "run_streaming", return_value=0), patch.object(ota.subprocess, "run", return_value=self.config({"build_dir": str(build.parent)})):  # v1.00
+            # with patch.object(ota, "platformio_ota_project", return_value=project), patch.object(ota, "prepare_ota_sketch", return_value="secret"), patch.object(ota, "run_streaming", return_value=0), patch.object(ota.subprocess, "run", return_value=self.config({"build_dir": str(build.parent)})):  # v1.07 (entfallen)
+            with patch.object(ota, "platformio_ota_project", return_value=project), patch.object(ota, "prepare_ota_sketch", return_value="secret"), patch("proggen.M08_ARDUINO.Run_PlatformIO", return_value=0), patch.object(ota.subprocess, "run", return_value=self.config({"build_dir": str(build.parent)})):  # v1.07
                 self.assertEqual(ota.build_platformio_project(sketch, "pio", "", lambda line: None, config), (b"new firmware", b"new partitions"))  # v1.00
                 (build / "firmware.bin").unlink()  # v1.00
                 with self.assertRaisesRegex(ValueError, "ESP32-Dateien"):  # v1.00

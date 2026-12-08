@@ -1,4 +1,4 @@
-Datei-Version: 1.208 (2026-12-07) - HOC_intern.md
+Datei-Version: 1.210 (2026-12-07) - HOC_intern.md
 Stand: Version 6.20
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -8,6 +8,30 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## Beitrag M08 auf aktueller Basis 6.20 (2026-12-07)
+
+Branch am 07.12.2026 auf Wunsch des Anwenders von feature/m08-upload-6.05 in feature/m08-upload-6.20 umbenannt; M08_UPLOAD.md 1.02 nennt den neuen Namen. Keine Programmänderung.
+
+Basis: main 504ce224 (Release V3.6.0-6.20). Die zentrale VERSION und die Hauptprogrammversion bleiben 6.20. Die bereits in main enthaltenen Timeline-Änderungen werden nicht erneut als Beitrag geliefert. Die aktuellen Korrekturen für Zeilenmarkierung, Duplizieren und Icon-Spalte bleiben erhalten.
+
+Programmgenerator, Timeline-Direktübertragung und ESP32-Minimalfirmware verwenden die gemeinsamen M08-/PlatformIO-Adapter. Nano alt/neu/Full und Uno behalten USB und vorhandene HEX-Dateien; Pico behält die Originalentscheidung picotool/mbed, Bootmodus erst nach erfolgreichem Build; ESP32 behält USB/WLAN-Auswahl und einen gemeinsamen Build. Schnelle Konfiguration, Prozessabbruch, Fortschritt, Pfade mit Leerzeichen/Umlauten und Passwortmaskierung bleiben erhalten. Mindestversionen der gemeinsamen Module sind im Hauptprogramm ergänzt.
+
+| Datei | Version | Änderung gegenüber main 6.20 |
+|---|---|---|
+| proggen/M08_ARDUINO.py | 1.47 | Gemeinsame Build-/Uploadadapter und Pico-Schrittkette |
+| headless/headless_upload.py | 1.06 | Gemeinsamer Prozessunterbau |
+| headless/headless_esp32_ota.py | 1.20 | OTA-Adapter |
+| mlpyproggen/Prog_Generator.py | 1.16 | Gemeinsame Prozessausführung |
+| proggen/M07_COM_Port.py | 1.23 | Gemeinsame Zielauswahl |
+| proggen/M42_Dyn_Config.py | 1.16 | AVR-Werkzeugpfade aus M08 |
+| _web/web_esp32_ota.py | 1.14 | USB-Ziele im vorhandenen Auswahlfenster |
+| LEDs_AutoProg/ESP32Extensions.h | 1.05 | Gespeichertes WLAN erneut verbinden |
+| webmobaledlib.py | 6.20 | Adapter-Aufrufe und Mindestversionen, keine eigene Releasezählung |
+| test_m08_upload.py | 1.07 | Firmwareversion gegen aktuelle VERSION prüfen |
+
+Tests: 147 Windows-Softwaretests erfolgreich (M08, Konfiguration, ESP32-Pfade, Pico, Timeline und Ansichten). Isolierter Linux-Branchtest: 147 Tests erfolgreich, davon ein plattformspezifischer Test übersprungen. Die laufende VM-Installation wurde dabei nicht verändert. Hardware-Upload, reale USB-/WLAN-Wiederverbindung, macOS, Raspberry Pi und Tablet nicht geprüft.
+
 
 ## 6.20 (2026-12-07): Fehler Harold: Ziehen auf der Zeilennummer erst nach einem Klick
 

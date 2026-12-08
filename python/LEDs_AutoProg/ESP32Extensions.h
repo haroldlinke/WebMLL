@@ -1,3 +1,5 @@
+// Datei-Version: 1.05 (2026-12-04), moosbewohner: WLAN-Wiederverbindung nach Neustart.
+// History: Gespeichertes WLAN nach fehlgeschlagenem Start erneut verbinden; kein Altcode entfallen. // v1.05
 /*
  MobaLedLib: LED library for model railways
  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -244,6 +246,16 @@ void setupESP32Extensions() {
 
 void loopESP32Extensions() {
 #ifdef USE_WIFI
+#ifdef MLL_OTA_SAVED_WIFI // v1.05
+    // v1.01 (2026-11-23): retry saved WLAN after a failed startup/restart. // v1.05
+    // AutoReconnect alone does not cover every initial connection failure. // v1.05
+    static uint32_t lastWifiRetry = 0; // v1.05
+    if (WiFi.status() != WL_CONNECTED && millis() - lastWifiRetry >= 15000UL) // v1.05
+    { // v1.05
+        lastWifiRetry = millis(); // v1.05
+        WiFi.reconnect(); // keep credentials and the configured IP/hostname // v1.05
+    } // v1.05
+#endif // v1.05
 #ifndef MLL_OTA_SAVED_WIFI
 	wm.process();
 #endif

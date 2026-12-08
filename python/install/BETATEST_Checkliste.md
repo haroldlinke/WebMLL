@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.77 (2026-12-07), gilt für Version 6.20*
+*Datei-Version: 4.78 (2026-12-07), gilt für Version 6.20*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -605,3 +605,5 @@ Rückmeldungen an den Entwickler (Kontakt siehe GitHub-Seite des Projekts: <http
 496. **Schmale Spalte Icon (6.16, zu prüfen):** Programm Generator, Ansicht Tabelle. Erwartung: Die Spalte Icon hat als Überschrift ein Symbol statt des Wortes „Icon“ und ist nur so breit wie die Symbole; Klick auf ein Symbol funktioniert wie bisher.
 497. **Zeilen duplizieren im richtigen Blatt (6.18, zu prüfen):** Im Blatt DCC eine Zeile duplizieren, zum Blatt Selectrix (oder einer Kopie) wechseln und dort eine Zeile duplizieren. Erwartung: Die Kopie entsteht jeweils im gerade offenen Blatt, das andere Blatt bleibt unverändert.
 498. **Zeilen mit der Maus markieren (6.19/6.20, zu prüfen):** Gleich nach dem Öffnen einer Tabelle (ohne vorher zu klicken) die linke Maustaste auf der Zeilennummer einer Zeile drücken, einige Zeilen nach unten (und ein zweites Mal nach oben) ziehen und loslassen. Erwartung: Alle Zeilen dazwischen sind markiert, am Rand rollt die Tabelle mit; „Kopieren“ und „Zeilen duplizieren“ wirken auf alle markierten Zeilen. Ein einfacher Klick markiert wieder eine Zeile. Bitte auch mit Python 3.10 prüfen.
+
+499. **Gemeinsamer M08-Upload (Beitrag auf 6.20, mit Hardware zu prüfen):** Nano alt/neu/Full, Uno, Pico picotool/mbed und ESP32 über USB sowie WLAN übertragen. Zeigt jeder Weg die einzelnen Schritte? Funktionieren nur Kompilieren, Abbrechen und Zeitüberschreitung ohne nachfolgenden Upload? Bleiben schnelle Konfiguration, gespeichertes WLAN, Neustart und Wiederverbinden erhalten? Timeline-Direktübertragung und minimale ESP32-Firmware ebenfalls testen.

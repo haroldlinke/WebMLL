@@ -1,12 +1,13 @@
-# Datei-Version: 1.13 (2026-11-27) - Prog_Generator.py
+# Datei-Version: 1.16 (2026-12-04) - Prog_Generator.py
 # ----------------------------------------------------------------------------------------------
 # Name:           Prog_Generator.py
 # Path:           mlpyproggen/Prog_Generator.py
-# Version:        1.13
-# Last Update:    2026-11-27
-# Author:         Harold Linke
+# Version:        1.16
+# Last Update:    2026-12-04
+# Author:         Harold Linke, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.16 2026-12-04 moosbewohner: Gemeinsamer M08-Upload auf 6.05; Pico-mbed, Fortschrittsanzeige und Originalkorrekturen erhalten.
 #   1.00  2026-10-12  Stand der Umstellung (nicht erfasst)
 #   1.01  2026-10-20  ESP32: Hinweis auf die Taste BOOT in der Meldung vor dem Hochladen (start_ARDUINO_program_cmd)
 #   1.02  2026-10-21  execute_shell_cmd: Ausgabe vollstaendig lesen (der Rest nach dem Ende des Prozesses ging verloren, zum Beispiel der Traceback von esptool); Zeichen, die nicht UTF-8 sind, ersetzen statt die Zeile zu verlieren
@@ -405,30 +406,58 @@ def _spawn_kwargs():  # v1.10
     return {} if platform.system() == "Windows" else {"start_new_session": True}  # v1.10
 
 
-def _kill_tree(proc):  # v1.10
-    """Beendet den Prozess UND alle seine Kindprozesse. proc.terminate() traf nur die Shell (cmd/bash), arduino-cli bzw. avrdude liefen weiter und hielten den COM-Port bis zum Ende der Timeouts."""  # v1.10
-    if proc is None or proc.poll() is not None:  # v1.10
-        return  # v1.10
-    try:  # v1.10
-        if platform.system() == "Windows":  # v1.10
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=15,  # v1.10
-                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))  # v1.10
-        else:  # v1.10
-            import signal  # v1.10
-            try:  # v1.10
-                os.killpg(os.getpgid(proc.pid), signal.SIGTERM)  # v1.10
-            except ProcessLookupError:  # v1.10
-                return  # v1.10
-            try:  # v1.10
-                proc.wait(timeout=3)  # v1.10
-            except subprocess.TimeoutExpired:  # v1.10
-                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)  # v1.10
-    except Exception:  # noqa: BLE001  # v1.10
-        logging.exception("Prozessbaum nicht beendet")  # v1.10
-        try:  # v1.10
-            proc.kill()  # v1.10
-        except Exception:  # noqa: BLE001  # v1.10
-            pass  # v1.10
+# def _kill_tree(proc):  # v1.16 (entfallen)
+#     """Beendet den Prozess UND alle seine Kindprozesse. proc.terminate() traf nur die Shell (cmd/bash), arduino-cli bzw. avrdude liefen weiter und hielten den COM-Port bis zum Ende der Timeouts."""  # v1.10  # v1.16 (entfallen)
+#     if proc is None or proc.poll() is not None:  # v1.10  # v1.16 (entfallen)
+#         return  # v1.10  # v1.16 (entfallen)
+#     try:  # v1.10  # v1.16 (entfallen)
+#         if platform.system() == "Windows":  # v1.10  # v1.16 (entfallen)
+#             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=15,  # v1.10  # v1.16 (entfallen)
+#                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))  # v1.10  # v1.16 (entfallen)
+#         else:  # v1.10  # v1.16 (entfallen)
+#             import signal  # v1.10  # v1.16 (entfallen)
+#             try:  # v1.10  # v1.16 (entfallen)
+#                 os.killpg(os.getpgid(proc.pid), signal.SIGTERM)  # v1.10  # v1.16 (entfallen)
+#             except ProcessLookupError:  # v1.10  # v1.16 (entfallen)
+#                 return  # v1.10  # v1.16 (entfallen)
+#             try:  # v1.10  # v1.16 (entfallen)
+#                 proc.wait(timeout=3)  # v1.10  # v1.16 (entfallen)
+#             except subprocess.TimeoutExpired:  # v1.10  # v1.16 (entfallen)
+#                 os.killpg(os.getpgid(proc.pid), signal.SIGKILL)  # v1.10  # v1.16 (entfallen)
+#     except Exception:  # noqa: BLE001  # v1.10  # v1.16 (entfallen)
+#         logging.exception("Prozessbaum nicht beendet")  # v1.10  # v1.16 (entfallen)
+#         try:  # v1.10  # v1.16 (entfallen)
+#             proc.kill()  # v1.10  # v1.16 (entfallen)
+#         except Exception:  # noqa: BLE001  # v1.10  # v1.16 (entfallen)
+#             pass  # v1.10  # v1.16 (entfallen)
+# v1.11 (gemeinsam ersetzt) def _kill_tree(proc):  # v1.16
+# v1.11 (gemeinsam ersetzt)     """Beendet den Prozess UND alle seine Kindprozesse. proc.terminate() traf nur die Shell (cmd/bash), arduino-cli bzw. avrdude liefen weiter und hielten den COM-Port bis zum Ende der Timeouts."""  # v1.16
+# v1.11 (gemeinsam ersetzt)     if proc is None or proc.poll() is not None:  # v1.16
+# v1.11 (gemeinsam ersetzt)         return  # v1.16
+# v1.11 (gemeinsam ersetzt)     try:  # v1.16
+# v1.11 (gemeinsam ersetzt)         if platform.system() == "Windows":  # v1.16
+# v1.11 (gemeinsam ersetzt)             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, timeout=15,  # v1.16
+# v1.11 (gemeinsam ersetzt)                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))  # v1.16
+# v1.11 (gemeinsam ersetzt)         else:  # v1.16
+# v1.11 (gemeinsam ersetzt)             import signal  # v1.16
+# v1.11 (gemeinsam ersetzt)             try:  # v1.16
+# v1.11 (gemeinsam ersetzt)                 os.killpg(os.getpgid(proc.pid), signal.SIGTERM)  # v1.16
+# v1.11 (gemeinsam ersetzt)             except ProcessLookupError:  # v1.16
+# v1.11 (gemeinsam ersetzt)                 return  # v1.16
+# v1.11 (gemeinsam ersetzt)             try:  # v1.16
+# v1.11 (gemeinsam ersetzt)                 proc.wait(timeout=3)  # v1.16
+# v1.11 (gemeinsam ersetzt)             except subprocess.TimeoutExpired:  # v1.16
+# v1.11 (gemeinsam ersetzt)                 os.killpg(os.getpgid(proc.pid), signal.SIGKILL)  # v1.16
+# v1.11 (gemeinsam ersetzt)     except Exception:  # noqa: BLE001  # v1.16
+# v1.11 (gemeinsam ersetzt)         logging.exception("Prozessbaum nicht beendet")  # v1.16
+# v1.11 (gemeinsam ersetzt)         try:  # v1.16
+# v1.11 (gemeinsam ersetzt)             proc.kill()  # v1.16
+# v1.11 (gemeinsam ersetzt)         except Exception:  # noqa: BLE001  # v1.16
+# v1.11 (gemeinsam ersetzt)             pass  # v1.16
+def _kill_tree(proc):  # v1.16
+    from headless.headless_upload import _kill_tree as kill  # v1.16
+    return kill(proc)  # v1.16
+
 
 
 
@@ -1186,45 +1215,45 @@ class Prog_GeneratorPage(tk.Frame):
             collected = []                                                 # Ausgabezeilen (fuer die Erkennung von UnknownPackageError)  # v1.03
             for attempt in (1, 2):  # v1.03
                 # self.process = subprocess.Popen(cmd_str, stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin = subprocess.DEVNULL,shell=True)  # v1.03 (entfallen v1.10)
-                self.process = subprocess.Popen(cmd_str, stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin = subprocess.DEVNULL,shell=True, env=_pio_env(), **_spawn_kwargs())  # v1.10, v1.11: PlatformIO mit Farben und Cursor
-                self.continue_loop=True  # v1.03
-                collected.clear()  # v1.03
-                # # Poll process.stdout to show stdout live  # v1.11 (entfallen)
-                # while True:
-                #     output = self.process.stdout.readline()
-                #     if output:
-                #         text_line = output.decode('utf-8', errors='replace')
-                #         collected.append(text_line)
-                #         self.arduinoMonitorPage.add_text_to_textwindow(text_line+"\n")
-                #         self.arduinoMonitorPage.update()
-                #     if self.process.poll() is not None:
-                #         _drain_output(self.process, self.arduinoMonitorPage, collector=collected)
-                #         break
-                #     if not output:
-                #         time.sleep(0.01)
-                # v1.11: blockweise lesen (read1) statt zeilenweise: Fortschrittsanzeigen mit CR erscheinen sofort. Die Ausgabe geht als Text durch den Terminal-Emulator des Log-Fensters (Farben, Cursor)
-                decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")  # v1.11
-                while True:  # v1.11: endet, wenn die Pipe geschlossen ist (Prozess beendet)
-                    chunk = self.process.stdout.read1(4096)  # v1.11: wartet, bis Ausgabe da ist
-                    if not chunk:  # v1.11
-                        break  # v1.11
-                    text_part = decoder.decode(chunk)  # v1.11
-                    if text_part:  # v1.11
-                        collected.append(text_part)  # v1.11
-                        try:  # v1.11
-                            self.arduinoMonitorPage.add_text_to_textwindow(text_part)  # v1.11
-                        except BaseException as e:  # v1.11
-                            logging.debug("ProgGenerator - execute_shell_cmd-output:"+str(e))  # v1.11
-                        self.arduinoMonitorPage.update()  # v1.11
-                tail = decoder.decode(b"", final=True)  # v1.11: Rest eines unvollstaendigen Zeichens
-                if tail:  # v1.11
-                    collected.append(tail)  # v1.11
-                    self.arduinoMonitorPage.add_text_to_textwindow(tail)  # v1.11
-                self.process.wait()  # v1.11
-                rc = self.process.returncode  # v1.03
+#                 self.process = subprocess.Popen(cmd_str, stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin = subprocess.DEVNULL,shell=True, env=_pio_env(), **_spawn_kwargs())  # v1.10, v1.11: PlatformIO mit Farben und Cursor  # v1.16 (entfallen)
+#                 collected.clear()  # v1.03  # v1.16 (entfallen)
+#                 decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")  # v1.11  # v1.16 (entfallen)
+#                 while True:  # v1.11: endet, wenn die Pipe geschlossen ist (Prozess beendet)  # v1.16 (entfallen)
+#                     chunk = self.process.stdout.read1(4096)  # v1.11: wartet, bis Ausgabe da ist  # v1.16 (entfallen)
+#                     if not chunk:  # v1.11  # v1.16 (entfallen)
+#                         break  # v1.11  # v1.16 (entfallen)
+#                     text_part = decoder.decode(chunk)  # v1.11  # v1.16 (entfallen)
+#                     if text_part:  # v1.11  # v1.16 (entfallen)
+#                         collected.append(text_part)  # v1.11  # v1.16 (entfallen)
+#                         try:  # v1.11  # v1.16 (entfallen)
+#                             self.arduinoMonitorPage.add_text_to_textwindow(text_part)  # v1.11  # v1.16 (entfallen)
+#                         except BaseException as e:  # v1.11  # v1.16 (entfallen)
+#                             logging.debug("ProgGenerator - execute_shell_cmd-output:"+str(e))  # v1.11  # v1.16 (entfallen)
+#                         self.arduinoMonitorPage.update()  # v1.11  # v1.16 (entfallen)
+#                 tail = decoder.decode(b"", final=True)  # v1.11: Rest eines unvollstaendigen Zeichens  # v1.16 (entfallen)
+#                 if tail:  # v1.11  # v1.16 (entfallen)
+#                     collected.append(tail)  # v1.11  # v1.16 (entfallen)
+#                     self.arduinoMonitorPage.add_text_to_textwindow(tail)  # v1.11  # v1.16 (entfallen)
+#                 self.process.wait()  # v1.11  # v1.16 (entfallen)
+                self.continue_loop = True  # v1.16
+                collected.clear()  # v1.16
+                def report_part(part):  # v1.16
+                    collected.append(part)  # v1.16
+                    try:  # v1.16
+                        self.arduinoMonitorPage.add_text_to_textwindow(part)  # v1.16
+                    except RuntimeError:  # v1.16
+                        pass  # v1.16
+                    self.arduinoMonitorPage.update()  # v1.16
+                def register_process(proc):  # v1.16
+                    self.process = proc  # v1.16
+                    if self.userbreak:  # v1.16
+                        from headless.headless_upload import cancel_running  # v1.16
+                        cancel_running()  # v1.16
+                rc = M08.Execute_Upload_Command(cmd_str, report_part, on_process=register_process)  # v1.16
                 # PlatformIO: Die Paketverwaltung (Registry im Netz) meldet manchmal fuer ein Paket UnknownPackageError, das es gibt. Dann einmal wiederholen:
                 # die schon geladenen Pakete bleiben, es wird nur noch das Fehlende geholt.
-                if rc != 0 and attempt == 1 and not self.userbreak and "pio " in cmd_str and "UnknownPackageError" in "".join(collected):  # v1.03, v1.11: Text zusammengefuegt (ein Wort kann zwei Bloecke teilen)
+#                 if rc != 0 and attempt == 1 and not self.userbreak and "pio " in cmd_str and "UnknownPackageError" in "".join(collected):  # v1.03, v1.11: Text zusammengefuegt (ein Wort kann zwei Bloecke teilen)  # v1.16 (entfallen)
+                if rc != 0 and attempt == 1 and not self.userbreak and ("pio " in cmd_str or hasattr(cmd_str, "board_environment") or hasattr(cmd_str, "steps")) and "UnknownPackageError" in "".join(collected):  # v1.16, v1.11: Text zusammengefuegt (ein Wort kann zwei Bloecke teilen)
                     self.arduinoMonitorPage.add_text_to_textwindow("\n" + M09.Get_Language_Str("PlatformIO konnte ein Paket nicht finden (UnknownPackageError). Zweiter Versuch ...") + "\n")  # v1.03
                     logging.info("PlatformIO: UnknownPackageError, zweiter Versuch")  # v1.03
                     time.sleep(3)  # v1.03
@@ -1254,6 +1283,11 @@ class Prog_GeneratorPage(tk.Frame):
             #P01.Unload(F00.StatusMsg_UserForm)
             return M40.Timeout
         except BaseException as e:
+            from headless.headless_upload import UploadCancelled, UploadTimeout  # v1.16
+            if isinstance(e, UploadTimeout):  # v1.16
+                return M40.Timeout  # v1.16
+            if self.userbreak or isinstance(e, UploadCancelled):  # v1.16
+                return M40.UserBreak  # v1.16
             #self.Stop_Compile_Time_Display()
             #P01.Unload(F00.StatusMsg_UserForm)
             logging.debug("ProgGenerator - execute_shell_cmd:"+str(e))

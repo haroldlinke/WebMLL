@@ -1,12 +1,13 @@
-# Datei-Version: 1.00 (2026-11-30) - test_pico_driver.py
+# Datei-Version: 1.01 (2026-12-04) - test_pico_driver.py
 # ----------------------------------------------------------------------------------------------
 # Name:           test_pico_driver.py
 # Path:           test_pico_driver.py
-# Version:        1.00
-# Last Update:    2026-11-30
-# Author:         Jürgen Winkler
+# Version:        1.01
+# Last Update:    2026-12-04
+# Author:         Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.01 2026-12-04 moosbewohner: Gemeinsamer M08-Upload auf 6.05; Pico-mbed, Fortschrittsanzeige und Originalkorrekturen erhalten.
 #   1.00  2026-11-30  Neu: Pico unter Windows ohne USB-Treiber (WinUSB): Pruefung des Treibers (headless_pico 1.04), Entscheidung picotool oder mbed, platformio.ini mit
 #                     upload_protocol = mbed, Befehl mit Bootmodus vor dem Hochladen, Protokollzeile (M08_ARDUINO 1.44)
 # ----------------------------------------------------------------------------------------------
@@ -30,7 +31,8 @@ sys.path.insert(0, ROOT)
 
 import headless.headless_pico as HP  # noqa: E402
 
-M08_FUNCS = ("Pico_Driver_State", "Pico_Use_Mbed", "Pico_Variant_Text", "Pico_Failed_Unable_To_Connect", "Pico_Boot_Command", "__Create_PIO_Build_cmd")
+# M08_FUNCS = ("Pico_Driver_State", "Pico_Use_Mbed", "Pico_Variant_Text", "Pico_Failed_Unable_To_Connect", "Pico_Boot_Command", "__Create_PIO_Build_cmd")  # v1.01 (entfallen)
+M08_FUNCS = ("Pico_Driver_State", "Pico_Use_Mbed", "Pico_Variant_Text", "Pico_Failed_Unable_To_Connect", "Pico_Boot_Command", "PIO_Command", "__Create_PIO_Build_cmd")  # v1.01
 
 
 def m08_source():
@@ -51,6 +53,7 @@ def make_namespace(platform_name="win32"):
           "M02": types.SimpleNamespace(Env_USERPROFILE="USERPROFILE"), "P01": types.SimpleNamespace(MsgBox=lambda *a: 1), "vbCritical": 16,
           "_PICO_DRIVER": {"state": None, "force_mbed": False}, "PICO_UNABLE_MARKERS": ("unable to connect", "unable to find pico"),
           "__file__": os.path.join(ROOT, "proggen", "M08_ARDUINO.py")}
+    ns["PG"] = types.SimpleNamespace(global_controller=types.SimpleNamespace(execute_upload=True))  # v1.01
     ns["__Create_PIO_Build"] = lambda *a, **k: True
     ns["__PIO_Missing_Message"] = lambda: "pio fehlt"
     src = m08_source()
@@ -221,32 +224,56 @@ class CommandTests(unittest.TestCase):
         ns = make_namespace()
         return ns["__Create_PIO_Build_cmd"]("pico", "res", port, "C:/proj/src/", Mbed=mbed)
 
-    def test_picotool_command_is_unchanged(self):
-        self.assertEqual(self.build(False), "cd .. && pio run -t upload -e pico --upload-port COM5")
+#     def test_picotool_command_is_unchanged(self):  # v1.01 (entfallen)
+#         self.assertEqual(self.build(False), "cd .. && pio run -t upload -e pico --upload-port COM5")  # v1.01 (entfallen)
+    def test_picotool_command_keeps_port_and_upload(self):  # v1.01
+        cmd = self.build(False)  # v1.01
+        self.assertEqual(cmd.argv[-6:], ("run", "-e", "pico", "-t", "upload", "--upload-port", "COM5")[-6:])  # v1.01
+        self.assertEqual(cmd.board_environment, "pico")  # v1.01
 
-    def test_mbed_command_builds_boots_then_uploads(self):
-        cmd = self.build(True)
-        parts = cmd.split(" && ")
-        self.assertEqual(parts[0], "cd ..")
-        self.assertEqual(parts[1], "pio run -e pico")
-        self.assertIn("headless_pico.py", parts[2])
-        self.assertTrue(parts[2].endswith('" boot --port COM5'))
-        self.assertTrue(parts[2].startswith('"C:/Py/python.exe" "'))
-        self.assertEqual(parts[3], "pio run -t upload -e pico")
-        self.assertNotIn("--upload-port", cmd, "bei mbed sucht PlatformIO das Laufwerk selbst")
-        self.assertEqual(len(parts), 4)
+#     def test_mbed_command_builds_boots_then_uploads(self):  # v1.01 (entfallen)
+#         cmd = self.build(True)  # v1.01 (entfallen)
+#         parts = cmd.split(" && ")  # v1.01 (entfallen)
+#         self.assertEqual(parts[0], "cd ..")  # v1.01 (entfallen)
+#         self.assertEqual(parts[1], "pio run -e pico")  # v1.01 (entfallen)
+#         self.assertIn("headless_pico.py", parts[2])  # v1.01 (entfallen)
+#         self.assertTrue(parts[2].endswith('" boot --port COM5'))  # v1.01 (entfallen)
+#         self.assertTrue(parts[2].startswith('"C:/Py/python.exe" "'))  # v1.01 (entfallen)
+#         self.assertEqual(parts[3], "pio run -t upload -e pico")  # v1.01 (entfallen)
+#         self.assertNotIn("--upload-port", cmd, "bei mbed sucht PlatformIO das Laufwerk selbst")  # v1.01 (entfallen)
+#         self.assertEqual(len(parts), 4)  # v1.01 (entfallen)
+    def test_mbed_command_builds_boots_then_uploads(self):  # v1.01
+        cmd = self.build(True)  # v1.01
+        build, boot, upload = cmd.steps  # v1.01
+        self.assertFalse(build.upload)  # v1.01
+        self.assertTrue(upload.upload)  # v1.01
+        self.assertIn("headless_pico.py", boot)  # v1.01
+        self.assertTrue(boot.endswith('" boot --port COM5'))  # v1.01
+        self.assertTrue(boot.startswith('"C:/Py/python.exe" "'))  # v1.01
+        self.assertNotIn("--upload-port", upload.argv)  # v1.01
+
+    def test_compile_only_never_boots_or_uploads(self):  # v1.01
+        ns = make_namespace()  # v1.01
+        ns["PG"].global_controller.execute_upload = False  # v1.01
+        cmd = ns["__Create_PIO_Build_cmd"]("pico", "res", "COM5", "C:/proj/src/", Mbed=True)  # v1.01
+        self.assertFalse(cmd.upload)  # v1.01
+        self.assertFalse(hasattr(cmd, "steps"))  # v1.01
 
     def test_boot_command_without_port(self):
         self.assertTrue(make_namespace()["Pico_Boot_Command"]("  ").endswith('" boot'))
 
     def test_other_boards_never_get_mbed(self):
         ns = make_namespace()
-        self.assertEqual(ns["__Create_PIO_Build_cmd"]("esp32", "res", "COM3", "C:/proj/src/"), "cd .. && pio run -t upload -e esp32 --upload-port COM3")
+#         self.assertEqual(ns["__Create_PIO_Build_cmd"]("esp32", "res", "COM3", "C:/proj/src/"), "cd .. && pio run -t upload -e esp32 --upload-port COM3")  # v1.01 (entfallen)
+        cmd = ns["__Create_PIO_Build_cmd"]("esp32", "res", "COM3", "C:/proj/src/")  # v1.01
+        self.assertEqual(cmd.argv[-2:], ("--upload-port", "COM3"))  # v1.01
+        self.assertFalse(hasattr(cmd, "steps"))  # v1.01
 
     def test_m08_uses_mbed_only_for_pico_and_echoes_the_variant(self):
         src = m08_source()
         self.assertIn("Mbed = (__Environment == 'pico' and Pico_Use_Mbed())", src)
-        self.assertIn("cmd = 'echo ' + Pico_Variant_Text(Mbed) + ' && ' + cmd", src)
+#         self.assertIn("cmd = 'echo ' + Pico_Variant_Text(Mbed) + ' && ' + cmd", src)  # v1.01 (entfallen)
+        self.assertIn("cmd.intro = Pico_Variant_Text(Mbed)", src)  # v1.01
 
     def test_ini_gets_upload_protocol_in_the_pico_section(self):
         src = m08_source()
