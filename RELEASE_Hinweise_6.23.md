@@ -1,9 +1,9 @@
-Datei-Version: 1.29 (2026-12-11) - RELEASE_Hinweise_6.21.md
-Gilt für MobaLedLib Studio 6.21
+Datei-Version: 1.30 (2026-12-12) - RELEASE_Hinweise_6.23.md
+Gilt für MobaLedLib Studio 6.23
 
-# MobaLedLib Studio 6.21
+# MobaLedLib Studio 6.23
 
-Anhänge dieses Releases: `webmobaledlib.zip` (Programm, mit `zip_erstellen.bat` Version 1.11 gebaut, `ROOT_IN_ZIP=1`), `START_HIER.txt` (erste Schritte), `ANLEITUNG_Installation.pdf` (Anleitung, Version 6.21) und `BETATEST_Checkliste.pdf` (Checkliste für Betatester, Version 4.78).
+Anhänge dieses Releases: `webmobaledlib.zip` (Programm, mit `zip_erstellen.bat` Version 1.11 gebaut, `ROOT_IN_ZIP=1`), `START_HIER.txt` (erste Schritte), `ANLEITUNG_Installation.pdf` (Anleitung, Version 6.23) und `BETATEST_Checkliste.pdf` (Checkliste für Betatester, Version 4.81).
 Installation: siehe `START_HIER.txt` und den Schnellstart der Anleitung. Aktualisieren: Menü **Hilfe → Update MobaLedLib Studio …**, danach das Programm **neu starten** und die Seite mit Strg+F5 neu laden.
 
 ## Wichtig beim Aktualisieren
@@ -12,7 +12,15 @@ Installation: siehe `START_HIER.txt` und den Schnellstart der Anleitung. Aktuali
 - **Nach dem Update das Programm neu starten** und die Seite neu laden. Oben darf keine rote Meldung stehen.
 - **Neues Programmsymbol (4.10):** Für die Verknüpfung auf dem Desktop den Installer noch einmal ausführen.
 
-## Neu seit Version 3.93 (3.94 bis 6.21)
+## Neu seit Version 3.93 (3.94 bis 6.23)
+
+**Neu seit 6.21 (6.22 bis 6.23):**
+- **Windows 11 mit Intelligenter App-Steuerung (6.23):** PlatformIO wird über `pio.cmd` und das signierte `python.exe` aufgerufen statt über das gesperrte `pio.exe`, damit Übersetzen und Hochladen nicht mehr mit `[WinError 4551]` abbrechen. Anleitung, `START_HIER` und Wiki erklären, wie man die ZIP-Datei vor dem Entpacken entsperrt (Eigenschaften, „Zulassen“).
+- **Schneller Upload bei geänderten Zielvariablen (6.22, Issue 134, Pull Request 135 von Jueff):** Kommt zum Beispiel ein PushButton-Makro dazu, wird nur die Konfiguration übertragen, nicht die ganze Firmware.
+- **Mainboard LEDs und Blinken bei der COM-Port-Auswahl ohne schnelles Update (6.22, Issue 136, Pull Request 137 von Jueff):** ESP32 und Pico steuern die LEDs der Hauptplatine wieder an.
+- **Kein Reset beim automatischen Verbinden (6.22, Issue 129, Pull Requests 139 und 140 von Jueff):** Die LichtMaschine (ESP32) startet beim Programmstart nicht mehr neu; DTR und RTS richten sich nach dem Typ des Anschlusses und stehen im Protokoll. Der Start ändert die Anschlüsse in den Blättern nicht mehr; die Typprüfung läuft einmal je Blatt.
+- **Beenden ohne Rückfrage (6.22, Pull Request 141 von Jueff):** Ohne Änderung seit dem Laden oder Speichern fragt „Beenden“ nicht mehr nach dem Speichern; gesichert wird trotzdem.
+- **Offen:** Mit eingeschalteter Intelligenter App-Steuerung nicht geprüft (kein solcher Rechner); ob sie die Compiler von PlatformIO sperrt, ist unbekannt. Nicht an Hardware geprüft: Checkliste Punkte 510 bis 521.
 
 **Neu seit 6.20 (6.21 bis 6.21):**
 - **Timeline Editor erweitert (6.21, Pull Request 130 von moosbewohner):** Neue Timeline leer oder als Kopie, mehrere Timelines auf einmal löschen, beim Abrufen ersetzen oder neues Blatt anlegen, Import und Export (auch ZIP mit Auswahl und Altformat für Excel), gemeinsamer Farbwähler, Flash-Bedarf aufgeschlüsselt, Goto-Aktivierungen bequemer einstellen.
