@@ -1,14 +1,23 @@
-Datei-Version: 1.213 (2026-12-11) - HOC_Anwender.md
+Datei-Version: 1.214 (2026-12-12) - HOC_Anwender.md
 Stand: Version 6.22
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
 
-## Version 6.22 (2026-12-11): Schneller Upload bei geänderten Zielvariablen
+## Version 6.22 (2026-12-12): Korrekturen von Jueff (LichtMaschine, Anschlüsse, Beenden)
+
+Neue Funktionen:
+- Das Verbindungsprotokoll zeigt, wie die Steuerleitungen DTR und RTS beim Öffnen und Schließen des Anschlusses stehen.
+- Hängt am eingetragenen Anschluss eine andere LichtMaschine als im Blatt eingestellt, öffnet sich vor dem Hochladen einmal je Blatt die Geräteerkennung.
+- Beenden ohne Änderung seit dem Laden oder dem letzten Speichern (Strg+S): keine Rückfrage mehr, gesichert wird trotzdem. Beim Raspberry Pi entfällt dann die Frage nach dem Speichern.
 
 Korrekturen:
 - Ändern sich nur die Zielvariablen (zum Beispiel kommt ein PushButton-Makro dazu), geht der schnelle Upload wieder; die Firmware muss dafür nicht mehr vollständig übertragen werden (Issue 134).
+- ESP32 und Pico: Die LEDs auf der Hauptplatine der LichtMaschine werden auch ohne „schnelles Update“ wieder angesteuert (Issue 136).
+- ESP32 und Pico: Das Blinken der LichtMaschine bei der Auswahl des COM-Ports funktioniert auch ohne „schnelles Update“.
+- Beim automatischen Verbinden beim Start wird die LichtMaschine (ESP32) nicht mehr zurückgesetzt (Issue 129).
+- Beim Start ändert das Programm die Anschlüsse in den Blättern nicht mehr.
 
 ## Version 6.21 (2026-12-11): Timeline Editor erweitert, Fehler aus Forum und GitHub
 

@@ -1,9 +1,9 @@
-# Datei-Version: 6.22 (2026-12-11) - webmobaledlib.py
+# Datei-Version: 6.22 (2026-12-12) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
 # Version:        6.22
-# Last Update:    2026-12-11
+# Last Update:    2026-12-12
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
@@ -497,7 +497,11 @@
 #                     neu berechnen/reparieren (fast_paths 1.02); Datenordner nicht beschreibbar: kein Absturz, Meldung mit Abhilfe (userdata 1.04, web_table_sync 1.12,
 #                     install_windows.bat 1.15); Issue 126: Programm auf dem Port wird genannt (port_owner); Erweiterungen: Fehler im Protokoll, klarere Meldung (web_form_options 1.95,
 #                     headless_extensions 1.04); Issue 129: DTR/RTS vor dem Schliessen aus (web_serial 1.38); .MLL_pcf mit LF-Zeilenende lesbar (vbclasses 1.05)
-#   6.22  2026-12-11  Issue 134: Ändern sich nur die Zielvariablen (zum Beispiel ein PushButton kommt dazu), verlangte der schnelle Upload eine vollständige Firmware: Der Block Output Channels (START_VARIABLES, Nummern der Zielvariablen) stand außerhalb der Marken //MLLDYN_BEGIN und //MLLDYN_END und ging in die Firmware-Signatur ein; er steht jetzt zwischen den Marken (M06_Write_Header_SW 1.19, test_dyn_config 1.07)
+#   6.22  2026-12-12  Pull Requests 135, 137, 139, 140, 141 (Jueff). Issue 134 (PR 135): Ändern sich nur die Zielvariablen (zum Beispiel ein PushButton kommt dazu), verlangte der schnelle Upload eine vollständige Firmware: Der Block Output Channels (START_VARIABLES, Nummern der Zielvariablen) stand außerhalb der Marken //MLLDYN_BEGIN und //MLLDYN_END und ging in die Firmware-Signatur ein; er steht jetzt zwischen den Marken (M06_Write_Header_SW 1.19, test_dyn_config 1.07)
+#                     Issue 136 (PR 137): ESP32/Pico ohne schnelles Update: Mainboard LEDs und MLL_IDENTIFY wieder aktiv (M06_Write_Header 1.27, LEDs_AutoProg.ino Identify 1.07, test_identify 1.03);
+#                     Issue 129 Punkt 1 (PR 139): DTR/RTS beim Oeffnen nach dem Typ des Anschlusses, kein Reset der LM Pro beim Start, Steuerleitungen im Protokoll (web_serial 1.39, M07_COM_Port 1.23,
+#                     M07_COM_Port_New 1.31, test_connection_signals 1.00); PR 140: Start macht Anschluesse nicht mehr negativ, Typpruefung einmal je Blatt (M07_COM_Port 1.24, M28_Diverse 1.04,
+#                     test_port_type_check 1.00); PR 141: Beenden ohne Rueckfrage, wenn nichts geaendert wurde (nothing_to_save, finish_quit, Zeilen mit # v6.22, test_quit_unchanged 1.00)
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -890,6 +894,8 @@ REQUIRED_FILES = {  # v1.75
     "pattgen/M17_Import_a_Dec_Macro.py": "1.03",  # v6.21 (Pull Request 130)
     "fast_paths.py": "1.02", "userdata.py": "1.04", "vb2py/vbclasses.py": "1.05", "_web/web_table_sync.py": "1.12", "_web/web_serial.py": "1.38",  # v6.21
     "_web/web_form_options.py": "1.95", "headless/headless_extensions.py": "1.04",  # v6.21
+    "proggen/M06_Write_Header.py": "1.27", "_web/web_serial.py": "1.39", "proggen/M07_COM_Port.py": "1.24", "proggen/M07_COM_Port_New.py": "1.31",  # v6.22
+    "proggen/M28_Diverse.py": "1.04",  # v6.22
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75
 
@@ -2274,7 +2280,7 @@ def font_scales(ctrl) -> dict:
 # VERSION = "6.19 (2026-12-07)"  # v6.19  # v6.20 (entfallen)
 # VERSION = "6.20 (2026-12-07)"  # v6.20 (entfallen)
 # VERSION = "6.21 (2026-12-11)"  # v6.21  # v6.22 (entfallen)
-VERSION = "6.22 (2026-12-11)"  # v6.22
+VERSION = "6.22 (2026-12-12)"  # v6.22
 # VERSION = "4.09 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.08 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.07 (2026-11-19)"  # v3.64 (entfallen)

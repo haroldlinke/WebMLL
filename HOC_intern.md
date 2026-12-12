@@ -1,4 +1,4 @@
-Datei-Version: 1.210 (2026-12-11) - HOC_intern.md
+Datei-Version: 1.211 (2026-12-12) - HOC_intern.md
 Stand: Version 6.22
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -9,7 +9,11 @@ Pfade beziehen sich auf den Ordner `python`.
 
 ---
 
-## 6.22 (2026-12-11): Issue 134, schneller Upload bei geänderten Ausgangskanälen
+## 6.22 (2026-12-12): Pull Requests 135, 137, 139, 140, 141 (Jueff), Issues 134, 136, 129
+
+Anlass: fünf Pull Requests von Jueff nach Release 6.21, gemeinsam übernommen. Konflikt nur im Kopf von `M07_COM_Port.py` (PR 139 und PR 140 wollten beide 1.23): PR 139 bleibt 1.23, PR 140 wird 1.24 (Zeilenmarken `# v1.24`).
+
+### Issue 134 (PR 135): schneller Upload bei geänderten Ausgangskanälen
 
 **Fehler:** Ändern sich nur die Zielvariablen (zum Beispiel kommt ein PushButton-Makro hinzu oder fällt weg), verschieben sich die Nummern der Ausgangskanäle. Der schnelle Upload (Konfiguration getrennt von der Firmware, `MLL_DYNAMIC_CONFIG`) hätte dann nur die Konfigurationsdatei schicken müssen, verlangte aber eine vollständige Firmware.
 
@@ -23,9 +27,50 @@ Pfade beziehen sich auf den Ordner `python`.
 
 | Datei | Version | Änderung |
 |---|---|---|
-| `webmobaledlib.py` | 6.22 | VERSION, REQUIRED_FILES, History |
+### Issue 136 (PR 137): Mainboard LEDs und MLL_IDENTIFY ohne schnelles Update
+
+Ohne „schnelles Update“ fehlten bei ESP32 und Pico die Zeilen `#define Mainboard_LEDn` in `LedAutoprog.h`. Ursache: `Remove_Mainboard_LED_Defines` (M06 1.23/1.26) entfernte sie immer, vorgesehen war das nur für das schnelle Update, bei dem die Firmware die Mainboard LEDs aus der Tabelle `.mllmb` der Konfigurationsdatei liest. Im klassischen Modus gibt es diese Tabelle nicht (`MLL_DYN_MAINBOARD` ist nicht gesetzt), die Firmware wertet `Mainboard_LEDn` direkt aus.
+
+Umsetzung: Die Defines werden nur noch bei Konfigurationsdatei entfernt. Zusätzlich ist `MLL_IDENTIFY` bei ESP32 und Pico jetzt auch ohne schnelles Update aktiv (`Write_Identify_Defines`). Die Status LEDs des ESP32 brauchen dafür `MLL_STATUS_LED_OFFSET`, das Blinken beim Pico braucht `MLL_LED_BUS_PINS`, damit LED-Bus-Pins nicht blinken; `MLL_FW_VERSION` sorgt dafür, dass `~MLLINFO` die Version meldet. `LEDs_AutoProg.ino` (Identify 1.07) bindet `MLLAdminCommunication.h` auch mit `MLL_IDENTIFY` ein.
+
+Geprüft (Jueff): Python-Tests, Firmware auf Nano, ESP32 und Pico mit und ohne schnelles Update kompiliert und am Board getestet (Windows). Offen: Die Regex von `Remove_Mainboard_LED_Defines` entfernt im schnellen Update auch `Mainboard_LED0` und `Mainboard_LED4` bis `16`, die die ino weiter auswertet.
+
+### Issue 129 Punkt 1 (PR 139): kein Reset der LM Pro beim Start, Steuerleitungen im Protokoll
+
+Die LM Pro (ESP32 am CP2102) wurde beim Start zurückgesetzt. Ursache: `_board_needs_dtr` liest das Board aus dem Blatt. Beim automatischen Verbinden beim Start steht dort noch Pico (der zwischengespeicherte Stand wird erst danach wiederhergestellt), also öffnete `_open_serial` den Anschluss mit DTR und RTS an (Boot-ROM-Meldung `rst:0x1 (POWERON_RESET)` im Protokoll).
+
+Umsetzung: `_dtr_for_port` entscheidet beim Öffnen in dieser Reihenfolge: Vorgabe `dtr_override`, Typ des Anschlusses laut USB-Kennung (`_monitor_dtr`: Pico an, Nano/Uno und ESP32 aus), Board im Blatt. `_close_serial` schaltet RTS vor DTR aus und folgt dem Zustand beim Öffnen (`_dtr_on_open`). Das Verbindungsprotokoll nennt die Steuerleitungen (DTR, RTS gesetzt; CTS, DSR, RI, CD gelesen) beim Öffnen, nach der Wartezeit, nach der Startmeldung und beim Schließen, dazu USB-Daten, Grund der Entscheidung, Reset-Meldung des ESP32 (`rst:`) und Anlass des Schließens. `DetectArduino` und die Geräteauswahl schreiben die Leitungen ebenfalls (nur Protokoll). Punkte 2 und 5 des Issues kamen laut Jueff von „Beim Trennen alle LEDs ausschalten“ und sind kein Fehler.
+
+Geprüft (Jueff): Tests unter Windows, am Gerät mit ESP32 (LM Pro, CP2102), Pico und Nano. Nicht geprüft: Linux, macOS, Raspberry Pi, Uno, ESP32 mit CH340.
+
+### PR 140: Start ändert die Anschlüsse nicht mehr, Typprüfung einmal je Blatt
+
+Beim Start machte `__Clear_COM_Port_Check` (M28) in jedem Datenblatt einen rein numerischen Anschluss negativ (Erbe des Excel-Programms). Die negative Zahl war außerdem der einzige Auslöser der Typprüfung vor dem Hochladen.
+
+Umsetzung: `__Clear_COM_Port_Check` ändert nichts mehr. `Check_USB_Port_with_Dialog` ruft bei gültigem Anschluss `Check_Port_Type_Once` auf: Typ des Blatts gegen den Typ am Anschluss (`Classify_Port`); bei einem anderen erkannten Typ öffnet sich der Dialog Board und USB Port erkennen. Einmal je Blatt und Spalte; der Typ je Anschluss steht in `_PORT_TYPE_CACHE`. WLAN, kein Anschluss, fehlender Anschluss, nicht lesbare Liste und unbekannte Geräte werden nicht beanstandet.
+
+Nicht geprüft: echte Geräte, der Dialog selbst, Linux. ESP32 mit CH340 werden vermutlich als „Nano“ erkannt und lösen den Dialog einmal je Blatt aus.
+
+### PR 141: Beenden ohne Rückfrage, wenn nichts geändert wurde
+
+`nothing_to_save()` vergleicht `workbook_signature()` mit dem neuen Bezugsstand `_AUTOSAVE["sig_clean"]` (gesetzt beim ersten `autosave_tick` und nach Strg+S; nach Wiederherstellen und Sicherungsdatei öffnen `False`). Bei unverändertem Stand ruft `quit_program` direkt `finish_quit("save")`; sonst Dialog wie bisher. `power_action` (Raspberry Pi) lässt bei unverändertem Stand die Frage nach dem Speichern weg, die Bestätigung bleibt. Nicht geprüft: Browser, Raspberry Pi; ändert das Verbinden eine Zelle, wird weiter gefragt.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `webmobaledlib.py` | 6.22 | VERSION, REQUIRED_FILES, History; PR 141: `nothing_to_save`, `finish_quit`, `sig_clean`, `power_action` |
 | `proggen/M06_Write_Header_SW.py` | 1.19 | Block Output Channels zwischen //MLLDYN_BEGIN und //MLLDYN_END |
 | `test_dyn_config.py` | 1.07 | Test der Ausgangskanäle zwischen den Marken |
+| `proggen/M06_Write_Header.py` | 1.27 | Mainboard-LED-Defines nur mit Konfigurationsdatei entfernen, `Write_Identify_Defines` |
+| `LEDs_AutoProg/LEDs_AutoProg.ino` | Identify 1.07 | `MLLAdminCommunication.h`, Empfang und `MllIdentUpdate()` auch mit `MLL_IDENTIFY` |
+| `test_identify.py` | 1.03 | Tests mit/ohne schnelles Update |
+| `_web/web_serial.py` | 1.39 | `_dtr_for_port`, Schließen RTS vor DTR, Steuerleitungen im Protokoll |
+| `proggen/M07_COM_Port.py` | 1.24 | 1.23: Steuerleitungen in `DetectArduino` (PR 139); 1.24: `Check_Port_Type_Once`, `_PORT_TYPE_CACHE` (PR 140) |
+| `proggen/M07_COM_Port_New.py` | 1.31 | Steuerleitungen in `_Open_Serial` (nur Protokoll) |
+| `proggen/M28_Diverse.py` | 1.04 | Start macht Anschlüsse nicht mehr negativ |
+| `test_connection_signals.py` | 1.00 | neu, 18 Tests |
+| `test_port_type_check.py` | 1.00 | neu, 13 Tests |
+| `test_quit_unchanged.py` | 1.00 | neu, 15 Tests |
+| `install/BETATEST_Checkliste.md` | 4.80 | Punkte 510 bis 518 |
 
 ## 6.21 (2026-12-11): Gesammelte Punkte (PR 128, PR 130, Issues 131, 129, 126, Forum)
 
