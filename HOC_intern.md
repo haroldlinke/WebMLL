@@ -31,6 +31,7 @@ Anlass: Harold meldet, dass unter Windows 11 die Intelligente App-Steuerung (Sma
 | `install/ANLEITUNG_Installation.md` | 6.23 | ZIP entsperren (Schnellstart), zwei Zeilen in der Fehlertabelle |
 | `START_HIER.md`, `START_HIER.txt`, `python/START_HIER.txt` | 1.03 / 1.01 | ZIP entsperren |
 | `wiki/webmobaledlib/windows.txt` | 1.09 | ZIP entsperren, zwei Zeilen in „Wenn etwas nicht klappt“ |
+| `wiki/webmobaledlib/fehlersuche.txt` | 1.19 | Zwei Zeilen: Sperre der Installation und WinError 4551 beim Hochladen |
 | `test_pio_sac_shim.py` | 1.00 | neu |
 | `test_pico_driver.py` | 1.01 | `PIO_Add_To_Path` im Namensraum |
 
