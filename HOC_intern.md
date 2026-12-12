@@ -1,11 +1,41 @@
-Datei-Version: 1.211 (2026-12-12) - HOC_intern.md
-Stand: Version 6.22
+Datei-Version: 1.212 (2026-12-12) - HOC_intern.md
+Stand: Version 6.23
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
 Gilt ab Version 1.39. Frühere Versionen sind nicht erfasst. Basis der Versionsnummer ist `VERSION` in `webmobaledlib.py`.
 Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Datei, Version, Änderung). Neueste Version oben.
 Pfade beziehen sich auf den Ordner `python`.
+
+---
+
+## 6.23 (2026-12-12): Windows 11 Smart App Control
+
+Anlass: Harold meldet, dass unter Windows 11 die Intelligente App-Steuerung (Smart App Control, SAC) die Installation verhindert.
+
+**Was SAC blockt (Analyse):** (1) `.bat`, `.cmd` und `.lnk` mit Internet-Markierung (Mark of the Web) ohne Ausnahme; die Markierung bekommen alle Dateien, die der Explorer aus der heruntergeladenen ZIP entpackt. (2) `pio.exe` und `platformio.exe`, die unsignierten Starter, die pip anlegt (`[WinError 4551]`, Beitrag im PlatformIO-Forum). (3) Möglich, nicht bestätigt: unsignierte Compiler und Upload-Programme (avr-gcc, avrdude, esptool) und `.pyd`-Dateien ohne Ruf in der Cloud. Nicht betroffen: Python-Installer, Git über winget, Arduino-Setup (signiert), pip-Downloads (ohne Markierung).
+
+**Umsetzung:** `M08_ARDUINO.PIO_SAC_Shim` legt unter Windows neben `penv\Scripts` den Ordner `penv\mll_bin` mit `pio.cmd` an (`"<penv>\Scripts\python.exe" -m platformio %*`; `python.exe` ist von python.org signiert, eine lokal erzeugte `.cmd` hat keine Internet-Markierung). `Find_PIO` liefert diesen Pfad, wenn neben `pio.exe` ein `python.exe` mit dem Paket `platformio` liegt, sonst wie bisher `pio.exe`. `PIO_Add_To_Path` setzt den Ordner unter Windows vorn in den PATH, damit `pio run …` in den Befehlen `pio.cmd` findet. Die Start-Dateien (`Start_*_Sub.cmd`) rufen `call pio run …` und haben `mll_bin` vorn im PATH. `headless_esp32_ota._esptool_tools` sucht `python.exe` bei `pio.cmd` in `penv\Scripts`. `headless_extensions._registry_install` fragt zuerst `Find_PIO`. `install_windows.bat` prüft und ruft PlatformIO mit `python.exe -m platformio`. Anleitung (Schnellstart und Fehlertabelle), `START_HIER` und Wiki-Seite Windows: ZIP vor dem Entpacken entsperren (Eigenschaften, „Zulassen“), Abhilfe für schon entpackte Dateien (`Unblock-File`).
+
+**Tests:** `test_pio_sac_shim.py` 1.00 (pio.cmd wird angelegt und bei gleichem Inhalt nicht neu geschrieben, ohne Paket platformio bleibt es bei pio.exe, Linux unverändert, PATH-Reihenfolge, esptool findet python.exe). `test_pico_driver.py` 1.01 (PIO_Add_To_Path im Namensraum). Übrige Tests: dieselben Fehler wie vor der Änderung (fehlendes tkinter u. a. im Container).
+
+**Geprüft (Harold):** Windows 11 mit ausgeschalteter SAC: `pio.cmd` wird angelegt, Kompilieren und Hochladen mit PlatformIO laufen sauber durch.
+
+**Nicht geprüft:** Windows 11 mit eingeschalteter SAC (kein solcher Rechner verfügbar); ob SAC die Compiler von PlatformIO blockt. Pull Request 109 (Setup-EXE) hilft erst mit Signatur der EXE.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `webmobaledlib.py` | 6.23 | VERSION, REQUIRED_FILES, History |
+| `proggen/M08_ARDUINO.py` | 1.47 | `PIO_SAC_Shim`, `PIO_Add_To_Path`, `Find_PIO` liefert `pio.cmd`, Start-Dateien mit `call pio` |
+| `headless/headless_esp32_ota.py` | 1.17 | `_esptool_tools`: python.exe bei `pio.cmd` in `penv\Scripts` |
+| `headless/headless_extensions.py` | 1.05 | `_registry_install`: zuerst `Find_PIO` |
+| `install/install_windows.bat` | 1.16 | PlatformIO mit `python.exe -m platformio` prüfen und aufrufen |
+| `install/ANLEITUNG_Installation.md` | 6.23 | ZIP entsperren (Schnellstart), zwei Zeilen in der Fehlertabelle |
+| `START_HIER.md`, `START_HIER.txt`, `python/START_HIER.txt` | 1.03 / 1.01 | ZIP entsperren |
+| `wiki/webmobaledlib/windows.txt` | 1.09 | ZIP entsperren, zwei Zeilen in „Wenn etwas nicht klappt“ |
+| `wiki/webmobaledlib/fehlersuche.txt` | 1.19 | Zwei Zeilen: Sperre der Installation und WinError 4551 beim Hochladen |
+| `test_pio_sac_shim.py` | 1.00 | neu |
+| `test_pico_driver.py` | 1.01 | `PIO_Add_To_Path` im Namensraum |
 
 ---
 
