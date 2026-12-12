@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 4.80 (2026-12-12), gilt für Version 6.22*
+*Datei-Version: 4.81 (2026-12-12), gilt für Version 6.23*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -625,3 +625,6 @@ Rückmeldungen an den Entwickler (Kontakt siehe GitHub-Seite des Projekts: <http
 516. **Anschluss beim Start (6.22, zu prüfen):** Blatt mit einer Zahl im Anschluss der LichtMaschine, Programm starten. Erwartung: Die Zahl bleibt unverändert (keine negative Zahl).
 517. **Typprüfung des Anschlusses (6.22, zu prüfen, mit Hardware):** Blatt mit Nano und eingetragenem COM-Port, dort einen ESP32 oder Pico anstecken, Hochladen starten. Erwartung: Die Geräteerkennung öffnet sich einmal; danach fragt dasselbe Blatt nicht erneut. Zwei Blätter mit demselben Anschluss: das zweite prüft nicht erneut.
 518. **Beenden ohne und mit Änderung (6.22, zu prüfen):** Starten, mindestens 10 Sekunden warten, verbinden, „Beenden“: kein Dialog, die Seite „Programm beendet“ meldet gespeichert. Dann neu starten, eine Zelle ändern, „Beenden“: der Dialog erscheint wie bisher, auch nach „Zwischengespeichert“. Raspberry Pi: „neu starten“ ohne Änderung fragt nur nach Bestätigung.
+519. **Windows 11: ZIP entsperren (6.23, zu prüfen):** `webmobaledlib.zip` herunterladen, vor dem Entpacken Rechtsklick, Eigenschaften, „Zulassen“ (Entsperren) anhaken, dann entpacken und `install_windows.bat` starten. Erwartung: Die Installation startet; mit eingeschalteter Intelligenter App-Steuerung meldet Windows keine Sperre. Bitte melden, ob die Intelligente App-Steuerung an oder aus war.
+520. **Windows 11: Kompilieren und Hochladen mit PlatformIO (6.23, zu prüfen, mit Hardware):** Mit ESP32 oder Pico „Setup übertragen“. Erwartung: Übersetzen und Hochladen laufen durch, kein `[WinError 4551]`; im Ordner `penv\mll_bin` liegt `pio.cmd`. Mit eingeschalteter Intelligenter App-Steuerung bitte melden, ob Compiler oder Upload-Programme gesperrt werden.
+521. **Installationsskript und PlatformIO (6.23, Windows, zu prüfen):** `install_windows.bat` noch einmal starten. Erwartung: PlatformIO wird erkannt (oder installiert), ohne Fehlermeldung zu `pio.exe`.
