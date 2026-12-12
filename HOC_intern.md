@@ -19,7 +19,9 @@ Anlass: Harold meldet, dass unter Windows 11 die Intelligente App-Steuerung (Sma
 
 **Tests:** `test_pio_sac_shim.py` 1.00 (pio.cmd wird angelegt und bei gleichem Inhalt nicht neu geschrieben, ohne Paket platformio bleibt es bei pio.exe, Linux unverändert, PATH-Reihenfolge, esptool findet python.exe). `test_pico_driver.py` 1.01 (PIO_Add_To_Path im Namensraum). Übrige Tests: dieselben Fehler wie vor der Änderung (fehlendes tkinter u. a. im Container).
 
-**Nicht geprüft:** Windows 11 mit eingeschalteter SAC (kein solcher Rechner verfügbar); Hochladen über `pio.cmd` unter Windows überhaupt; ob SAC die Compiler von PlatformIO blockt. Pull Request 109 (Setup-EXE) hilft erst mit Signatur der EXE.
+**Geprüft (Harold):** Windows 11 mit ausgeschalteter SAC: `pio.cmd` wird angelegt, Kompilieren und Hochladen mit PlatformIO laufen sauber durch.
+
+**Nicht geprüft:** Windows 11 mit eingeschalteter SAC (kein solcher Rechner verfügbar); ob SAC die Compiler von PlatformIO blockt. Pull Request 109 (Setup-EXE) hilft erst mit Signatur der EXE.
 
 | Datei | Version | Änderung |
 |---|---|---|
