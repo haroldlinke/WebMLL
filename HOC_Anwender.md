@@ -1,9 +1,18 @@
-Datei-Version: 1.214 (2026-12-12) - HOC_Anwender.md
-Stand: Version 6.22
+Datei-Version: 1.215 (2026-12-12) - HOC_Anwender.md
+Stand: Version 6.23
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Version 6.23 (2026-12-12): Windows 11 mit Intelligenter App-Steuerung
+
+Neue Funktionen:
+- Die Anleitung, START_HIER und das Wiki erklären, wie man unter Windows 11 die ZIP-Datei vor dem Entpacken entsperrt, damit die Intelligente App-Steuerung die Installation nicht sperrt.
+
+Korrekturen:
+- Windows 11: PlatformIO wird ohne das gesperrte Programm pio.exe aufgerufen, damit die Intelligente App-Steuerung das Übersetzen und Hochladen nicht mehr blockiert (WinError 4551).
+- Das Installationsskript prüft PlatformIO auf dieselbe Weise.
 
 ## Version 6.22 (2026-12-12): Korrekturen von Jueff (LichtMaschine, Anschlüsse, Beenden)
 

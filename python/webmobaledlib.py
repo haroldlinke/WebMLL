@@ -1,8 +1,8 @@
-# Datei-Version: 6.22 (2026-12-12) - webmobaledlib.py
+# Datei-Version: 6.23 (2026-12-12) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.22
+# Version:        6.23
 # Last Update:    2026-12-12
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
@@ -502,6 +502,8 @@
 #                     Issue 129 Punkt 1 (PR 139): DTR/RTS beim Oeffnen nach dem Typ des Anschlusses, kein Reset der LM Pro beim Start, Steuerleitungen im Protokoll (web_serial 1.39, M07_COM_Port 1.23,
 #                     M07_COM_Port_New 1.31, test_connection_signals 1.00); PR 140: Start macht Anschluesse nicht mehr negativ, Typpruefung einmal je Blatt (M07_COM_Port 1.24, M28_Diverse 1.04,
 #                     test_port_type_check 1.00); PR 141: Beenden ohne Rueckfrage, wenn nichts geaendert wurde (nothing_to_save, finish_quit, Zeilen mit # v6.22, test_quit_unchanged 1.00)
+#   6.23  2026-12-12  Windows 11 Smart App Control: PlatformIO ueber "python.exe -m platformio" (pio.cmd in penv\mll_bin) statt ueber das gesperrte pio.exe (M08_ARDUINO 1.47,
+#                     headless_esp32_ota 1.17, headless_extensions 1.05, install_windows.bat 1.16, test_pio_sac_shim 1.00); Anleitung, START_HIER und Wiki: ZIP vor dem Entpacken entsperren
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -896,6 +898,7 @@ REQUIRED_FILES = {  # v1.75
     "_web/web_form_options.py": "1.95", "headless/headless_extensions.py": "1.04",  # v6.21
     "proggen/M06_Write_Header.py": "1.27", "_web/web_serial.py": "1.39", "proggen/M07_COM_Port.py": "1.24", "proggen/M07_COM_Port_New.py": "1.31",  # v6.22
     "proggen/M28_Diverse.py": "1.04",  # v6.22
+    "proggen/M08_ARDUINO.py": "1.47", "headless/headless_esp32_ota.py": "1.17", "headless/headless_extensions.py": "1.05",  # v6.23 (Smart App Control)
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75
 
@@ -2280,7 +2283,8 @@ def font_scales(ctrl) -> dict:
 # VERSION = "6.19 (2026-12-07)"  # v6.19  # v6.20 (entfallen)
 # VERSION = "6.20 (2026-12-07)"  # v6.20 (entfallen)
 # VERSION = "6.21 (2026-12-11)"  # v6.21  # v6.22 (entfallen)
-VERSION = "6.22 (2026-12-12)"  # v6.22
+# VERSION = "6.22 (2026-12-12)"  # v6.22  # v6.23 (entfallen)
+VERSION = "6.23 (2026-12-12)"  # v6.23
 # VERSION = "4.09 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.08 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.07 (2026-11-19)"  # v3.64 (entfallen)

@@ -1,9 +1,13 @@
 MobaLedLib Studio - START HIER (Windows)
 ====================================
+Datei-Version: 1.01 (2026-12-12), gilt fuer Version 6.23
 
 In fuenf Schritten zum ersten Programm:
 
 1. ENTPACKEN
+   Windows 11: Vorher die ZIP-Datei entsperren: Rechtsklick,
+   Eigenschaften, Haken "Zulassen" setzen, OK. Sonst sperrt die
+   Intelligente App-Steuerung die Installation.
    Entpacke die ZIP-Datei in einen eigenen Ordner, zum Beispiel
    C:\mobaledlib. Der Pfad darf kein Hochkomma (') und kein &-Zeichen
    enthalten. Nicht direkt aus der ZIP-Datei starten.
