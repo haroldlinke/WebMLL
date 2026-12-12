@@ -1,9 +1,9 @@
-# Datei-Version: 6.21 (2026-12-11) - webmobaledlib.py
+# Datei-Version: 6.22 (2026-12-12) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.21
-# Last Update:    2026-12-11
+# Version:        6.22
+# Last Update:    2026-12-12
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
@@ -497,6 +497,11 @@
 #                     neu berechnen/reparieren (fast_paths 1.02); Datenordner nicht beschreibbar: kein Absturz, Meldung mit Abhilfe (userdata 1.04, web_table_sync 1.12,
 #                     install_windows.bat 1.15); Issue 126: Programm auf dem Port wird genannt (port_owner); Erweiterungen: Fehler im Protokoll, klarere Meldung (web_form_options 1.95,
 #                     headless_extensions 1.04); Issue 129: DTR/RTS vor dem Schliessen aus (web_serial 1.38); .MLL_pcf mit LF-Zeilenende lesbar (vbclasses 1.05)
+#   6.22  2026-12-12  Pull Requests 135, 137, 139, 140, 141 (Jueff). Issue 134 (PR 135): Ändern sich nur die Zielvariablen (zum Beispiel ein PushButton kommt dazu), verlangte der schnelle Upload eine vollständige Firmware: Der Block Output Channels (START_VARIABLES, Nummern der Zielvariablen) stand außerhalb der Marken //MLLDYN_BEGIN und //MLLDYN_END und ging in die Firmware-Signatur ein; er steht jetzt zwischen den Marken (M06_Write_Header_SW 1.19, test_dyn_config 1.07)
+#                     Issue 136 (PR 137): ESP32/Pico ohne schnelles Update: Mainboard LEDs und MLL_IDENTIFY wieder aktiv (M06_Write_Header 1.27, LEDs_AutoProg.ino Identify 1.07, test_identify 1.03);
+#                     Issue 129 Punkt 1 (PR 139): DTR/RTS beim Oeffnen nach dem Typ des Anschlusses, kein Reset der LM Pro beim Start, Steuerleitungen im Protokoll (web_serial 1.39, M07_COM_Port 1.23,
+#                     M07_COM_Port_New 1.31, test_connection_signals 1.00); PR 140: Start macht Anschluesse nicht mehr negativ, Typpruefung einmal je Blatt (M07_COM_Port 1.24, M28_Diverse 1.04,
+#                     test_port_type_check 1.00); PR 141: Beenden ohne Rueckfrage, wenn nichts geaendert wurde (nothing_to_save, finish_quit, Zeilen mit # v6.22, test_quit_unchanged 1.00)
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -867,7 +872,8 @@ REQUIRED_FILES = {  # v1.75
     "_web/web_dialogs.py": "1.18", "proggen/M17_Import_old_Data.py": "1.05", "_web/web_form_options.py": "1.94",  # v5.97
     "proggen/M17_Import_old_Data.py": "1.06",  # v5.98
     "_web/web_startpage.py": "1.20",  # v5.99
-    "proggen/M06_Write_Header_SW.py": "1.18",  # v6.00
+    # "proggen/M06_Write_Header_SW.py": "1.18",  # v6.00  # v6.22 (entfallen)
+    "proggen/M06_Write_Header_SW.py": "1.19",  # v6.22
     "proggen/M08_ARDUINO.py": "1.46",  # v6.01
     "_web/web_macro_tree.py": "1.16",  # v6.02
     "_web/web_tabs.py": "1.43", "_web/web_params.py": "1.21",  # v6.03
@@ -888,6 +894,8 @@ REQUIRED_FILES = {  # v1.75
     "pattgen/M17_Import_a_Dec_Macro.py": "1.03",  # v6.21 (Pull Request 130)
     "fast_paths.py": "1.02", "userdata.py": "1.04", "vb2py/vbclasses.py": "1.05", "_web/web_table_sync.py": "1.12", "_web/web_serial.py": "1.38",  # v6.21
     "_web/web_form_options.py": "1.95", "headless/headless_extensions.py": "1.04",  # v6.21
+    "proggen/M06_Write_Header.py": "1.27", "_web/web_serial.py": "1.39", "proggen/M07_COM_Port.py": "1.24", "proggen/M07_COM_Port_New.py": "1.31",  # v6.22
+    "proggen/M28_Diverse.py": "1.04",  # v6.22
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75
 
@@ -2271,7 +2279,8 @@ def font_scales(ctrl) -> dict:
 # VERSION = "6.18 (2026-12-07)"  # v6.18  # v6.19 (entfallen)
 # VERSION = "6.19 (2026-12-07)"  # v6.19  # v6.20 (entfallen)
 # VERSION = "6.20 (2026-12-07)"  # v6.20 (entfallen)
-VERSION = "6.21 (2026-12-11)"  # v6.21
+# VERSION = "6.21 (2026-12-11)"  # v6.21  # v6.22 (entfallen)
+VERSION = "6.22 (2026-12-12)"  # v6.22
 # VERSION = "4.09 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.08 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.07 (2026-11-19)"  # v3.64 (entfallen)
@@ -2878,7 +2887,9 @@ document.addEventListener('keydown', function (e) {
 
 
 # Zwischenspeichern: gemeinsamer Zustand ueber alle Browserfenster
-_AUTOSAVE = {"sig_seen": None, "sig_saved": None, "changed_at": 0.0, "saved_at": 0.0, "running": False}
+# _AUTOSAVE = {"sig_seen": None, "sig_saved": None, "changed_at": 0.0, "saved_at": 0.0, "running": False}  # v6.22 (entfallen: sig_clean)
+_AUTOSAVE = {"sig_seen": None, "sig_saved": None, "changed_at": 0.0, "saved_at": 0.0, "running": False,
+             "sig_clean": None}  # v6.22: sig_clean = Signatur des geladenen bzw. zuletzt dauerhaft gespeicherten Stands (None: noch nicht festgehalten, False: nach dem Wiederherstellen nie unveraendert, bis gespeichert wird)
 _RECOVERY = {"checked": False}
 _STARTPAGE = {"done": False, "open": False}  # v5.23: die Startseite wird einmal je Programmlauf gezeigt
 _AUTOCONNECT = {"done": False}  # v4.14: Verbinden beim Start nur einmal je Programmlauf (nicht bei jedem neuen Browserfenster)
@@ -3293,18 +3304,21 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
                       # "Abhilfe: im Ordner pi 'sudo bash install_pi.sh --no-check' ausführen.", type="negative", timeout=15000)  # v2.16 (entfallen)
             ui.notify(tr("Der Raspberry Pi kann nicht {what}: Dem Dienstbenutzer fehlt die sudo-Regel für 'systemctl {action}'. Abhilfe: im Ordner pi 'sudo bash install_pi.sh --no-check' ausführen.", what=what, action=action), type="negative", timeout=15000)  # v2.16
             return
+        unchanged = nothing_to_save()  # v6.22: seit dem Laden bzw. dem letzten dauerhaften Speichern nichts geaendert: keine Frage nach dem Speichern (gesichert wird trotzdem), nur die Bestaetigung
         with ui.dialog() as dlg, ui.card().classes("w-[560px] max-w-full"):
             # ui.label(f"Raspberry Pi {what}?").classes("text-h6")  # v2.16 (entfallen)
             ui.label(tr('Raspberry Pi {what}?', what=what)).classes("text-h6")  # v2.16
             # ui.label("Das Programm wird beendet. Mit \"Speichern\" werden vorher die Tabellen und die Konfiguration gesichert. "  # v2.20 (entfallen)
                      # + ("Danach startet der Raspberry Pi neu." if reboot else  # v2.20 (entfallen)
                         # "Danach fährt der Raspberry Pi herunter. Erst wenn die grüne LED nicht mehr blinkt, darf der Strom getrennt werden."))  # v2.20 (entfallen)
-            ui.label(tr('Das Programm wird beendet. Mit "Speichern" werden vorher die Tabellen und die Konfiguration gesichert. ')  # v2.20
+            # ui.label(tr('Das Programm wird beendet. Mit "Speichern" werden vorher die Tabellen und die Konfiguration gesichert. ')  # v2.20  # v6.22 (entfallen)
+            ui.label((tr('Das Programm wird beendet. Mit "Speichern" werden vorher die Tabellen und die Konfiguration gesichert. ') if not unchanged else "")  # v2.20  # v6.22
                      + (tr('Danach startet der Raspberry Pi neu.') if reboot else  # v2.20
                         tr('Danach fährt der Raspberry Pi herunter. Erst wenn die grüne LED nicht mehr blinkt, darf der Strom getrennt werden.')))  # v2.20
             with ui.row().classes("justify-end w-full"):
                 ui.button("Abbrechen (A)", on_click=lambda: dlg.submit(None)).props("flat data-key=A").classes("mll-cancel")
-                ui.button("Ohne Speichern (O)", on_click=lambda: dlg.submit("nosave")).props("color=negative outline data-key=O")
+                if not unchanged:  # v6.22
+                    ui.button("Ohne Speichern (O)", on_click=lambda: dlg.submit("nosave")).props("color=negative outline data-key=O")  # v6.22 (eingerueckt)
                 # ui.button(f"Speichern und {what} (S)", on_click=lambda: dlg.submit("save")).props(  # v2.16 (entfallen)
                 ui.button(tr('Speichern und {what} (S)', what=what), on_click=lambda: dlg.submit("save")).props(  # v2.16
                     "color=primary data-key=S").classes("mll-default")
@@ -3331,6 +3345,10 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             logger.debug("Beenden: andere Browser nicht benachrichtigt", exc_info=True)  # v5.66
 
     async def quit_program():
+        if nothing_to_save():  # v6.22: nichts geaendert: keine Rueckfrage, es wird wie bei 'Speichern und beenden' gesichert (die Einstellungen, zum Beispiel der Anschluss der LichtMaschine, gehen nicht verloren)
+            logger.info("Beenden: seit dem letzten Sichern nichts geaendert, keine Rueckfrage")  # v6.22
+            await finish_quit("save")  # v6.22
+            return  # v6.22
         with ui.dialog() as dlg, ui.card():
             ui.label("Programm beenden?").classes("text-h6")
             ui.label("Beim Speichern werden die Tabellen und die Konfiguration wie beim Beenden der "
@@ -3348,6 +3366,9 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             logger.debug("Beenden-Dialog nicht entfernt", exc_info=True)
         if choice is None:
             return
+        await finish_quit(choice)  # v6.22
+
+    async def finish_quit(choice):  # v6.22: Beenden nach der Wahl im Dialog oder ohne Rueckfrage (unveraenderter Stand)
         _close_lang = _current_language_number()                      # vor dem Schliessen merken: danach liefert das Programm Deutsch  # v2.46
         if not close_session(choice == "save"):
             return
@@ -7283,6 +7304,18 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         # return tuple((id(s), s.tksheet.version, len(getattr(s, "shapelist", []) or []), getattr(s, "view_layout_ver", 0), s.Name, getattr(s, "tab_color", "")) for s in list(wb.sheets))  # v2.63 Name und Reiterfarbe  # v2.63  # v3.94 (entfallen)
         return tuple((id(s), s.tksheet.version, len(getattr(s, "shapelist", []) or []), getattr(s, "view_layout_ver", 0), s.Name, getattr(s, "tab_color", ""), tuple(sorted((getattr(s, "esp32_options", None) or {}).items()))) for s in list(wb.sheets))  # v2.63 Name und Reiterfarbe  # v2.63  # v3.94
 
+    def nothing_to_save() -> bool:  # v6.22
+        """Beenden: Seit dem Laden bzw. dem letzten dauerhaften Speichern (Strg+S) wurde an den Tabellen nichts geaendert und es laeuft kein Vorgang: dann entfaellt die Rueckfrage.
+        Bezug ist nicht die Zwischensicherung (autosave): sonst wuerden Aenderungen, die nur zwischengesichert sind, ohne Frage dauerhaft gespeichert und es gaebe kein 'Beenden ohne Speichern' mehr.
+        Solange der Stand noch nicht festgehalten ist (kurz nach dem Start, vor dem ersten Durchlauf von autosave_tick), nach dem Wiederherstellen einer Sicherung oder wenn etwas laeuft, gilt das nicht: es wird wie bisher gefragt."""  # v6.22
+        try:  # v6.22
+            clean = _AUTOSAVE["sig_clean"]  # v6.22
+            if not isinstance(clean, tuple) or state["busy"] or _AUTOSAVE["running"]:  # v6.22
+                return False  # v6.22
+            return workbook_signature() == clean  # v6.22
+        except Exception:                                  # noqa: BLE001  (Blatt wird gerade neu aufgebaut: lieber fragen)  # v6.22
+            return False  # v6.22
+
     def save_now():
         sync_all_sheets()
         path = autosave_path()
@@ -7337,6 +7370,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             return
         if sig != _AUTOSAVE["sig_seen"]:
             _AUTOSAVE["sig_seen"], _AUTOSAVE["changed_at"] = sig, now
+        if _AUTOSAVE["sig_clean"] is None:  # v6.22
+            _AUTOSAVE["sig_clean"] = sig  # v6.22: der geladene Stand ist der Bezug fuer 'nichts geaendert' beim Beenden
         if _AUTOSAVE["sig_saved"] is None:
             _AUTOSAVE["sig_saved"] = sig                       # erster Durchlauf: der geladene Stand gilt als gesichert
             return
@@ -7367,6 +7402,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
                 wb.Save(filename=tmp)                # erst in eine Hilfsdatei: ein Abbruch beschaedigt die letzte gute Datei nicht
                 os.replace(tmp, path)
                 _AUTOSAVE["sig_saved"] = workbook_signature()
+                _AUTOSAVE["sig_clean"] = _AUTOSAVE["sig_saved"]  # v6.22: dauerhaft gespeichert: Bezug fuer 'nichts geaendert' beim Beenden
                 _AUTOSAVE["saved_at"] = time.monotonic()
                 remove_autosave()                    # die Zwischensicherung ist jetzt veraltet
                 remove_discarded()
@@ -7444,6 +7480,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         if choice == "restore":
             await run_command(lambda: wb.Load(filename=path), "Wiederherstellen", live=False)()
             _AUTOSAVE["sig_saved"] = None
+            _AUTOSAVE["sig_clean"] = False  # v6.22: der wiederhergestellte Stand weicht von der Datei ab: beim Beenden fragen
         remove_discarded()                                         # nur einmal anbieten
 
     async def offer_recovery():
@@ -7701,6 +7738,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         logger.info("Sicherungsdatei oeffnen: %s", choice)  # v4.15
         await run_command(lambda: wb.Load(filename=choice), "Sicherungsdatei öffnen", live=False)()  # v4.15
         _AUTOSAVE["sig_saved"] = None  # v4.15
+        _AUTOSAVE["sig_clean"] = False  # v6.22: die Sicherungsdatei weicht von der Hauptdatei ab: beim Beenden fragen
         try:  # v4.15: der gewaehlte Ordner wird der Sicherungsordner
             cfg = incr_config()  # v4.15
             cfg.setdefault("base", incr_default_target()["base"])  # v4.15

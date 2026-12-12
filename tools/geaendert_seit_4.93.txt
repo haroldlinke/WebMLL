@@ -265,3 +265,7 @@ python/test_timeline_flash_v38.py
 python/test_userdata.py
 python/userdata.py
 python/vb2py/vbclasses.py
+python/proggen/M28_Diverse.py
+python/test_connection_signals.py
+python/test_port_type_check.py
+python/test_quit_unchanged.py
