@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-17) - test_multiplexer_original.py
+# Datei-Version: 1.00 (2026-12-18) - test_multiplexer_original.py
 # Name: test_multiplexer_original.py
 # Path: test_multiplexer_original.py
 # Version: 1.00
-# Last Update: 2026-12-17
+# Last Update: 2026-12-18
 # Author: moosbewohner
 # Licence: GPL V3
 # History of Change:
+#   2026-12-18 Synchrone Vervielfachung ganzer Kombinationen im Makrodialog und bei der Codeerzeugung.
 #   1.00 2026-12-17 Multiplexer-Editor, originale Makroanbindung und zugehörige Prüfungen.
 import os  # v1.00
 import tempfile  # v1.00
@@ -72,6 +73,51 @@ class MultiplexerOriginalTests(unittest.TestCase):  # v1.00
                 self.assertIn(f'XPatternT1({led},',text)  # v1.00
                 for k in range(1,4):  # v1.00
                     self.assertIn(f',LOC_INCH5+{start+k},{n},0,{255-35*i},',text)  # v1.00
+            self.assertNotIn('MLL_PLAYLISTS',text)  # v1.00
+            app.CellDict[row,col.LocInCh_Col] = 4  # v1.00
+            with self.assertRaises(ValueError):  # v1.00
+                header.Generate_Config_Line(7,0,'SI_1',row,col.Config__Col,0)  # v1.00
+        finally:  # v1.00
+            app.Application.EnableEvents=old  # v1.00
+
+    def test_parallel_repeated_layout_real_header(self):  # v1.00
+        from multiplexer_parallel import Layout, example  # v1.00
+        import ExcelAPI.XLA_Application as app  # v1.00
+        import proggen.M25_Columns as col  # v1.00
+        import proggen.M06_Write_Header as header  # v1.00
+        import proggen.M09_Select_Macro as select  # v1.00
+        from _web import web_multiplexer as web  # v1.00
+        plan = Layout(example())  # v1.00
+        section = self.mux.transfer_layout(plan)  # v1.00
+        saved = self.mux.read_ini()  # v1.00
+        self.assertIn('Multiplexer_Test',saved)  # v1.00
+        self.assertEqual(Layout.load(saved,section).summary(),'G1 (1–3)  ·  G2 (4–9)  ·  G3 (10–19)')  # v1.00
+        macro = plan.macro(2, repeats=3)  # v1.00
+        row = 3  # v1.00
+        old = app.Application.EnableEvents  # v1.00
+        app.Application.EnableEvents = False  # v1.00
+        try:  # v1.00
+            app.CellDict[row,col.Descrip_Col] = section[len('Multiplexer_'):]  # v1.00
+            def cell(r,c):  # v1.00
+                return SimpleNamespace(Value=section[len('Multiplexer_'):] if c==col.Descrip_Col else 'SwitchB7')  # v1.00
+            with patch.object(web,'show_parameters',return_value=(macro,'SwitchB7')),patch.object(self.generator,'Cells',side_effect=cell):  # v1.00
+                result=select.__dict__['__Proc_General']('LedCnt_Mux','Multiplexer(#LED,#InCh,#LocInCh,Brightness,Groups,#Options,RndMinTime,RndMaxTime,#CtrMode,ControlNr,LedCnt_Mux)','',3,2,0)  # v1.00
+            self.assertTrue(result.startswith('57$Multiplexer('),result)  # v1.00
+            self.assertEqual(self.mux.local_count(result),12)  # v1.00
+            app.CellDict[row,col.Config__Col] = result.split('$')[1]  # v1.00
+            app.CellDict[row,col.LocInCh_Col] = 12  # v1.00
+            app.CellDict[row,col.LEDs____Col] = 57  # v1.00
+            header.LocInChNr = 5  # v1.00
+            text=header.Generate_Config_Line(7,0,'SwitchB7',row,col.Config__Col,0)  # v1.00
+            self.assertEqual(header.LocInChNr,17)  # v1.00
+            self.assertEqual(text.count('RandMux('),3)  # v1.00
+            for i,(led,n,start,mode,ms) in enumerate([(7,9,0,'RF_SEQ',3000),(10,18,4,'0',5000),(16,30,8,'RF_SEQ',7000)]):  # v1.00
+                self.assertIn(f'RandMux(LOC_INCH5+{start}, LOC_INCH5+{start+3}, SwitchB7, {mode}, {ms} ms, {ms} ms)',text)  # v1.00
+                self.assertIn(f'XPatternT1({led},',text)  # v1.00
+                for k in range(1,4):  # v1.00
+                    self.assertIn(f',LOC_INCH5+{start+k},{n},0,{255-35*i},',text)  # v1.00
+            for offset in (0,19,38):  # v1.00
+                for base in (7,10,16):self.assertIn(f'XPatternT1({base+offset},',text)  # v1.00
             self.assertNotIn('MLL_PLAYLISTS',text)  # v1.00
             app.CellDict[row,col.LocInCh_Col] = 4  # v1.00
             with self.assertRaises(ValueError):  # v1.00
@@ -324,3 +370,47 @@ class MultiplexerOriginalTests(unittest.TestCase):  # v1.00
 
 if __name__ == '__main__':  # v1.00
     unittest.main()  # v1.00
+
+
+class CombinedRepeatTests(unittest.TestCase):  # v1.00
+    def plan(self, single=False):
+        from multiplexer_core import Group, Option, encode_pattern
+        from multiplexer_parallel import Layout
+        groups=[]
+        for index in range(2):
+            channels = 5 if single else 15
+            pattern=encode_pattern([[0]*channels,[1]*channels],[500],bits=1)
+            group=Group(name=f'Multiplexer_Test{index}',leds=5,led_type='Single LEDs' if single else 'RGB LEDs')
+            group.options[0]=Option('Muster',pattern.code,True)
+            groups.append(group)
+        return Layout(groups)
+
+    def test_ten_led_combination_repeated_three_times_uses_thirty_leds(self):
+        from headless.headless_multiplexer import split_call
+        plan=self.plan()
+        _,args=split_call(plan.macro(0,repeats=3))
+        self.assertEqual(int(args[4])*int(args[10]),30)
+        self.assertEqual(int(args[5]),plan.inputs)
+        commands=list(plan.commands(7,'LOCAL','SwitchB7',repeats=3))
+        self.assertEqual(sum(c.startswith('RandMux(') for c in commands),2)
+        starts=[int(c.split('(',1)[1].split(',')[0]) for c in commands if 'Pattern' in c]
+        self.assertEqual(set(starts),{7,12,17,22,27,32})
+
+    def test_single_led_channels_do_not_overlap_at_rgb_boundaries(self):
+        from multiplexer_core import Pattern
+        plan=self.plan(single=True)
+        commands=list(plan.commands(0,'LOCAL','SI_1',repeats=3))
+        positions=[]
+        for code in commands:
+            if 'Pattern' not in code:continue
+            args=code.split('(',1)[1].split(',')
+            positions.append(3*int(args[0])+(int(args[1])%4))
+        self.assertEqual(set(positions),{0,5,10,15,20,25})
+
+    def test_repeats_are_bounded_and_do_not_mutate_saved_combination(self):
+        plan=self.plan()
+        original=plan.section()
+        for bad in (0,51,-1,1.5,True,'3'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):plan.macro(0,bad)
+        self.assertIn(', 50, ',plan.macro(0,50))
+        self.assertEqual(plan.section(),original)

@@ -1,12 +1,13 @@
-# Datei-Version: 1.00 (2026-12-17) - multiplexer_parallel.py
+# Datei-Version: 1.00 (2026-12-18) - multiplexer_parallel.py
 # Name: multiplexer_parallel.py
 # Path: multiplexer_parallel.py
 # Version: 1.00
-# Last Update: 2026-12-17
+# Last Update: 2026-12-18
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
 #   1.00 2026-12-17 Multiplexer-Editor, originale Makroanbindung und zugehörige Prüfungen.
+#   2026-12-18 Ganze Kombinationen 1–50-mal synchron vervielfachen, Steuerung und lokale Eingänge gemeinsam nutzen.
 import hashlib  # v1.00
 import json  # v1.00
 import random  # v1.00
@@ -48,23 +49,31 @@ class Layout:  # v1.00
     def summary(self):  # v1.00
         return '  ·  '.join(f'{g.name.removeprefix("Multiplexer_")} ({start+1}–{start+g.leds*g.repeats})' for g,start,_,_ in self.rows)  # v1.00
 
-    def commands(self, led, local, enable):  # v1.00
+    @staticmethod  # v1.00
+    def repeat_count(repeats):  # v1.00
+        if isinstance(repeats, bool) or not isinstance(repeats, (int, float)) or not 1 <= repeats <= 50 or int(repeats) != repeats:  # v1.00
+            raise ValueError('Synchrone Gruppen: 1–50')  # v1.00
+        return int(repeats)  # v1.00
+
+    def commands(self, led, local, enable, repeats=1):  # v1.00
+        repeats = self.repeat_count(repeats)  # v1.00
         for g, offset, first, active in self.rows:  # v1.00
             mode = 'RF_SEQ' if g.mode == 'sequenziell' else '0'  # v1.00
             yield f'RandMux({local}+{first}, {local}+{first+len(active)}, {enable}, {mode}, {g.min_ms} ms, {g.max_ms} ms)'  # v1.00
             channels = g.leds * (3 if self.rgb else 1)  # v1.00
             stop = encode_pattern([[0]*channels]*2, [1000], bits=1, maximum=0, family='XPattern')  # v1.00
-            for repeat in range(g.repeats):  # v1.00
-                address = offset + repeat*g.leds  # v1.00
-                delta,start = (address,0) if self.rgb else divmod(address,3)  # v1.00
-                for n,p in enumerate([stop]+[p for _,_,p in active]):  # v1.00
-                    args = p.args.copy()  # v1.00
-                    args[0] = str(led+delta)  # v1.00
-                    args[1] = str(int(args[1])-p.start+start)  # v1.00
-                    args[2] = f'{local}+{first+n}'  # v1.00
-                    if n:  # v1.00
-                        args[5] = str(g.brightness)  # v1.00
-                    yield f'{p.family}({",".join(args)})'  # v1.00
+            for layout_repeat in range(repeats):  # v1.00
+                for repeat in range(g.repeats):  # v1.00
+                    address = layout_repeat*self.count + offset + repeat*g.leds  # v1.00  # v1.00
+                    delta,start = (address,0) if self.rgb else divmod(address,3)  # v1.00
+                    for n,p in enumerate([stop]+[p for _,_,p in active]):  # v1.00
+                        args = p.args.copy()  # v1.00
+                        args[0] = str(led+delta)  # v1.00
+                        args[1] = str(int(args[1])-p.start+start)  # v1.00
+                        args[2] = f'{local}+{first+n}'  # v1.00
+                        if n:  # v1.00
+                            args[5] = str(g.brightness)  # v1.00
+                        yield f'{p.family}({",".join(args)})'  # v1.00
 
     def section(self):  # v1.00
         payload = write_ini(read_ini(write_ini(self.groups))).decode('utf-8-sig')  # v1.00
@@ -88,11 +97,12 @@ class Layout:  # v1.00
             raise ValueError('Playlists')  # v1.00
         return plan  # v1.00
 
-    def macro(self, channel):  # v1.00
+    def macro(self, channel, repeats=1):  # v1.00
+        repeats = self.repeat_count(repeats)  # v1.00
         if not 0 <= channel <= 255:  # v1.00
             raise ValueError('LED')  # v1.00
         control = self.section()[1]['ControlNr']  # v1.00
-        return f'Multiplexer(#LED, #InCh, #LocInCh, 255, 1, {self.inputs}, 0 ms, 0 ms, {MODE}, {control}, {self.count})${channel}'  # v1.00
+        return f'Multiplexer(#LED, #InCh, #LocInCh, 255, {repeats}, {self.inputs}, 0 ms, 0 ms, {MODE}, {control}, {self.count})${channel}'  # v1.00
 
 
 class Player:  # v1.00

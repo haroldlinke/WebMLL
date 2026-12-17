@@ -1,11 +1,12 @@
-# Datei-Version: 1.22 (2026-12-17) - M80_Create_Multiplexer.py
+# Datei-Version: 1.22 (2026-12-18) - M80_Create_Multiplexer.py
 # Name: M80_Create_Multiplexer.py
 # Path: proggen/M80_Create_Multiplexer.py
 # Version: 1.22
-# Last Update: 2026-12-17
+# Last Update: 2026-12-18
 # Author: Harold Linke, Misha van der Stam, moosbewohner
 # Licence: GPL V3
 # History of Change:
+#   2026-12-18 Synchrone Vervielfachung ganzer Kombinationen im Makrodialog und bei der Codeerzeugung.
 #   1.22 2026-12-17 Originale Makroanbindung, RandMux-Steuerung und unabhängige Playlists reparieren.
 # -*- coding: utf-8 -*-
 #
@@ -132,7 +133,7 @@ def Get_Multiplexer_Group(Res, Description, Row):
         enable = Parts(1).strip()  # v1.22
         if enable == '[Multiplexer]':  # v1.22
             enable = 'SI_1'  # v1.22
-        return ''.join(__Add_Description('  '+line,section,True) for line in plan.commands(int(params[0]),params[2],enable))  # v1.22
+        return ''.join(__Add_Description('  '+line,section,True) for line in plan.commands(int(params[0]),params[2],enable,repeats=int(params[4])))  # v1.22
     MUX.validate_selection(MUX.read_ini(), "Multiplexer_" + str(Cells(Row, M25.Descrip_Col).Value), int(val(Parts(5))))  # v1.22
     LEDCnt = val(Parts(0))
     Groups = val(Parts(4))

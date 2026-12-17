@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-17) - web_multiplexer.py
+# Datei-Version: 1.00 (2026-12-18) - web_multiplexer.py
 # Name: web_multiplexer.py
 # Path: _web/web_multiplexer.py
 # Version: 1.00
-# Last Update: 2026-12-17
+# Last Update: 2026-12-18
 # Author: moosbewohner
 # Licence: GPL V3
 # History of Change:
+#   2026-12-18 Synchrone Vervielfachung ganzer Kombinationen im Makrodialog und bei der Codeerzeugung.
 #   1.00 2026-12-17 Multiplexer-Editor, originale Makroanbindung und zugehörige Prüfungen.
 from __future__ import annotations  # v1.00
 import configparser  # v1.00
@@ -57,7 +58,7 @@ async def parameters(old_macro, old_name, old_address, channel):  # v1.00
                     checks.append(ui.checkbox(str(i+1), value=False))  # v1.00
             with ui.row().classes('w-full no-wrap'):  # v1.00
                 brightness = ui.number(tr('Maximale Helligkeit'), value=mux.as_int(old[3], 128) if old else defaults['brightness'], min=0, max=255).props('outlined dense').classes('w-1/2')  # v1.00
-                repeats = ui.number(tr('Anzahl der Multiplexer Gruppen'), value=mux.as_int(old[4], 1) if old else defaults['repeats'], min=1, max=255).props('outlined dense').classes('w-1/2')  # v1.00
+                repeats = ui.number(tr('Synchrone Gruppen'), value=mux.as_int(old[4], 1) if old else defaults['repeats'], min=1, max=255, step=1, precision=0).props('outlined dense').classes('w-1/2')  # v1.00
             with ui.row().classes('w-full no-wrap'):  # v1.00
                 minimum = ui.input(tr('Minimale Umschaltzeit'), value=old[6] if old else defaults['minimum']).props('outlined dense').classes('w-1/2')  # v1.00
                 maximum = ui.input(tr('Maximale Umschaltzeit'), value=old[7] if old else defaults['maximum']).props('outlined dense').classes('w-1/2')  # v1.00
@@ -71,8 +72,9 @@ async def parameters(old_macro, old_name, old_address, channel):  # v1.00
                 section = selected.value  # v1.00
                 valid = section in mux.groups(parser)  # v1.00
                 parallel = mux.is_layout(parser,section)  # v1.00
-                for widget in [*checks,brightness,repeats,minimum,maximum,random_mode]:  # v1.00
+                for widget in [*checks,brightness,minimum,maximum,random_mode]:  # v1.00
                     widget.set_visibility(not parallel)  # v1.00
+                repeats.props('max=50' if parallel else 'max=255')  # v1.00
                 settings = mux.editor_defaults(parser, section)  # v1.00
                 description.set_text(parser.get(section, 'Description', fallback='') if valid else tr('Bitte eine Multiplexer.ini laden.'))  # v1.00
                 for i, check in enumerate(checks, 1):  # v1.00
@@ -118,7 +120,7 @@ async def parameters(old_macro, old_name, old_address, channel):  # v1.00
                         if enabled.value and not address.value.strip():  # v1.00
                             raise ValueError()  # v1.00
                         plan = Layout.load(parser,selected.value)  # v1.00
-                        dialog.submit({'section':selected.value,'macro':plan.macro(int(output.value)),'address':address.value.strip() if enabled.value else '[Multiplexer]'})  # v1.00
+                        dialog.submit({'section':selected.value,'macro':plan.macro(int(output.value), repeats.value),'address':address.value.strip() if enabled.value else '[Multiplexer]'})  # v1.00
                         return  # v1.00
                     mask = sum(1 << i for i, check in enumerate(checks) if check.value)  # v1.00
                     macro = mux.result(parser, selected.value, mask, int(brightness.value), int(repeats.value), int(M30.Convert_TimeStr_to_ms(minimum.value)), int(M30.Convert_TimeStr_to_ms(maximum.value)), random_mode.value, int(output.value))  # v1.00

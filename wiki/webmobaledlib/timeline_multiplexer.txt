@@ -31,3 +31,5 @@ Die Gruppenreiter unten bieten ein Kontextmenü zum Umbenennen, Duplizieren, Ver
 ===== An die LichtMaschine übertragen =====
 
 Nach **An Studio senden** steht das erzeugte Multiplexer-Makro im Programmgenerator zur Verfügung. Dort werden Zielzeile und gegebenenfalls DCC-Adresse oder Schalter festgelegt. Die eigentliche Übertragung erfolgt über die vorhandenen Studio-Funktionen und die ausgewählte LichtMaschine.
+
+Im Makrodialog ist „Synchrone Gruppen“ auch für gespeicherte Kombinationen wählbar (1–50). Die gesamte Kombination wird hintereinander auf weitere LEDs kopiert. Beispiel: 10 LEDs pro Kombination ergeben bei 3 synchronen Gruppen 30 LEDs. Die Kopien verwenden dieselbe Ablaufsteuerung, benötigen keine zusätzlichen lokalen Eingänge und laufen synchron. Die unabhängigen Abläufe der Teilgruppen bleiben erhalten.
