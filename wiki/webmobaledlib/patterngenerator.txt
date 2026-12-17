@@ -1,5 +1,5 @@
 ====== MobaLedLib Studio – Der Timeline Editor ======
-//Seitenstand 1.08 (2026-12-17), gilt für Version 6.38 mit Multiplexer-Erweiterung//
+//Seitenstand 1.08 (2026-12-17), gilt für Version 6.41 mit Multiplexer-Erweiterung//
 
 Mit dem **Timeline Editor** entwirfst du **eigene Lichtmuster** für LEDs: Wechselblinker, Lauflichter, Ampeln, Signale und vieles mehr. Du schreibst in einer Tabelle auf, **welche LED wie lange leuchtet**, und das Programm macht daraus ein **Makro**. Das Makro trägst du in den [[anleitungen:mobaledlibstudio:programmgenerator|Programmgenerator]] ein, und es geht mit auf die LichtMaschine.
 

@@ -1,9 +1,33 @@
-Datei-Version: 1.231 (2026-12-17) - HOC_Anwender.md
-Stand: Version 6.38
+Datei-Version: 1.235 (2026-12-17) - HOC_Anwender.md
+Stand: Version 6.41
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Gilt ab Version 1.39. Neueste Version oben.
+
+## Version 6.41 (2026-12-17): Hinweis „Schon übertragen“
+
+Neue Funktionen:
+- Schnelles Update (alle LichtMaschinen, die es unterstützen, also ESP32 und Pico): Drückt man ein zweites Mal Setup übertragen, ohne etwas zu ändern, erscheint für 10 Sekunden die Meldung „Schon übertragen“ und das Fenster Kompilieren und Hochladen bleibt so lange offen.
+
+## Version 6.40 (2026-12-17): Meldung bei Pico mit anderer Firmware
+
+Korrekturen:
+- Steckt am gewählten Anschluss keine LichtMaschine, sondern ein anderes MobaLedLib-Gerät (zum Beispiel ein Pico mit der Servo-Firmware PicoServo-Tiny), sagt die Meldung beim Verbinden das jetzt deutlich und nennt den Weg zurück zur LichtMaschine.
+- Antwortet ein Pico beim Verbinden nicht, weist die Meldung auf eine mögliche andere Firmware und die BOOTSEL-Taste hin.
+
+## Version 6.39 (2026-12-17): Übersetzungen
+
+Neue Funktionen:
+- Die Beschreibung der Blätter im Timeline Editor erscheint in der eingestellten Sprache (auch Italienisch, Spanisch und Dänisch).
+- Wiki: Die Seite Verbinden und Übertragen beschreibt die Geräteauswahl mit Geräten anderer Typen.
+
+Korrekturen:
+- Die Mouseover-Texte erscheinen im ganzen Programm in der eingestellten Sprache, vorher standen viele (zum Beispiel im Timeline Editor) auf Deutsch.
+- Das Menü Werkzeuge mit „Wartung“ und „Firmware installieren“ ist übersetzt.
+- Im Fenster Erweiterungen sind Namen, Beschreibungen und Zusatzhardware der Erweiterungen übersetzt.
+- Das Kontextmenü der Goto-Zeile im Timeline Editor ist übersetzt.
+- Fehlende Übersetzungen ins Niederländische, Französische, Italienische, Spanische und Dänische sind ergänzt (zum Beispiel im Bedingungs-Editor).
 
 ## Version 6.38 (2026-12-17): Geräteauswahl, ESP32-S3, Firmware
 

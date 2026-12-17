@@ -1,6 +1,6 @@
 ====== Multiplexer im Timeline-Editor ======
 
-Datei-Version: 1.00 (2026-12-17), gilt für MobaLedLib Studio 6.38 mit Multiplexer-Erweiterung.
+Datei-Version: 1.00 (2026-12-17), gilt für MobaLedLib Studio 6.41 mit Multiplexer-Erweiterung.
 
 ===== Gruppen zusammenstellen =====
 

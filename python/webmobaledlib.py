@@ -1,8 +1,8 @@
-# Datei-Version: 6.38 (2026-12-17) - webmobaledlib.py
+# Datei-Version: 6.41 (2026-12-17) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.38
+# Version:        6.41
 # Last Update:    2026-12-17
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
@@ -564,6 +564,15 @@
 #                     Geraete anderer Typen in der Geraeteauswahl (web_form_comport 1.61, web_form_options 1.98); Startmeldung ESP32S3 (M06 1.29,
 #                     serial_transport 1.03); showColor statt clearLeds; MLLIDENT nur an ESP32 und Pico (M07_COM_Port_New 1.35); extensions.loop()
 #                     im Thread von Update(). VERSION und REQUIRED_FILES. Zeilen mit '# v6.38'
+#   6.39  2026-12-17  Fehlende Uebersetzungen: Mouseover-Texte wurden nie uebersetzt (web_i18n 1.12), Menue Werkzeuge mit Wartung und Firmware installieren,
+#                     Fenster Erweiterungen (web_form_options 1.99), Kontextmenue der Goto-Zeile (timeline_editor 1.10), Standardbeschreibung der Blaetter im
+#                     Timeline Editor (web_timeline 1.14, csv/PA_Languages.csv), 39 neue Texte und 255 fehlende Uebersetzungen in csv/Web_Languages.csv.
+#                     VERSION und REQUIRED_FILES. Zeilen mit '# v6.39'
+#   6.40  2026-12-17  Verbinden mit einem Pico, auf dem eine andere Firmware laeuft (PicoServo-Tiny): eigene Meldung „Keine LichtMaschine an diesem Anschluss“ statt des
+#                     allgemeinen Textes, Hinweis auf BOOTSEL (web_serial 1.45, csv/Web_Languages.csv, test_other_device_connect 1.00). VERSION und REQUIRED_FILES. Zeilen mit '# v6.40'
+#   6.41  2026-12-17  Schnelles Update (ESP32/Pico): zweites Setup uebertragen ohne Aenderung: das Fenster Kompilieren und Hochladen bleibt 10 s offen und
+#                     die Meldung 'Schon übertragen' erscheint fuer 10 s (M08_ARDUINO 1.53, M42_Dyn_Config 1.19, web_log 1.20, web_dialogs 1.20, Web_Languages.csv).
+#                     VERSION und REQUIRED_FILES. Zeilen mit '# v6.41'
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -1004,6 +1013,9 @@ REQUIRED_FILES = {  # v1.75
     "proggen/M39_Simulator.py": "1.16", "headless/headless_usb_detect.py": "1.06", "_web/web_usb_list.py": "1.02", "_web/web_serial.py": "1.44",  # v6.38 (Pull Requests 202, 204, 205, 206, 208)
     "_web/web_form_comport.py": "1.61", "_web/web_form_options.py": "1.98", "serial_transport.py": "1.03", "proggen/M06_Write_Header.py": "1.29",  # v6.38 (Pull Requests 208, 209, 210)
     "proggen/M07_COM_Port_New.py": "1.35",  # v6.38 (Pull Request 212)
+    "_web/web_i18n.py": "1.12", "_web/timeline_editor.py": "1.10", "_web/web_timeline.py": "1.14", "_web/web_form_options.py": "1.99",  # v6.39 (Uebersetzungen)
+    "_web/web_serial.py": "1.45",  # v6.40 (Meldung bei anderem MobaLedLib-Geraet, PicoServo-Tiny)
+    "proggen/M08_ARDUINO.py": "1.53", "proggen/M42_Dyn_Config.py": "1.19", "_web/web_log.py": "1.20", "_web/web_dialogs.py": "1.20",  # v6.41 (Schon übertragen)
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75
 
@@ -2428,7 +2440,10 @@ def font_scales(ctrl) -> dict:
 # VERSION = "6.35 (2026-12-15)"  # v6.35  # v6.36 (entfallen)
 # VERSION = "6.36 (2026-12-16)"  # v6.36  # v6.37 (entfallen)
 # VERSION = "6.37 (2026-12-17)"  # v6.37  # v6.38 (entfallen)
-VERSION = "6.38 (2026-12-17)"  # v6.38
+# VERSION = "6.38 (2026-12-17)"  # v6.38  # v6.39 (entfallen)
+# VERSION = "6.39 (2026-12-17)"  # v6.39  # v6.40 (entfallen)
+# VERSION = "6.40 (2026-12-17)"  # v6.40  # v6.41 (entfallen)
+VERSION = "6.41 (2026-12-17)"  # v6.41
 # VERSION = "4.09 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.08 (2026-11-19)"  # v3.64 (entfallen)
 # VERSION = "4.07 (2026-11-19)"  # v3.64 (entfallen)
@@ -9141,7 +9156,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
                     _PATT["page"] = HeadlessPatternGeneratorPage(ctrl)  # v1.39
 #                 patt_state["view"] = web_pattgen.build(ctrl, _PATT["page"], lambda: font_scales(ctrl)["grid"], offer_download=offer_download)  # v1.60  # v6.28 (entfallen)
                 patt_state["view"] = web_timeline.build(ctrl, _PATT["page"], lambda: font_scales(ctrl)["grid"], offer_download=offer_download)  # v1.60  # v6.28
-                patt_state["view"].mux_to_generator = lambda: tabs.set_value("pg")  # v6.39
+                patt_state["view"].mux_to_generator = lambda: tabs.set_value("pg")  # v6.42
             except Exception:  # noqa: BLE001  # v1.39
                 logger.exception("Der Timeline Editor konnte nicht aufgebaut werden")  # v3.43  # v1.39
                 ui.label("Der Timeline Editor konnte nicht aufgebaut werden. Einzelheiten stehen im Protokoll (Hilfe \u2192 Logfile anzeigen).").classes("text-negative")  # v1.39
@@ -10019,7 +10034,7 @@ def main():
               f"  netsh advfirewall firewall add rule name=\"webMobaLedLib\" dir=in action=allow protocol=TCP localport={args.port} profile=private\n")  # v1.66
     # for url, folder in (("/mll_images", "images"), ("/mll_icons", "icons")):     # Symbole fuer Toolbar und Makrobaum  # v2.57 (entfallen)
     # for url, folder in (("/mll_images", "images"), ("/mll_icons", "icons"), ("/mll_icons_gross", "icons_gross")):     # Symbole fuer Toolbar und Makrobaum  # v2.68 (entfallen)
-    nicegui_app.add_static_files("/mux-icons", os.path.join(here, "_web", "mux_icons"))  # v6.39
+    nicegui_app.add_static_files("/mux-icons", os.path.join(here, "_web", "mux_icons"))  # v6.42
     for url, folder in (("/mll_images", "images"), ("/mll_images_btn", "images_btn"), ("/mll_icons", "icons"), ("/mll_icons_gross", "icons_gross")):     # Symbole fuer Toolbar und Makrobaum  # v2.68
         if os.path.isdir(os.path.join(here, folder)):
             nicegui_app.add_static_files(url, os.path.join(here, folder))

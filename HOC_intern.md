@@ -1,11 +1,86 @@
-Datei-Version: 1.231 (2026-12-17) - HOC_intern.md
-Stand: Version 6.38
+Datei-Version: 1.235 (2026-12-17) - HOC_intern.md
+Stand: Version 6.41
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
 Gilt ab Version 1.39. Frühere Versionen sind nicht erfasst. Basis der Versionsnummer ist `VERSION` in `webmobaledlib.py`.
 Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Datei, Version, Änderung). Neueste Version oben.
 Pfade beziehen sich auf den Ordner `python`.
+
+---
+
+## 6.41 (2026-12-17): Schnelles Update, Hinweis „Schon übertragen“
+
+Anlass: Rückmeldung an Harold (2026-12-17): Beim ESP32 mit schnellem Update geht beim zweiten Setup übertragen (ohne Änderung) das Kompilierfenster nur ganz kurz auf und wieder zu. Gewünscht: Fenster länger offen und eine Meldung wie „Schon übertragen“ für etwa 10 Sekunden. Version 6.41 setzt auf 6.40 (PR 219, Hinweis PicoServo beim Verbinden) auf.
+
+**Ursache:** War die Konfiguration im Gerät schon aktuell, schrieb `M42._try_config_once` nur eine grüne Zeile ins Fenster; M08 schaltete sofort zurück (`showFramebyName("ProgGeneratorPage")` → `weblog.close_later()`), danach schloss `close_later_if_ok` das Fenster nach der Einstellung „Fenster nach Erfolg schließen“ (bei „sofort“ sofort).
+
+**Änderung:** `M42` merkt sich den Fall (`_state["already_current"]`, `Already_Current()` liefert ihn einmal, `Try_Config_Only` setzt ihn zurück). `M08.Show_Already_Current` ruft `weblog.hold_open(10)` und zeigt mit `web_dialogs.notify` die Meldung „Schon übertragen: Die Konfiguration in der LichtMaschine ist schon aktuell. Es wurde nichts übertragen.“ für 10 s (Mitte des Bildschirms, Knopf OK). Gilt für alle Geräte mit schnellem Update (ESP32 und Pico, `M42.Upload_Possible`). Aufgerufen in `Compile_and_Upload_Prog_to_Arduino` (USB) und `Compile_and_Upload_ESP32_Setup` (USB und WLAN). `WebLog.hold_open`: `close_later` wartet mindestens bis zum Ende der Haltezeit (auch bei „sofort“; „nie“ bleibt nie); ein neuer Lauf (`delete_text_from_textwindow`) hebt sie auf.
+
+**Geprüft (Cloud-Container, Linux, Python 3.13, ohne tkinter mit `no_tk`):** neuer Test `test_schon_uebertragen.py` (7 Tests: Merker nur bei „schon aktuell“ und einmal lesbar, Haltezeit gegen „sofort“ und gegen längere Einstellung, neuer Lauf, Meldung und Haltezeit aus M08, beide Aufrufstellen, Übersetzung in allen Sprachen); `test_dyn_config`, `test_dyn_config_wlan` (20 Tests), `test_upload_output`, `test_log_finished`, `test_log_drag`, `test_i18n_tooltip` grün; `web_i18n check` 100 %. **Nicht geprüft:** im Browser mit echtem ESP32 oder Pico.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `webmobaledlib.py` | 6.41 | VERSION, REQUIRED_FILES |
+| `proggen/M08_ARDUINO.py` | 1.53 | `Show_Already_Current`, Aufruf nach dem schnellen Update (USB und ESP32-Setup) |
+| `proggen/M42_Dyn_Config.py` | 1.19 | Merker `already_current`, `Already_Current()` |
+| `_web/web_log.py` | 1.20 | `hold_open(seconds)`: Fenster bleibt mindestens so lange offen |
+| `_web/web_dialogs.py` | 1.20 | `notify(text, type, seconds)` aus dem Worker-Thread |
+| `csv/Web_Languages.csv` | | 1 neuer Text in allen Sprachen |
+| `test_schon_uebertragen.py` | 1.00 | Neu |
+| `test_dyn_config_wlan.py` | 1.08 | Testumgebung um `Already_Current`/`Show_Already_Current` ergänzt, neuer Test |
+
+---
+
+## 6.40 (2026-12-17): Eigene Meldung, wenn am Anschluss keine LichtMaschine steckt (PicoServo-Tiny)
+
+Anlass: Fehlermeldung eines Testers (2026-12-17, Linux, 6.39): „Studio kann keine Verbindung zum RP2040 / Pico-Zero mehr herstellen, Board wird erkannt, auch am richtigen Port.“ Das Protokoll zeigt: Am 15.12. wurde über Optionen → Firmware installieren `PicoServo-Tiny-V1.2.uf2` auf den Pico geschrieben. Die Geräteauswahl meldet `PICOSERVO V1.2 MLL512V1`, auf `#?` kommen 0 Byte. Kein Fehler im Studio, aber die Meldung „Falsche oder keine Antwort … RECEIVE_LED_COLOR_PER_RS232“ führte in die Irre.
+
+**Änderung:** Kommt beim Verbinden keine Startmeldung und hat die Geräteauswahl am Anschluss ein anderes MobaLedLib-Gerät erkannt (`M07_COM_Port_New.OTHER_TYPES`, aus `~MLLINFO`), erscheint „Keine LichtMaschine an diesem Anschluss“ mit dem Gerätetyp und dem Weg zurück (Programm mit „Zum Arduino schicken“ neu aufspielen, BOOTSEL-Taste). Ist der Typ nicht bekannt (Geräteauswahl in diesem Programmlauf nicht geöffnet), bekommt ein Pico (USB-Kennung 2E8A) ohne Antwort im allgemeinen Text einen Hinweis auf eine andere Firmware und BOOTSEL. Beim stillen Verbinden bleibt es wie bisher beim Protokolleintrag.
+
+**Geprüft (Cloud-Container, Linux, Python 3.13):** `test_other_device_connect.py` (5 Tests, neu), `test_connection_signals`, `test_port_labels`, `test_pico_device_dialog`, `test_i18n_tooltip`, `test_plattform_csv`: grün. `test_esp32s3` und `test_hardware_type` je 1 Fehlschlag, auf 6.39 ohne die Änderung genauso (englische Texte im Container). `web_i18n check`: 1301 Texte, alle übersetzt. Nicht geprüft: echte Hardware (Pico mit PicoServo-Tiny).
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `webmobaledlib.py` | 6.40 | VERSION, REQUIRED_FILES |
+| `_web/web_serial.py` | 1.45 | Eigene Meldung bei anderem MobaLedLib-Gerät (`_other_device_type`), Pico-Hinweis (`_pico_no_answer_hint`) |
+| `csv/Web_Languages.csv` | | 4 neue Texte in allen 7 Sprachen |
+| `test_other_device_connect.py` | 1.00 | Neu |
+
+---
+
+## 6.39 (2026-12-17): Fehlende Übersetzungen (Timeline Editor, Menü Werkzeuge, Erweiterungen)
+
+Anlass: Fehlermeldung von Harold (2026-12-17, Bildschirmfotos eines Testers auf Niederländisch): Im Timeline Editor sind die meisten Mouseover-Texte und die Beschreibung deutsch, im Hauptmenü „Werkzeuge“, „Wartung“ und das Fenster Einstellungen/Erweiterungen.
+
+**Ursache 1, Mouseover-Texte im ganzen Programm:** `web_i18n.install` ersetzte `element.tooltip` über `getattr(sys.modules["nicegui"], "Element")`. Diesen Namen gibt es in NiceGUI 3 und 4 nicht, der Ersatz griff also nie. Alle Tooltips der Form `.tooltip('deutscher Text')` blieben deutsch, obwohl die Übersetzungen im Katalog standen; nur Stellen mit `.tooltip(tr(...))` waren übersetzt. Jetzt werden `nicegui.element.Element.tooltip` und jede Klasse von `ui.*` mit eigener `tooltip`-Methode (in NiceGUI 4 `Select`) umhüllt (`_tooltip_owners`, `_wrap_tooltip`, einmal je Klasse, `uninstall` stellt sie wieder her).
+
+**Ursache 2, Menü:** Der Auszug (`extract`) sammelte in `MENU` nur Texte mit Leerzeichen oder Umlaut; die Menünamen (Schlüssel, ein Wort wie „Werkzeuge“) fehlten im Katalog. Jetzt werden die Schlüssel mit eingesammelt. Neu im Katalog: Werkzeuge, Wartung, Wartung …, Firmware installieren, Firmware installieren … (auch Titel der Fenster).
+
+**Ursache 3, Beschreibung im Timeline Editor:** Die Standardbeschreibung („Mit diesem Blatt kann die Konfiguration …“) steht deutsch in den `.MLL_pcf`-Dateien (Main, Beispiele). Neu `web_timeline.shown_description`: Ist der Text die Standardbeschreibung (Vergleich ohne Leerraum, Zeilenumbrüche, Anführungszeichen und `{Attrib}`), zeigt das Feld die Übersetzung aus `csv/PA_Languages.csv` (ohne Übersetzung English). Der Bearbeiten-Dialog zeigt sie ebenso; gespeichert wird nur, wenn man den Text ändert. In `PA_Languages.csv` für diese Zeile Italienisch, Spanisch und Dänisch ergänzt, `??` (Zeichensatzfehler) in EN/NL/FR entfernt und das Satzende im Französischen korrigiert.
+
+**Weitere Stellen:** Kontextmenü der Goto-Zeile (Neuer Startpunkt, Sprungziel, Springen zu …, Sequenz beenden) lief nicht durch `tr()`, weil das Zeichen davor im Text stand. Fenster Erweiterungen: Namen und Beschreibungen aus `extensions_known.json` und die Zusatzhardware (`tr(ent["hardware"])`) im Katalog. Einstellung „Automatisch verbinden“.
+
+**Katalog (`csv/Web_Languages.csv`):** 39 neue Texte, 255 leere Spalten gefüllt (unter anderem der Bedingungs-Editor, „Spalte LM-Ausgang in der Tabelle änderbar“, die bisher 20 fehlenden Texte). `python _web/web_i18n.py check`: 1297 Texte, alle Sprachen 100 %. Die Übersetzungen ins Niederländische, Französische, Italienische, Spanische und Dänische sind Vorschläge von Claude und sollten von Muttersprachlern geprüft werden.
+
+**Geprüft (Cloud-Container, Linux, NiceGUI 4.1.0, Python 3.13):** Oberfläche auf Niederländisch mit Playwright: Menü „Gereedschap“ mit „Firmware installeren …“ und „Onderhoud …“, Fenster Onderhoud und Uitbreidingen, Mouseover-Texte im Timeline Editor, Standardbeschreibung. Neuer Test `test_i18n_tooltip.py` (6 Tests, grün mit NiceGUI 4.1.0 und 3.19.0). `run_tests.py`: 70 von 88 Dateien grün, die übrigen 18 schlagen im Container schon vor der Änderung genauso fehl (kein tkinter, deutsche Locale). **Nicht geprüft:** Oberfläche mit NiceGUI 3, Windows, Raspberry Pi.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `webmobaledlib.py` | 6.39 | VERSION, REQUIRED_FILES |
+| `_web/web_i18n.py` | 1.12 | Tooltips werden übersetzt (Element und Select); Auszug mit den Menünamen |
+| `_web/timeline_editor.py` | 1.10 | Kontextmenü der Goto-Zeile über `tr()` |
+| `_web/web_timeline.py` | 1.14 | `shown_description`: Standardbeschreibung in der Sprache der Oberfläche |
+| `_web/web_form_options.py` | 1.99 | Zusatzhardware der Erweiterungen übersetzt |
+| `csv/Web_Languages.csv` | | 39 neue Texte, 255 Übersetzungen ergänzt |
+| `csv/PA_Languages.csv` | | Standardbeschreibung: IT, ES, DA neu; EN, NL, FR korrigiert |
+| `test_i18n_tooltip.py` | 1.00 | Neu: Tooltips, Menünamen, Katalog vollständig, Standardbeschreibung |
+| `install/BETATEST_Checkliste.md` | 4.89 | Release 6.39: Punkte 571 bis 585 (6.37, PRs 202 bis 213, Übersetzungen) |
+| `install/ANLEITUNG_Installation.md` | 6.39 | Release 6.39: Datei-Version |
+| `wiki/webmobaledlib/pg_arduino.txt` | 1.26 | Geräteauswahl: Geräte anderer Typen mit „Unbekannte Ports anzeigen“, Frage nach der LichtMaschine (PR 209) |
+| `wiki/webmobaledlib/seiten_update.txt` | 1.28 | Spalte „Seit Paket 6.36“ |
+
+**Release 6.39** (2026-12-17): `Release_Stand_6.39.zip` mit `tools/release_bauen.py`, Vorpaket Release 6.36. Enthält 6.37, 6.38 und 6.39.
 
 ---
 
