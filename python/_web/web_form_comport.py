@@ -1,12 +1,13 @@
-# Datei-Version: 1.61 (2026-12-17) - web_form_comport.py
+# Datei-Version: 1.62 (2026-12-19) - web_form_comport.py
 # ----------------------------------------------------------------------------------------------
 # Name:           web_form_comport.py
 # Path:           _web/web_form_comport.py
-# Version:        1.61
-# Last Update:    2026-12-17
+# Version:        1.62
+# Last Update:    2026-12-19
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.62  2026-12-19  Geräteauswahl: die Typen Servo, Sound und 2x3 (type PICOSERVO, PICOSOUND, PICO2X3 laut ~MLLINFO) zeigen das Bild images/SoundServo_image.jpg. Zeilen mit '# v1.62'
 #   1.61  2026-12-17  Geräteauswahl der LichtMaschine: Der Typ des Blatts wird zuerst gesucht. Geräte anderer Typen (Classic, Pro, Pico) und unbekannte Anschlüsse erscheinen nur mit 'Unbekannte Ports anzeigen'; bei OK fragt ein Dialog, welche LichtMaschine es sein soll (nur die, die die USB-Kennung laut devices.detect zulässt, Namen wie im Menü der Hardware Optionen). Abbrechen lässt die Liste offen; OK stellt den Typ um und speichert das Gerät im Blatt. Gemeinsamer Dialograhmen ask_dialog. Zeilen mit '# v1.61'
 #   1.60  2026-12-16  Chip-Prüfung (esptool) über die gemeinsame Funktion web_serial.verify_esp32_chip (unter der Anschluss-Sperre, einmal je Anschluss; dieselbe Prüfung macht das Verbinden, wenn die Info ausbleibt): kein PermissionError mehr, wenn gleichzeitig ein Befehl an den Anschluss geht. Zeilen mit '# v1.60'
 #   1.59  2026-12-15  LichtMaschine Pro mit ESP32-S3: bei OK stellt _apply_esp32_chip die Build-Optionen nach dem Chip des gewaehlten Anschlusses ein (USB-Kennung, headless_usb_detect.chip_for_port); der Anwender waehlt weiter nur LichtMaschine Pro; die Spalte Typ der Geraeteauswahl zeigt ESP32-S3 statt ESP32: nach platform=ESP32S3 in ~MLLINFO (Firmware), sonst nach der USB-Kennung 303A (_port_chips); bei einem Wechsel des Anschlusses prueft esptool den Chip einmal (_verify_esp32_chip); hat die Firmware schon auf ~MLLINFO geantwortet (platform=ESP32 oder ESP32S3), entfaellt esptool, es bleibt der Fallback ohne Antwort. Zeilen mit '# v1.59'
@@ -119,6 +120,7 @@ except ImportError:                                   # aeltere Installation ohn
 
 logger = logging.getLogger(__name__)
 
+OTHER_IMAGE = "SoundServo_image.jpg"  # v1.62: Bild für Servo, Sound und 2x3 (images/)
 OTHER_TYPE_NAMES = {"PICOSERVO": "Servo", "PICOSOUND": "Sound", "PICO2X3": "2x3"}  # v1.41: type aus '~MLLINFO' -> Anzeige in der Spalte Typ; unbekannte type-Strings werden unveraendert angezeigt
 
 def _possible_devices(cp):  # v1.61: LichtMaschinen (key, Name, Haupttyp) laut devices.detect (Schluessel wie Spalte 'LichtMaschinen' der Liste der USB Geraete, web_usb_list._row); Name und Reihenfolge wie im Menue der Hardware Optionen (web_form_options.device_groups); leer = unbekannt
@@ -640,11 +642,14 @@ def make_class(Base):
 
         def _platform_image(self, dev):  # v1.51: Bild aus der Liste platforms (csv/Lichtmaschinen_prop.json) zur Plattform des Geraets laut ~MLLINFO; '' wenn es keines gibt
             plat = self._device_platform(dev) if dev else ""
-            if not plat:
+            ent_ = self._info.get(dev) if dev else None  # v1.62
+            other = ((ent_[1] if ent_ is not None else None) or {}).get("type") in OTHER_TYPE_NAMES  # v1.62: Servo, Sound, 2x3
+            if not plat and not other:  # v1.62
                 return ""
             try:
                 from _web import web_startpage as SP
-                name = SP.platform_image(plat)
+                # name = SP.platform_image(plat)  # v1.62 (entfallen)
+                name = OTHER_IMAGE if other and SP.image_exists(here, OTHER_IMAGE) else SP.platform_image(plat) if plat else None  # v1.62: gemeinsames Bild für Servo, Sound, 2x3
             except Exception:                                      # noqa: BLE001
                 logger.debug("Bild der Plattform nicht ermittelt", exc_info=True)
                 name = None

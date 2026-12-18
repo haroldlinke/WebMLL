@@ -204,13 +204,16 @@ class FirmwareDeviceTests(unittest.TestCase):
         SP.platform_image = lambda plat, base_dir=None: "PICO_image.png" if plat == "MLL512V1" else None
         try:
             self.form._compute_new()
-            self.form._info["COM6"] = (0, {"kind": "servo", "type": "PICOSERVO", "ver": "1.0", "platform": "MLL512V1"}, 1)
+            self.form._info["COM6"] = (0, {"kind": "other", "type": "ANDERES", "ver": "1.0", "platform": "MLL512V1"}, 1)
             self.M07.SERVO_PORTS["COM6"] = "1.0"
             self.form._compute_new()
             self.form._sel_dev = "COM6"
             self.assertEqual(self.form._board_view()["image"], "/mll_images/PICO_image.png")       # Bild der Plattform, auch bei 'Andere MobaLedLib Geraete'
-            self.form._info["COM6"] = (0, {"kind": "servo", "type": "PICOSERVO", "ver": "1.0", "platform": "UNBEKANNT"}, 1)
+            self.form._info["COM6"] = (0, {"kind": "other", "type": "ANDERES", "ver": "1.0", "platform": "UNBEKANNT"}, 1)
             self.assertEqual(self.form._board_view()["image"], "")                                  # kein Bild bekannt: wie bisher keines
+            for typ in ("PICOSERVO", "PICOSOUND", "PICO2X3"):                                       # Servo, Sound, 2x3: gemeinsames Bild
+                self.form._info["COM6"] = (0, {"kind": "servo", "type": typ, "ver": "1.0", "platform": "MLL512V1"}, 1)
+                self.assertEqual(self.form._board_view()["image"], "/mll_images/SoundServo_image.jpg", typ)
             self.form._sel_dev = "COM5"
             self.assertTrue(self.form._board_view()["image"])                                       # Pico: Bild des Boards
         finally:
