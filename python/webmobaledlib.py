@@ -3008,7 +3008,7 @@ document.addEventListener('dblclick', function (e) {
   if (!d) return;   // v3.71
   // if (e.shiftKey) return;   // v5.27: Umschalt + Doppelklick bearbeitet den Text (Experten)  // v5.73 (entfallen: steht hinter der Spalte, im Symbol zaehlt Umschalt nicht)
   const cell = e.target && e.target.closest ? e.target.closest('.ag-cell') : null;
-  if (!cell || cell.classList.contains('ag-cell-inline-editing')) return;          // im Editor selbst nichts abfangen
+  if (!cell || !cell.closest('.mll-proggen-grid') || cell.classList.contains('ag-cell-inline-editing')) return; // v6.42: Nur die Tabelle des Programm Generators.          // im Editor selbst nichts abfangen
   const col = cell.getAttribute('col-id');
   // if (!col || (col !== d.typeCol && (!d.on || !d.cols.includes(col)))) return;   // v3.71: die Spalte Typ oeffnet immer die Typauswahl  // v5.73 (entfallen)
   const isIcon = !!col && col === d.iconCol;   // v5.73: Doppelklick auf das Makro-Symbol: gleich der Dialog des Makros (immer, auch mit Umschalt)
@@ -3032,7 +3032,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
   if (document.querySelector('.q-dialog')) return;
   const cell = e.target;
-  if (!cell || !cell.classList || !cell.classList.contains('ag-cell') || cell.classList.contains('ag-cell-inline-editing')) return;
+  if (!cell || !cell.classList || !cell.classList.contains('ag-cell') || !cell.closest('.mll-proggen-grid') || cell.classList.contains('ag-cell-inline-editing')) return; // v6.42: Andere Editoren nicht abfangen.
   const col = cell.getAttribute('col-id');
   const row = cell.closest('.ag-row');
   const r = row ? parseInt(row.getAttribute('row-id'), 10) : NaN;
@@ -3299,6 +3299,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         z21_tab = ui.tab("z21", label="Z21 Simulator")  # v2.05
         # ui.tab("mon", label="Serial Monitor")  # v5.53 (entfallen)
         ui.tab("mon", label="Serieller Monitor")  # v5.53
+        zugziel_tab = ui.tab("zugziel", label=tr("Zugzielanzeiger"))  # v6.47
         platform_tab = ui.tab("platform", label="Plattform Parameter")  # v6.36: Anzeige der Tabelle Platform_Parameters.csv, nur mit der Einstellung ShowPlatformParams, nicht im Anfänger Modus
         # ui.tab("arduinocfg", label="ARDUINO Einstellungen")  # v4.51 (entfallen: Reiter ohne Kopf, Aufruf ueber die Optionen / Hardware Optionen)
         # ui.tab("config", label="Programm Einstellungen")  # v4.51 (entfallen: Aufruf ueber das Menue Einstellungen)
@@ -3312,7 +3313,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
     # optional_tabs = {"servo2": servo2_tab, "z21": z21_tab, "patt": patt_tab}  # v4.51: Tabelle Faerben ist kein Reiterkopf mehr (Menueeintrag, siehe menu_elems)  # v6.09 (entfallen)
 #     optional_tabs = {"servo2": servo2_tab, "z21": z21_tab, "patt": patt_tab, "patt2": patt2_tab}  # v4.51: Tabelle Faerben ist kein Reiterkopf mehr (Menueeintrag, siehe menu_elems)  # v6.09: Timeline Editor2  # v6.28 (entfallen)
     # optional_tabs = {"servo2": servo2_tab, "z21": z21_tab, "patt": patt_tab}  # v4.51: Tabelle Faerben ist kein Reiterkopf mehr (Menueeintrag, siehe menu_elems)  # v6.09: Timeline Editor2  # v6.28  # v6.36 (entfallen)
-    optional_tabs = {"servo2": servo2_tab, "z21": z21_tab, "patt": patt_tab, "platform": platform_tab}  # v4.51: Tabelle Faerben ist kein Reiterkopf mehr (Menueeintrag, siehe menu_elems)  # v6.09: Timeline Editor2  # v6.28  # v6.36: Plattform Parameter
+    # optional_tabs = {"servo2": servo2_tab, "z21": z21_tab, "patt": patt_tab, "platform": platform_tab}  # v4.51: Tabelle Faerben ist kein Reiterkopf mehr (Menueeintrag, siehe menu_elems)  # v6.09: Timeline Editor2  # v6.28  # v6.36: Plattform Parameter  # v6.47 (entfallen)
+    optional_tabs = {"servo2": servo2_tab, "z21": z21_tab, "patt": patt_tab, "platform": platform_tab, "zugziel": zugziel_tab}  # v4.51: Tabelle Faerben ist kein Reiterkopf mehr (Menueeintrag, siehe menu_elems)  # v6.09: Timeline Editor2  # v6.28  # v6.36: Plattform Parameter  # v6.47
 
     menu_elems = {}                                    # Menueeintraege mit Schluessel (progcfg, sim): im Anfaenger Modus ausgeblendet  # v4.51
 
@@ -3328,6 +3330,9 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             element.set_visibility(on)  # v1.96
             if not on and tabs.value == tab_key:  # v1.96
                 tabs.set_value("pg")  # v1.96
+        toggle = menu_elems.get('zugziel_toggle')  # v6.47
+        if toggle is not None:  # v6.47
+            toggle.default_slot.children[0].set_text(tr('Zugzielanzeiger ausblenden') if web_tabs.tab_enabled('zugziel', ctrl) else tr('Zugzielanzeiger anzeigen'))  # v6.47
     apply_optional_tabs()  # v1.96
     pg_container = ui.column().classes("w-full gap-2 mll-pg").style("flex: 1 1 0; min-height: 0; flex-wrap: nowrap")
     pg_container.__enter__()                     # alles bis "pg_container.__exit__" gehoert zur Karte Programm Generator
@@ -3575,6 +3580,13 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         await finish_quit(choice)  # v6.22
 
     async def finish_quit(choice):  # v6.22: Beenden nach der Wahl im Dialog oder ohne Rueckfrage (unveraenderter Stand)
+        zugziel_view = zugziel_state.get('view')  # v6.47
+        if zugziel_view is not None:  # v6.47
+            if zugziel_view.building:  # v6.47
+                ui.notify(tr('Es läuft noch ein Vorgang. Bitte warten.'), type='warning')  # v6.47
+                return  # v6.47
+            if choice == 'save' and not await zugziel_view.save():  # v6.47
+                return  # v6.47
         _close_lang = _current_language_number()                      # vor dem Schliessen merken: danach liefert das Programm Deutsch  # v2.46
         if not close_session(choice == "save"):
             return
@@ -4254,7 +4266,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
     }
     if ROW_HEIGHT_FIXED:
         grid_options["rowHeight"] = 22                             # Grundhoehe der Zeilen (sonst schaetzt AG Grid 42 px je Zeile)
-    grid = ui.aggrid(grid_options).classes("w-full").style(
+    grid = ui.aggrid(grid_options).classes("w-full mll-proggen-grid").style(  # v6.47
         "position: absolute; top: 0; left: 0; right: 0; bottom: 0; height: 100%")
     grid.move(grid_wrap)
     mark("Tabelle angelegt")
@@ -6761,6 +6773,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             web_macro_tree.clear_forced()  # v5.73
 
     async def on_dblmacro(e):
+        if tabs.value != "pg":return  # v6.47: Keine ProgGenerator-Dialoge aus anderen Editoren öffnen.
         # """Doppelklick auf Name oder Beleuchtung (nur mit dem Schalter in den Programm Einstellungen): wie in Excel die Makroauswahl"""  # v3.71 (entfallen)
         """Doppelklick auf Typ, Name oder Beleuchtung."""  # v3.71
         a = e.args or {}
@@ -7650,6 +7663,12 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             return
         _AUTOSAVE["running"] = state["busy"] = True
         try:
+            zza_view = zugziel_state.get('view') if tabs.value == 'zugziel' else None  # v6.47
+            if zza_view is not None:  # v6.47
+                if zza_view.building:  # v6.47
+                    ui.notify(tr('Es läuft noch ein Vorgang. Bitte warten.'), type='warning')  # v6.47
+                    return  # v6.47
+                if not await zza_view.save():return  # v6.47
             def work():
                 sync_all_sheets()
                 ctrl.SaveConfigData()
@@ -8935,6 +8954,12 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
     from _web import web_arbeitsbereich  # v6.24
     web_arbeitsbereich.install(settings_table_prefix(), VERSION, area_snapshot, restart_program)  # v6.24
 
+    def toggle_zugziel():  # v6.47
+        from _web import web_tabs  # v6.47
+        ctrl.setConfigData('ShowZugzielanzeiger', '0' if web_tabs.is_enabled(ctrl.getConfigData('ShowZugzielanzeiger')) else '1')  # v6.47
+        ctrl.SaveConfigData()  # v6.47
+        apply_optional_tabs()  # v6.47
+
     MENU = {
         "Datei": [
             ("Speichern (Strg+S)", permanent_save),  # v4.38 (Issue 49)
@@ -8993,6 +9018,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             ("Einstellungen übernehmen …", import_settings),  # v4.24  # v4.51 (aus dem Menue Datei)
         ],
         "Werkzeuge": [  # v5.49 (Issue 75, Juergen): Datenuebertragung, Firmware und Wartung stehen nicht mehr in den Einstellungen und Hardware Optionen; im Anfaenger Modus ausgeblendet
+            ("Zugzielanzeiger anzeigen", toggle_zugziel, "zugziel_toggle"),  # v6.47
             ("Datenübertragung", lambda: __import__("_web.web_table_sync", fromlist=["open_dialog"]).open_dialog(on_changed=refresh_after_transfer)),  # v4.89 (Pull Request 57)  # v5.49 (aus dem Menue Einstellungen)
             ("Firmware installieren …", open_firmware_install),  # v5.49
             ("ESP32-Firmware über WLAN hochladen …", lambda: web_esp32_ota.open_dialog(pio=ota_arduino.Find_PIO() if ota_options.Is_PlatformIO() else None)),  # v5.49 (auch im Reiter WLAN (OTA))
@@ -9180,6 +9206,21 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
                                                   "texts": (tr("Verbinden"), tr("Trennen"))})  # v5.52  # v5.53: der Knopf heisst nur Verbinden
     mon_container.set_visibility(False)
     mark("Serial Monitor")
+
+    # ---- Zugzielanzeiger: eigener ESP32, gemeinsame Studio-Laufzeit und PlatformIO.  # v6.47
+    zugziel_container = ui.column().classes('w-full').style('flex:1 1 0;min-height:0;overflow:hidden;flex-wrap:nowrap')  # v6.47
+    zugziel_container.set_visibility(False)  # v6.47
+    zugziel_state = {'view': None}  # v6.47
+
+    async def run_zugziel_job(work):  # v6.47
+        if state['busy'] or minimal_state['running']:  # v6.47
+            raise ValueError(tr('Es läuft noch ein Vorgang. Bitte warten.'))  # v6.47
+        return await run_in_worker(work)  # v6.47: gemeinsamer Studio-Worker sperrt weitere Vorgänge.
+
+    def build_zugziel():  # v6.47
+        from _web import web_zugziel  # v6.47
+        with zugziel_container:  # v6.47
+            zugziel_state['view'] = web_zugziel.build(ctrl, job_runner=run_zugziel_job, on_back=lambda: tabs.set_value('pg'))  # v6.47
 
     # ---- Karte Patterngenerator (Version 1.39): wird erst beim ersten Oeffnen aufgebaut, die Arbeitsmappe gibt es nur einmal
     patt_container = ui.column().classes("w-full").style("flex: 1 1 0; min-height: 0; overflow: hidden; flex-wrap: nowrap")  # v1.39
@@ -9406,7 +9447,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         # if tab_name in built or not (tab_name in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21") or tab_name in settings_defs):  # v2.05  # v6.09 (entfallen)
 #         if tab_name in built or not (tab_name in ("farb", "patt", "patt2", "servo1", "servo2", "sound", "dcc", "z21") or tab_name in settings_defs):  # v2.05  # v6.09: patt2  # v6.28 (entfallen)
         # if tab_name in built or not (tab_name in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21") or tab_name in settings_defs):  # v2.05  # v6.09: patt2  # v6.28  # v6.36 (entfallen)
-        if tab_name in built or not (tab_name in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21", "platform") or tab_name in settings_defs):  # v2.05  # v6.09: patt2  # v6.28  # v6.36
+        # if tab_name in built or not (tab_name in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21", "platform") or tab_name in settings_defs):  # v2.05  # v6.09: patt2  # v6.28  # v6.36  # v6.47 (entfallen)
+        if tab_name in built or not (tab_name in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21", "platform", "zugziel") or tab_name in settings_defs):  # v2.05  # v6.09: patt2  # v6.28  # v6.36  # v6.47
         # if tab_name in built or not (tab_name == "farb" or tab_name in settings_defs):  # v1.39 (ersetzt)
             return
         built.add(tab_name)
@@ -9423,6 +9465,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             build_dcc()  # v1.95
         elif tab_name == "z21":  # v2.05
             build_z21()  # v2.05
+        elif tab_name == "zugziel":  # v6.47
+            build_zugziel()  # v6.47
         elif tab_name == "platform":  # v6.36
             build_platform()  # v6.36
         elif tab_name == "patt":  # v1.39
@@ -9444,6 +9488,14 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         if tab_state.pop("skip", False):                       # programmgesteuertes Zuruecksetzen des Reiters
             return
         old_tab, new_tab = tab_state["cur"], e.value
+        if old_tab == 'zugziel' and new_tab != old_tab and zugziel_state['view'] is not None:  # v6.47
+            if not await zugziel_state['view'].save():  # v6.47
+                tab_state['skip'] = True  # v6.47
+                tabs.set_value(old_tab)  # v6.47
+                return  # v6.47
+        if new_tab == 'zugziel' and not _wt.tab_enabled('zugziel', ctrl):  # v6.47
+            tabs.set_value('pg')  # v6.47
+            return  # v6.47
         entry = settings_pages.get(old_tab)
         if entry is not None and new_tab != old_tab and entry[0].changed():
             cfg_page, ask_title, ask_text = entry
@@ -9466,7 +9518,8 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         # if new_tab not in built and (new_tab in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21") or new_tab in settings_defs):  # v2.05  # v6.09 (entfallen)
 #         if new_tab not in built and (new_tab in ("farb", "patt", "patt2", "servo1", "servo2", "sound", "dcc", "z21") or new_tab in settings_defs):  # v2.05  # v6.09: patt2  # v6.28 (entfallen)
         # if new_tab not in built and (new_tab in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21") or new_tab in settings_defs):  # v2.05  # v6.09: patt2  # v6.28  # v6.36 (entfallen)
-        if new_tab not in built and (new_tab in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21", "platform") or new_tab in settings_defs):  # v2.05  # v6.09: patt2  # v6.28  # v6.36
+        # if new_tab not in built and (new_tab in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21", "platform") or new_tab in settings_defs):  # v2.05  # v6.09: patt2  # v6.28  # v6.36  # v6.47 (entfallen)
+        if new_tab not in built and (new_tab in ("farb", "patt", "servo1", "servo2", "sound", "dcc", "z21", "platform", "zugziel") or new_tab in settings_defs):  # v2.05  # v6.09: patt2  # v6.28  # v6.36  # v6.47
         # if new_tab not in built and (new_tab == "farb" or new_tab in settings_defs):  # v1.39 (ersetzt)
             ui.notify("Die Seite wird aufgebaut ...", timeout=4000)
             await asyncio.sleep(0.15)                          # die Meldung noch senden, bevor der Aufbau den Server blockiert
@@ -9487,6 +9540,7 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
         if new_tab == "patt" and old_tab != "patt" and patt_state["view"] is not None:  # v1.39
             patt_state["view"].refresh()  # v1.39  Tabelle und Blattreiter auffrischen
         mon_container.set_visibility(new_tab == "mon")
+        zugziel_container.set_visibility(new_tab == "zugziel")  # v6.47
         for tab_name, container in settings_containers.items():
             container.set_visibility(new_tab == tab_name)
         if old_tab == "farb" and new_tab != "farb":
