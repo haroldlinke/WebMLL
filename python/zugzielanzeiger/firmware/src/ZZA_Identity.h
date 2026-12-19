@@ -1,6 +1,7 @@
-// Datei-Version: 1.01 (2026-12-19) - ZZA_Identity.h
+// Datei-Version: 1.01 (2026-12-20) - ZZA_Identity.h
 // Author: moosbewohner. Licence: LGPL-2.1-or-later.
 // Studio-Protokoll von Jürgen Winkler: ~MLLINFO und ~MLLIDENT 1/0.
+// v1.01: Eigene Plattform ZZA aus Lichtmaschinen_prop.json statt der Hardwarefamilie ESP32.
 // v1.00: Getrennte, begrenzte Parser für USB/WLAN; zeitbegrenztes Identifikationsblinken.
 #pragma once // v1.00
 #include <Arduino.h> // v1.00
@@ -11,7 +12,7 @@ static bool zzaIdentifyActive = false; // v1.00
 
 static void ZZA_Info(Stream &port, const char *prefix = "~MLLINFO") { // v1.00
     port.print(prefix); // v1.00
-    port.println(" type=ZUGZIELANZEIGER platform=ESP32 ver=1.03"); // v1.00
+    port.println(" type=ZUGZIELANZEIGER platform=ZZA ver=1.03"); // v1.01
 } // v1.00
 
 class ZZA_AdminParser { // v1.00

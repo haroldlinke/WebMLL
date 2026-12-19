@@ -1,8 +1,9 @@
-# Datei-Version: 1.00 (2026-12-19)
+# Datei-Version: 1.00 (2026-12-20)
 # Name: web_zugziel_tools.py | Version: 1.00 | Author: moosbewohner
-# Path: _web/web_zugziel_tools.py | Last Update: 2026-12-19
+# Path: _web/web_zugziel_tools.py | Last Update: 2026-12-20
 # Licence: LGPL V2.1
 # History: 1.00 2026-12-18 Kleine Kontextvorschau, Hardwarediagnose und Gerätekonfiguration.
+#   2026-12-20 Gemeinsames Plattformbild für Gerätesuche und Kanalauswahl verwenden.
 from __future__ import annotations  # v1.00
 
 import base64  # v1.00
@@ -13,6 +14,7 @@ from functools import partial  # v1.00
 from nicegui import ui, run  # v1.00
 from _web.web_i18n import tr  # v1.00
 from _web.web_zugziel_messages import error_text  # v1.00
+from _web.web_startpage import platform_image  # v1.00
 from headless import headless_zugziel as data  # v1.00
 from headless import headless_zugziel_device as device  # v1.00
 
@@ -44,6 +46,7 @@ class DeviceTools:  # v1.00
 
     def channel_board(self, selected, *, owners=None, single=False, on_change=None):  # v1.00
         owners = owners or {}  # v1.00
+        image_name = platform_image('ZZA')  # v1.00
         buttons = {}  # v1.00
         def paint():  # v1.00
             for pin, button in buttons.items():  # v1.00
@@ -76,7 +79,7 @@ class DeviceTools:  # v1.00
             with ui.element('div').style('display:grid;grid-template-columns:minmax(190px,1fr) 300px minmax(190px,1fr);gap:8px;min-width:760px;--zza-board-height:clamp(260px,calc(100dvh - 340px),450px);'):  # v1.00
                 with ui.column().classes('w-full justify-between no-wrap').style('height:var(--zza-board-height);padding-top:calc(var(--zza-board-height)*0.196);padding-bottom:calc(var(--zza-board-height)*0.178);'):  # v1.00
                     for start in (16,20,24,28):group(start, True)  # v1.00
-                ui.image('/mll_images_btn/zza_controller_top.png?v=zza3-20261219').props('fit=contain').style('width:300px;height:var(--zza-board-height);')  # v1.00
+                ui.image('/mll_images/'+image_name if image_name else '').props('fit=contain').style('width:300px;height:var(--zza-board-height);')  # v1.00
                 with ui.column().classes('w-full justify-between no-wrap').style('height:var(--zza-board-height);padding-top:calc(var(--zza-board-height)*0.196);padding-bottom:calc(var(--zza-board-height)*0.178);'):  # v1.00
                     for start in (12,8,4,0):group(start, False)  # v1.00
         paint()  # v1.00

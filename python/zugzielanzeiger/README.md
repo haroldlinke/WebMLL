@@ -1,6 +1,6 @@
 # Zugzielanzeiger für MobaLedLib Studio
 
-Datei-Version: 1.00 (2026-12-19). Basis: Studio 6.46; optionaler Zugzielanzeiger für ESP32.
+Datei-Version: 1.00 (2026-12-20). Basis: Studio 6.46; optionaler Zugzielanzeiger für ESP32.
 
 NiceGUI-Port des TextMessages Tool v4 und PlatformIO-Projekt für den Zugzielanzeiger.
 
@@ -80,7 +80,7 @@ Das Protokoll enthält nach Ende ausdrücklich Erfolg oder Fehler. 100 Prozent
 übertragene Bytes allein ersetzen nicht die abschließende Erfolgsprüfung.
 
 Geräteidentifikation (Firmware-Port 1.03):
-- `~MLLINFO` antwortet mit `~MLLINFO type=ZUGZIELANZEIGER platform=ESP32 ver=1.03`.
+- `~MLLINFO` antwortet mit `~MLLINFO type=ZUGZIELANZEIGER platform=ZZA ver=1.03`.
 - `~MLLIDENT 1` lässt die vorhandene Status-LED schnell blinken; `~MLLIDENT 0` beendet das Blinken. Ohne erneute Anforderung endet es nach 1,8 Sekunden.
 - `~MLLIDENTITY` liefert dieselbe Kennung unter diesem Präfix; `~MLLIDENTITY 1/0` ist zusätzlich als Alias unterstützt. Studio verwendet regulär MLLINFO und MLLIDENT.
 - USB arbeitet weiterhin mit 115200 Baud. Die vorhandenen `#`-Anzeigebefehle bleiben erhalten; Admin-Befehle werden getrennt verarbeitet.
@@ -154,3 +154,5 @@ Auch nach einem vollständigen Firmware-Upload ist die kompilierte Konfiguration
 Integration vom 19.12.2026 auf main 6.46: WLAN-Antwortkorrektur MLLAdminCommunication.h 1.04 unverändert übernommen. Der ZZA-TCP-Kanal ruft kein WiFiClient.flush() auf; Dateisystem-Flush bleibt beim Speichern erhalten. Die frühen Standalone-Paketstarter und deren PlatformIO-Umleitungen gehören nicht zur Studio-Integration.
 
 Fehlermeldungen der ZZA-Dialoge werden in der gewählten Studio-Sprache angezeigt. Namensauflösung, Verbindungsablehnung, Zeitüberschreitung und ein nicht antwortendes Display werden getrennt erklärt. Ein nicht auflösbarer Hostname ist keine Displaydiagnose. Datei- und Eingabefehler verwenden ebenfalls übersetzbare Meldungen statt roher Betriebssystemtexte.
+
+Die eigene Plattform `ZZA` ist im Knoten `platforms` von `csv/Lichtmaschinen_prop.json` registriert. Die Gerätekennung verwendet `type=ZUGZIELANZEIGER platform=ZZA`; ESP32 bleibt das Hardware- und Buildziel. Name und Bild der Gerätesuche werden vom gemeinsamen Plattformkatalog geladen. Auch die grafische Kanalauswahl nutzt dessen Bild aus `images/ZZA_image.png`. Die Plattform erscheint nicht als LichtMaschine auf der Startseite. Für die neue Plattformkennung muss die ZZA-Firmware vollständig aktualisiert werden; eine ältere Firmware mit `platform=ESP32` bleibt am Gerätetyp erkennbar, liefert aber noch keine ZZA-Bildzuordnung.

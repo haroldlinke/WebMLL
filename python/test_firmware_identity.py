@@ -1,12 +1,13 @@
-# Datei-Version: 1.00 (2026-12-17)
+# Datei-Version: 1.00 (2026-12-20)
 # Name: test_firmware_identity.py
 # Path: test_firmware_identity.py
 # Version: 1.00
-# Last Update: 2026-12-17
+# Last Update: 2026-12-20
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
 #   1.00 2026-12-17 Identifikation, Rückwärtskompatibilität und Upload-Sperren prüfen.
+#   2026-12-20 Gerätekanal mit Plattform ZZA und ältere ESP32-Kennung prüfen.
 import unittest  # v1.00
 from unittest.mock import Mock, patch  # v1.00
 from headless import headless_firmware_identity as identity  # v1.00
@@ -68,7 +69,7 @@ class IdentityTests(unittest.TestCase):  # v1.00
                         self.assertEqual(stream.readline().strip(), hmac.digest(b'test-key', nonce, 'sha256').hex().encode('ascii'))  # v1.00
                         connection.sendall(b'OK\n')  # v1.00
                         self.assertEqual(stream.readline(), b'~MLLINFO\n')  # v1.00
-                        connection.sendall(b'~MLLINFO type=ZUGZIELANZEIGER platform=ESP32 ver=1.01\r\n')  # v1.00
+                        connection.sendall(b'~MLLINFO type=ZUGZIELANZEIGER platform=ZZA ver=1.03\r\n')  # v1.00
             except BaseException as error:errors.append(error)  # v1.00
             finally:listener.close()  # v1.00
         thread = threading.Thread(target=device, daemon=True)  # v1.00
