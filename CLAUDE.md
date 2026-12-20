@@ -28,7 +28,7 @@ Inhalt: Python-Dateien unter `python/…`, Wiki-Seiten unter `wiki/webmobaledlib
 - **HOC_intern.md:** pro Version ein Abschnitt mit Anlass und Tabelle „Datei, Version, Änderung“.
 - **HOC_Anwender.md:** pro Version „Neue Funktionen:“ und „Korrekturen:“, je Punkt ein kurzer Satz.
 - Nach der Änderung `python -c "import ast; ast.parse(...)"` für jede geänderte Python-Datei und vorhandene Tests laufen lassen (`python/test_*.py`).
-- **`test_firmware_build.py` nicht automatisch ausführen**, auch nicht bei Änderungen an C++-Code (`.h`, `.ino`, `.cpp`). Der Test (PlatformIO-Build, langsam, scheitert ohne Toolchain) läuft nur automatisch, wenn eine neue Release gebaut wird. Bei allen anderen Testläufen ausnehmen; ein manueller Start ist jederzeit möglich.
+- **`test_firmware_build.py` läuft nur beim Erzeugen einer Release oder wenn es manuell gestartet wird.** Bei normalen Testläufen wird er ausgelassen, auch nicht bei Änderungen an C++-Code (`.h`, `.ino`, `.cpp`). Grund: Der Test (PlatformIO-Build) ist langsam und scheitert ohne Toolchain.
 - Mehrere zusammengehörige Dateien immer in **einer** ZIP liefern.
 
 ## Wünsche und Releases
