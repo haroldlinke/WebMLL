@@ -1,12 +1,13 @@
-# Datei-Version: 1.03 (2026-12-20) - test_pico_device_dialog.py
+# Datei-Version: 1.04 (2026-12-20) - test_pico_device_dialog.py
 # ----------------------------------------------------------------------------------------------
 # Name:           test_pico_device_dialog.py
 # Path:           test_pico_device_dialog.py
-# Version:        1.03
+# Version:        1.04
 # Last Update:    2026-12-20
 # Author:         Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.04  2026-12-20  'Andere MobaLedLib Geraete' (Zugzielanzeiger, Servo-Module) erscheinen ohne 'Unbekannte Ports anzeigen' nur mit derselben Hardware wie das Blatt; mit dem Kontrollkaestchen auch die anderer Hardware in der Gruppe 'MobaLedLib Geraete mit anderer Plattform' (waehlbar, OK fragt Sicherheit und Typ); _apply_group bleibt (web_form_comport 1.63). Zeilen mit '# v1.04'
 #   1.03  2026-12-20  Eigene ZZA-Plattform und Bild in der Gerätesuche prüfen (Pull Request 247); Bild SoundServo_image.jpg für MLL512V1 (Pull Request 250). Zeilen mit '# v1.03'
 #   1.02  2026-11-30  Schreibweise LichtMaschine statt Lichtmaschine in allen Texten und Ausgaben (webmobaledlib 5.74). Zeilen mit '# v5.74'
 #   1.01  2026-11-27  Normaler Modus (web_form_comport 1.52): nur Geraete des Typs des Blattes; platforms der Lichtmaschinen_prop.json 1.06 enthaelt auch AM328, ESP32, PICO;
@@ -78,6 +79,7 @@ class FirmwareDeviceTests(unittest.TestCase):
         self.M07.portlist.comports = self.original
         self.M07New.Ident_Send_Keepalive, self.M07New._Ident_Post = self.saved
         self.M07.SERVO_PORTS.pop("COM6", None)
+        self.form.__dict__.pop("_sheet_group", None)  # v1.04: Blatt wieder aus der Arbeitsmappe
 
     def test_only_pico_devices_are_listed(self):
         self.form._compute_new()
@@ -222,7 +224,7 @@ class FirmwareDeviceTests(unittest.TestCase):
         finally:
             SP.platform_image = original
 
-    def test_zza_platform_image_in_device_search_keeps_lightmachine_selection_blocked(self):  # v1.03
+    def test_zza_platform_image_in_device_search_and_selection_with_confirmation(self):  # v1.03  # v1.04
         self.M07.SERVO_PORTS["COM6"] = "1.03"  # v1.03
         self.form._info["COM6"] = (0, {"kind": "other", "type": "ZUGZIELANZEIGER", "ver": "1.03", "platform": "ZZA"}, 1)  # v1.03
         self.form._compute_new()  # v1.03
@@ -230,7 +232,72 @@ class FirmwareDeviceTests(unittest.TestCase):
         self.assertEqual(self.form._device_platform("COM6"), "ZZA")  # v1.03
         self.assertEqual(self.form._board_view()["image"], "/mll_images/ZZA_image.png")  # v1.03
         self.form._fw_mode = False  # v1.03
-        self.assertFalse(self.form._is_selectable(self.form._row("COM6")))  # v1.03
+        row = self.form._row("COM6")  # v1.04
+        self.assertTrue(self.form._is_selectable(row))  # v1.04: waehlbar, OK fragt nach
+        self.assertTrue(self.form._needs_confirm(row))  # v1.04: OK fragt 'Anderes MobaLedLib Geraet verwenden?'
+        self.form._sheet_group = lambda: "Pro"  # v1.04: COM6 hat Pico-Hardware: anderer Typ, OK fragt zusaetzlich den Typ der LichtMaschine
+        self.assertTrue(self.form._is_other_type(row))  # v1.04
+        self.assertTrue(self.form._not_auto(row))  # v1.04: nie von selbst gewaehlt
+        self.form._sheet_group = lambda: "Pico"  # v1.04: gleiche Hardware: keine Typabfrage
+        self.assertFalse(self.form._is_other_type(row))  # v1.04
+
+    def test_other_mobaledlib_devices_same_hardware_always_other_hardware_with_the_box(self):  # v1.04
+        self.form._fw_mode = False  # v1.04: LichtMaschine
+        self.M07.SERVO_PORTS["COM4"] = "1.03"  # v1.04: ZZA am ESP32 (CP210x)
+        self.M07.SERVO_PORTS["COM5"] = "1.0"  # v1.04: Servo-Modul am Pico
+        self.form._info["COM4"] = (0, {"kind": "other", "type": "ZUGZIELANZEIGER", "ver": "1.03", "platform": "ZZA"}, 1)  # v1.04
+        self.form._info["COM5"] = (0, {"kind": "servo", "type": "PICOSERVO", "ver": "1.0", "platform": "MLL512V1"}, 1)  # v1.04
+        try:  # v1.04
+            for sheet, same, other in (("Pro", "COM4", "COM5"), ("Pico", "COM5", "COM4")):  # v1.04
+                self.form._sheet_group = lambda sheet=sheet: sheet  # v1.04
+                self.form._show_unknown = False  # v1.04
+                self.form._compute_new()  # v1.04
+                groups = {r["dev"]: r["group"] for r in self.form._rows}  # v1.04
+                self.assertEqual(groups.get(same), "Servo", sheet)  # v1.04: gleiche Hardware: 'Andere MobaLedLib Geraete'
+                self.assertNotIn(other, groups, sheet)  # v1.04: ohne Kontrollkaestchen kein Geraet anderer Hardware
+                self.form._show_unknown = True  # v1.04
+                self.form._compute_new()  # v1.04
+                rows = {r["dev"]: r for r in self.form._rows}  # v1.04
+                self.assertEqual(rows[other]["group"], "Fremd", sheet)  # v1.04: mit dem Kontrollkaestchen in 'MobaLedLib Geraete mit anderer Plattform'
+                self.assertEqual(rows[other]["typ"], "Servo")  # v1.04
+                self.assertTrue(self.form._is_selectable(rows[other]))  # v1.04: in ProgGen waehlbar
+                self.assertTrue(self.form._needs_confirm(rows[other]) and self.form._is_other_type(rows[other]))  # v1.04: Sicherheit und Typ
+                self.assertNotIn(self.form._sel_dev, (other,))  # v1.04: nie von selbst gewaehlt
+        finally:  # v1.04
+            self.M07.SERVO_PORTS.pop("COM4", None)  # v1.04
+            self.M07.SERVO_PORTS.pop("COM5", None)  # v1.04
+
+    def test_identified_devices_of_other_hardware_are_grouped_and_listed_last(self):  # v1.04
+        self.form._fw_mode = False  # v1.04
+        self.form._sheet_group = lambda: "Pro"  # v1.04
+        self.form._show_unknown = True  # v1.04
+        self.form._compute_new()  # v1.04
+        order = [(r["group"] if "group" in r else r["typ"], r["dev"]) for r in self.form._rows]  # v1.04
+        groups = [g for g, _d in order]  # v1.04
+        self.assertEqual(groups[0], "Pro")  # v1.04: der Typ des Blatts zuerst
+        self.assertLess(groups.index("Fremd"), groups.index("unbekannt"))  # v1.04
+        self.assertEqual(sorted({d for g, d in order if g == "Fremd"}), ["COM3", "COM5", "COM6", "COM7"])  # v1.04: Nano (COM3, COM7) und Pico (COM5, COM6)
+
+    def test_ok_with_confirmed_zza_registers_it_for_the_upload(self):  # v1.04
+        import asyncio  # v1.04
+        from headless import headless_firmware_identity as ID  # v1.04
+        self.form._fw_mode = False  # v1.04
+        self.M07.SERVO_PORTS["COM6"] = "1.03"  # v1.04
+        self.form._info["COM6"] = (0, {"kind": "other", "type": "ZUGZIELANZEIGER", "ver": "1.03", "platform": "ZZA"}, 1)  # v1.04
+        self.form._sheet_group = lambda: "Pico"  # v1.04: COM6 hat Pico-Hardware (VID 2E8A)
+        self.form._compute_new()  # v1.04
+        self.form._sel_dev = "COM6"  # v1.04
+        saved = (self.form._apply_nano_bootloader, self.form._apply_esp32_chip)  # v1.04
+        self.form._apply_nano_bootloader = lambda *a, **k: None  # v1.04
+        self.form._apply_esp32_chip = lambda *a, **k: None  # v1.04
+        ID._CONFIRMED.clear()  # v1.04
+        try:  # v1.04
+            asyncio.run(self.form._before_accept(self.form._row("COM6")))  # v1.04
+            self.assertTrue(ID.is_confirmed_foreign("com6", "LICHTMASCHINE", "ZUGZIELANZEIGER"))  # v1.04
+            self.assertFalse(ID.is_confirmed_foreign("COM6", "LICHTMASCHINE", "PICOSERVO"))  # v1.04: andere Firmware: wieder gesperrt
+        finally:  # v1.04
+            self.form._apply_nano_bootloader, self.form._apply_esp32_chip = saved  # v1.04
+            ID._CONFIRMED.clear()  # v1.04
 
     def test_other_mobaledlib_devices_are_selectable(self):
         self.M07.SERVO_PORTS["COM6"] = "Servo"                                         # als Servo-Modul erkannt
@@ -239,7 +306,7 @@ class FirmwareDeviceTests(unittest.TestCase):
         self.assertEqual(rows["COM6"]["typ"], "Servo")
         self.assertTrue(self.form._is_selectable(rows["COM6"]))
         self.form._fw_mode = False
-        self.assertFalse(self.form._is_selectable(rows["COM6"]))                       # als Lichtmaschine bleibt es gesperrt
+        self.assertTrue(self.form._is_selectable(rows["COM6"]))                        # v1.04: auch als Lichtmaschine waehlbar (OK fragt nach)
 
     def test_stored_port_that_is_gone_is_not_listed(self):
         self.form._stored_port = "COM9"
@@ -247,7 +314,7 @@ class FirmwareDeviceTests(unittest.TestCase):
         self.assertNotIn("COM9", [r["dev"] for r in self.form._rows])
 
     def test_sheet_is_not_touched(self):
-        self.assertEqual(self.form._sheet_group(), "Pico")
+        self.assertEqual(self.form._sheet_group(), "Pico")  # Firmware-Auswahl: kein Blatt, alle Geraete gelten als Pico
         self.assertFalse(self.form._apply_group("Classic"))
         self.assertFalse(self.form._apply_group("Pro"))
 

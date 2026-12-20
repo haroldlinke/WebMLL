@@ -1,12 +1,13 @@
-# Datei-Version: 1.61 (2026-12-17) - web_form_comport.py
+# Datei-Version: 1.62 (2026-12-21) - web_form_comport.py
 # ----------------------------------------------------------------------------------------------
 # Name:           web_form_comport.py
 # Path:           _web/web_form_comport.py
-# Version:        1.61
-# Last Update:    2026-12-17
+# Version:        1.62
+# Last Update:    2026-12-21
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.62  2026-12-21  Geräteauswahl als generischer Dialog (web_device_select.select_device, aus _comport_async_new herausgelöst); die Form liefert die Quelle (_keep_unknown, _default_group, _set_type, _group_of_main, _before_accept), spec 'client' und 'unknown_box' für andere Komponenten (Zugzielanzeiger). Ohne 'Unbekannte Ports anzeigen' nur Geräte derselben Hardware wie das Blatt (auch andere MobaLedLib Geräte wie der Zugzielanzeiger in 'Andere MobaLedLib Geräte'); mit dem Kontrollkästchen zusätzlich die identifizierten Geräte anderer Hardware (Classic, Pro, Pico, Servo-Module, Zugzielanzeiger) in der Gruppe 'MobaLedLib Geräte mit anderer Plattform': wählbar, OK fragt 'Anderes MobaLedLib Gerät verwenden?' und den Typ der LichtMaschine (Typabfrage wie 1.61). Nach 'Ja, verwenden' sperrt die Prüfung der Gerätekennung beim Hochladen nicht mehr (headless_firmware_identity.confirm_foreign). Zeilen mit '# v1.62'
 #   1.61  2026-12-17  Geräteauswahl der LichtMaschine: Der Typ des Blatts wird zuerst gesucht. Geräte anderer Typen (Classic, Pro, Pico) und unbekannte Anschlüsse erscheinen nur mit 'Unbekannte Ports anzeigen'; bei OK fragt ein Dialog, welche LichtMaschine es sein soll (nur die, die die USB-Kennung laut devices.detect zulässt, Namen wie im Menü der Hardware Optionen). Abbrechen lässt die Liste offen; OK stellt den Typ um und speichert das Gerät im Blatt. Gemeinsamer Dialograhmen ask_dialog. Zeilen mit '# v1.61'
 #   1.60  2026-12-16  Chip-Prüfung (esptool) über die gemeinsame Funktion web_serial.verify_esp32_chip (unter der Anschluss-Sperre, einmal je Anschluss; dieselbe Prüfung macht das Verbinden, wenn die Info ausbleibt): kein PermissionError mehr, wenn gleichzeitig ein Befehl an den Anschluss geht. Zeilen mit '# v1.60'
 #   1.59  2026-12-15  LichtMaschine Pro mit ESP32-S3: bei OK stellt _apply_esp32_chip die Build-Optionen nach dem Chip des gewaehlten Anschlusses ein (USB-Kennung, headless_usb_detect.chip_for_port); der Anwender waehlt weiter nur LichtMaschine Pro; die Spalte Typ der Geraeteauswahl zeigt ESP32-S3 statt ESP32: nach platform=ESP32S3 in ~MLLINFO (Firmware), sonst nach der USB-Kennung 303A (_port_chips); bei einem Wechsel des Anschlusses prueft esptool den Chip einmal (_verify_esp32_chip); hat die Firmware schon auf ~MLLINFO geantwortet (platform=ESP32 oder ESP32S3), entfaellt esptool, es bleibt der Fallback ohne Antwort. Zeilen mit '# v1.59'
@@ -258,225 +259,6 @@ async def _comport_async(form, spec):
     return res
 
 
-# ------------------------------------------------------------------ neuer Dialog der Lichtmaschine (v1.11)
-async def _comport_async_new(form, spec):  # v1.11
-    from nicegui import ui
-    with wd._bridge["client"]:
-        with ui.dialog().props("persistent") as dlg, ui.card().classes("w-[900px] max-w-full"):
-            ui.label(spec["title"]).classes("text-h6")
-            # ---- oberer Bereich: Liste der Boards links, Bild rechts
-            with ui.row().classes("no-wrap w-full items-start"):
-                with ui.column().classes("grow gap-2"):
-                    text_lbl = ui.label(spec["text"]).style("white-space: pre-line")
-                    text_lbl.set_visibility(bool(spec["text"]))  # v1.16: ohne Text keine leere Zeile
-                    status = ui.label("").classes("text-grey-8").style("white-space: pre-line")
-                    status.set_visibility(False)  # v1.17: keine Statuszeile (Name des Anschlusses steht in der Liste)
-                    error = ui.label("").classes("text-red-8 text-bold").style("white-space: pre-line")
-                    error.set_visibility(False)
-                    with ui.row().classes("w-full items-center justify-between"):
-                        ui.label(spec["list_title"]).classes("text-subtitle2")
-                        chk = ui.checkbox(spec["unknown_text"], value=False)  # v1.48 (v1.46: in der Firmware-Auswahl aktiv)
-                    # list_box = ui.column().classes("w-full gap-0 border rounded").style("max-height: 260px; overflow-y: auto")  # v1.16 (entfallen)
-                    list_box = ui.column().classes("w-full gap-0 border rounded").style("max-height: 520px; overflow-y: auto")  # v1.16: Liste doppelt so hoch
-                    if spec["hint"]:
-                        ui.label(spec["hint"]).classes("text-caption").style("white-space: pre-line")
-                with ui.column().classes("items-end gap-2").style("min-width: 200px"):
-                    red_lbl = ui.label(spec["red_hint"] or "").classes("text-red-8").style("white-space: pre-line")
-                    red_lbl.set_visibility(bool(spec["red_hint"]))
-                    # img = ui.image(spec["image"] or "").classes("w-48")  # v1.55 (entfallen)
-                    # img.set_visibility(bool(spec["image"]))  # v1.55 (entfallen)
-                    with ui.element("div").classes("w-48 shrink-0").style("height: 9rem"):  # v1.55: Bildflaeche immer gleich gross; ohne Bild bleibt sie leer
-                        img = ui.image(spec["image"] or "").props("fit=contain").classes("w-full h-full")  # v1.55: Bild eingepasst
-                        img.set_visibility(bool(spec["image"]))  # v1.55
-
-            sig = [None]
-            selected_el = [None]  # v1.42: Zeile der Auswahl (zum Scrollen bei Pfeiltasten)
-            nav_on = [True]  # v1.42: Pfeiltasten wirken nur, solange kein weiterer Dialog (Typabfrage) offen ist
-
-            def render_list():
-                rows, sel = form._rows, form._sel_dev
-                s = (tuple((r["typ"], r.get("shown"), r["dev"], r["offline"], form._info_text(r["dev"]), form._info_version(r["dev"])) for r in rows), sel)  # v1.18: Firmware-Info ist Teil des Standes
-                if s == sig[0]:
-                    return
-                sig[0] = s
-                selected_el[0] = None  # v1.42
-                list_box.clear()
-                with list_box:
-                    if not rows:
-                        ui.label(spec["none_text"]).classes("text-grey-7 q-pa-sm")
-                        return
-                    grid = "display:grid;grid-template-columns:24px 90px 80px 90px minmax(0,1fr);column-gap:8px;align-items:center;width:100%"  # v1.25: feste Spalten
-                    with ui.element("div").classes("px-2 text-caption text-grey-7").style(grid):
-                        ui.label("")
-                        ui.label(spec["col_type"])
-                        ui.label(spec["col_port"])
-                        ui.label(spec["col_version"])
-                        ui.label(spec["col_name"])
-                    last = None
-                    for r in rows:
-                        if r["typ"] != last:
-                            last = r["typ"]
-                            ui.label(spec["groups"].get(last, last)).classes("w-full px-2 py-1 text-bold bg-grey-2")
-                        selected = r["dev"] == sel
-                        row = ui.element("div").classes("px-2 py-1 cursor-pointer" + (" bg-blue-1" if selected else "")).style(grid)
-                        row.on("click", lambda dev=r["dev"]: on_select(dev))
-                        if selected:  # v1.42
-                            selected_el[0] = row
-                        with row:
-                            ui.icon("block" if not form._is_selectable(r) else ("radio_button_checked" if selected else "radio_button_unchecked")).classes("text-grey-6" if not form._is_selectable(r) else "text-primary")  # v1.19  # v1.45
-                            ui.label(r.get("shown") or spec["types"].get(r["typ"], r["typ"]))  # v1.28: 'unbekannt' bei Pico ohne Firmware-Antwort
-                            ui.label(r["dev"]).classes("text-bold")
-                            ui.label(form._info_version(r["dev"]))             # v1.20: Version aus ~MLLINFO
-                            with ui.row().classes("items-center no-wrap gap-2 min-w-0"):
-                                if r["offline"]:
-                                    ui.badge(spec["offline_text"]).props("color=grey-7")
-                                else:
-                                    ui.label(r["desc"]).classes("text-caption text-grey-7")  # v1.17: USB Kennung (Name des Anschlusses)
-                                    if r.get("block_hint"):  # v1.59: gesperrte Zeile (ESP32-S3 am USB-Stecker): der andere Stecker gilt
-                                        ui.label(r["block_hint"]).classes("text-caption text-negative")  # v1.59
-
-            def refresh_view():  # Bild, Text und roter Hinweis zum aktuellen Board
-                try:
-                    view = form._board_view()
-                    text_lbl.set_text(view["text"])
-                    text_lbl.set_visibility(bool(view["text"]))  # v1.16
-                    red_lbl.set_text(view["red_hint"])
-                    red_lbl.set_visibility(bool(view["red_hint"]))
-                    img.set_source(view["image"])
-                    img.set_visibility(bool(view["image"]))
-                except Exception:                                           # noqa: BLE001
-                    logger.exception("Port-Auswahl: Anzeige nach dem Boardwechsel nicht aktualisiert")
-
-            def on_select(dev):
-                row = form._row(dev)
-                if row and not form._is_selectable(row):                    # v1.19: Servo-Module sind nicht als Lichtmaschine waehlbar  # v1.45: in der Firmware-Auswahl schon
-                    render_list()
-                    return
-                form._sel_dev = dev
-                form._sel_user = True  # v1.49: eigene Wahl des Anwenders
-                # if row and row["typ"] in form._GROUPS and row["typ"] != form._sheet_group():  # v1.52 (entfallen: der Typ wird in den Hardware Optionen gewaehlt, die Liste zeigt nur passende Geraete)
-                #     if form._apply_group(row["typ"]):  # v1.52 (entfallen)
-                #         refresh_view()  # v1.52 (entfallen)
-                refresh_view()  # v1.46: das Bild folgt dem gewaehlten Geraet  # v1.51: auch ausserhalb der Firmware-Auswahl (Bild der Plattform)
-                form._compute_new()                                         # Ident und Blinken folgen sofort der Auswahl
-                render_list()
-                form._update_blocked_status()                               # v1.39
-
-            def on_unknown(e):
-                form._show_unknown = bool(e.value)
-                form._compute_new()
-                render_list()
-
-            async def ask_dialog(build, card_class=""):  # v1.61: gemeinsamer Rahmen der Abfragen (persistent, Pfeiltasten aus); build(d) baut den Inhalt, d.submit(Wert) liefert den Wert
-                nav_on[0] = False  # v1.42
-                with wd._bridge["client"]:
-                    with ui.dialog().props("persistent") as d, ui.card().classes(card_class):
-                        build(d)
-                    result = await d
-                    wd.safe_delete(d)
-                nav_on[0] = True  # v1.42
-                return result
-
-            async def ask_type(dev, default="Classic", options=None):  # v1.61: Typ eines Anschlusses abfragen (Vorgabe: der erkannte Typ); None = Abbruch
-                def build(d):
-                    ui.label(spec["ask_text"].replace("%1", dev)).style("white-space: pre-line")
-                    opts = list(options or [])  # v1.61: nur die angebotenen LichtMaschinen (key, Name, Haupttyp)
-                    dflt = next((k for k, _n, m in opts if m == default), opts[0][0] if opts else None)  # v1.61: Vorgabe: erster Eintrag des erkannten Haupttyps
-                    radio = ui.radio({k: n for k, n, _m in opts}, value=dflt)  # v1.61
-                    with ui.row().classes("justify-end w-full"):
-                        ui.button("OK", on_click=lambda: d.submit(radio.value)).classes("mll-default")  # v1.16: OK links (Enter)
-                        ui.button(spec["no_text"], on_click=lambda: d.submit(None)).props("outline").classes("mll-cancel")  # v1.16: Abbrechen rechts (Esc), wie in allen Dialogen
-                return await ask_dialog(build)  # v1.61
-
-            async def confirm_other(row):  # v1.54: Sicherheitsabfrage fuer ein anderes MobaLedLib Geraet als Lichtmaschine; True = trotzdem verwenden
-                typ_ = row.get("shown") or spec["types"].get(row["typ"], row["typ"])  # v1.54
-                def build(d):  # v1.61: Inhalt; der Rahmen kommt von ask_dialog
-                    ui.label(spec["confirm_title"]).classes("text-h6")  # v1.54
-                    with ui.row().classes("items-start no-wrap gap-3"):  # v1.54
-                        ui.icon("warning").classes("text-orange-8 text-h4")  # v1.54
-                        ui.label(spec["confirm_text"].replace("%1", row["dev"]).replace("%2", typ_)).style("white-space: pre-line")  # v1.54
-                    with ui.row().classes("justify-end w-full"):  # v1.54
-                        ui.button(spec["yes_text"], on_click=lambda: d.submit(True)).props("outline")  # v1.54: Ja nicht als Vorgabe (Enter)
-                        ui.button(spec["no_text_confirm"], on_click=lambda: d.submit(False)).classes("mll-default mll-cancel")  # v1.54: Nein ist die Vorgabe (Enter und Esc)
-                return bool(await ask_dialog(build, "max-w-[560px]"))  # v1.54  # v1.61
-
-            async def on_ok():
-                if not form._sel_dev:  # v1.47: kein Geraet gewaehlt: wie Abbrechen, das Blatt bleibt unveraendert
-                    dlg.submit(2)  # v1.47
-                    return  # v1.47
-                row = form._row(form._sel_dev)
-                if row and row["typ"] == "unbekannt" and not form._fw_mode:  # v1.45: bei der Firmware-Auswahl ist ein unbekanntes Geraet erlaubt (kein Typ, kein Blatt)
-                    # typ = await ask_type(row["dev"])  # v1.52 (entfallen: keine Typabfrage, es gilt der Typ des Blattes)
-                    # if typ is None:  # v1.52 (entfallen)
-                    #     return                                              # Dialog bleibt offen  # v1.52 (entfallen)
-                    # if form._apply_group(typ):  # v1.52 (entfallen)
-                    #     refresh_view()  # v1.52 (entfallen)
-                    # row["typ"] = typ  # v1.52 (entfallen)
-                    row["typ"] = form._sheet_group()  # v1.52: ein unbekannter Anschluss gilt als Geraet des eingestellten Typs
-                # elif row and row["typ"] in form._GROUPS and row["typ"] != form._sheet_group():  # v1.52 (entfallen: die Liste enthaelt keine anderen Typen mehr)
-                #     form._apply_group(row["typ"])                           # Vorauswahl einer anderen Gruppe ohne Klick  # v1.52 (entfallen)
-                if form._needs_confirm(row):  # v1.54: anderes MobaLedLib Geraet als Lichtmaschine: Sicherheitsabfrage, Nein laesst den Dialog offen
-                    if not await confirm_other(row):  # v1.54
-                        return  # v1.54
-                if form._is_other_type(row):  # v1.61: Geraet eines anderen Typs: als welcher Typ soll es verwendet werden? Abbrechen: zurueck zur Geraeteauswahl, nichts wird geaendert
-                    opts_ = form._type_options(row["dev"])  # v1.61
-                    key_ = await ask_type(row["dev"], row["typ"], opts_)  # v1.61
-                    if key_ is None:  # v1.61
-                        return  # v1.61
-                    main_ = next(m for k, _n, m in opts_ if k == key_)  # v1.61
-                    if not form._apply_device(key_, main_):  # v1.61: Produkt im Blatt speichern, Haupttyp umstellen (erst nach der Bestaetigung)
-                        return  # v1.61: Umstellung fehlgeschlagen: Dialog bleibt offen
-                    row["typ"] = form._MAIN_GROUP[main_]  # v1.61: Uno gehoert zur Gruppe Classic
-                if not form._fw_mode:  # v1.45
-                    form._apply_nano_bootloader()  # v1.43: Bootloader des gewaehlten Nano in die Geraeteoptionen eintragen
-                    if form._needs_chip_check(row):  # v1.59: Wechsel des Anschlusses: esptool liest den Chip einmal (ESP32 oder ESP32-S3)
-                        ui.notify(_wtr("Der CPU Type wird geprüft ..."), type="info", timeout=8000)  # v1.59
-                        import asyncio  # v1.59
-                        await asyncio.get_running_loop().run_in_executor(None, form._verify_esp32_chip, form._sel_dev)  # v1.59
-                    form._apply_esp32_chip()  # v1.59: ESP32 oder ESP32-S3 (beides LichtMaschine Pro) nach dem Chip des Anschlusses
-                dlg.submit(3)
-
-            chk.on_value_change(on_unknown)
-
-            def on_key(e):  # v1.42: Pfeil rauf/runter waehlt das vorige/naechste Geraet der Liste (Servo-Module und andere nicht waehlbare Zeilen werden uebersprungen)
-                if not nav_on[0] or not e.action.keydown:
-                    return
-                step = -1 if e.key.arrow_up else (1 if e.key.arrow_down else 0)
-                if not step:
-                    return
-                devs_ = [r["dev"] for r in form._rows if form._is_selectable(r)]  # v1.45
-                if not devs_:
-                    return
-                cur = form._sel_dev
-                i = devs_.index(cur) if cur in devs_ else (-1 if step > 0 else len(devs_))
-                new = devs_[max(0, min(len(devs_) - 1, i + step))]
-                if new != cur:
-                    on_select(new)
-                el = selected_el[0]
-                if el is not None:
-                    try:
-                        el.run_method("scrollIntoView", {"block": "nearest"})
-                    except Exception:                                   # noqa: BLE001
-                        logger.debug("Auswahl nicht in den sichtbaren Bereich geschoben", exc_info=True)
-
-            ui.keyboard(on_key=on_key, ignore=["select", "textarea"])  # v1.42: Teil des Dialogs, wird mit ihm geloescht
-            with ui.row().classes("justify-end w-full"):
-                for n, text in spec["buttons"]:
-                    if n == 3:
-                        ui.button(text, on_click=on_ok).classes("mll-default")
-                    else:
-                        ui.button(text, on_click=lambda n=n: dlg.submit(n)).props("outline").classes("mll-cancel" if n == 2 else "")
-
-            render_list()
-            form._ui = {"loop": wd._bridge["loop"], "status": status, "error": error, "select": None, "render_list": render_list}
-            form.isInitialised = True
-        res = await dlg
-        form.isInitialised = False
-        form._ui = None
-        wd.safe_delete(dlg)
-    return res
-
-
 # ------------------------------------------------------------------ Klasse
 def make_class(Base):
     ns = sys.modules[Base.__module__].__dict__
@@ -617,7 +399,7 @@ def make_class(Base):
                 return False
 
         # ------------------------------------------------------------ neuer Dialog (v1.11)
-        _GROUPS = ("Classic", "Pro", "Pico", "Servo")                       # Reihenfolge der Gruppen; danach 'unbekannt'  # v1.19: Servo-Module (nicht waehlbar)
+        _GROUPS = ("Classic", "Pro", "Pico", "Servo", "Fremd")             # Reihenfolge der Gruppen; danach 'unbekannt'  # v1.19: Servo-Module (nicht waehlbar)  # v1.62: Fremd = MobaLedLib Geraete mit anderer Plattform
         _MAIN_GROUP = {"Classic": "Classic", "Uno": "Classic", "Pro": "Pro", "Pico": "Pico"}  # v1.61: Haupttyp (web_form_options.main_type_of) -> Gruppe der Liste
         _GROUP_TYPE = {"Classic": "Nano", "Pro": "ESP32", "Pico": "Pico"}   # v1.61: Gruppe -> Typ fuer _switch_type (Haupttypen der LichtMaschine, ohne Servo-Module)
         _new_layout = False
@@ -629,6 +411,7 @@ def make_class(Base):
         _rows = []
         _port_sets = {}  # v1.56: Anschluss -> passende Regel-Sets (aus _scan)
         _port_types = {}  # v1.61: Anschluss -> Typen laut USB-Kennung (aus _scan)
+        _port_hw = {}  # v1.62: Anschluss -> Gruppe der Hardware laut USB-Kennung (Classic, Pro, Pico, '' unbekannt), auch fuer 'Andere MobaLedLib Geraete'
         _sel_dev = None
         _prev_devs = None
         _stored_port = ""
@@ -655,11 +438,21 @@ def make_class(Base):
             info = ent[1] if ent is not None else None
             return str((info or {}).get("platform") or "")
 
+        def _info_type(self, dev):  # v1.62: type laut ~MLLINFO in Grossbuchstaben ('' ohne Antwort oder bei einer LichtMaschine)
+            ent = (getattr(self, "_info", None) or {}).get(dev)  # v1.62
+            return str(((ent[1] if ent is not None else None) or {}).get("type") or "").upper()
+
+        def _hw_ok(self, dev):  # v1.62: gleiche Hardware wie das Blatt (bei der Firmware-Auswahl: Pico). Unbekannte Hardware gilt nur beim Pico wie bisher
+            hw = self._port_hw.get(dev, "")
+            sheet = self._sheet_group()
+            return hw == sheet or (not hw and sheet == "Pico")
+
         def _is_selectable(self, r):  # v1.45: Servo-Module (andere MobaLedLib Geraete) sind als Lichtmaschine nicht waehlbar, als Ziel der Firmware-Installation schon
             # return self._fw_mode or r["typ"] != "Servo"  # v1.54 (entfallen)
             if not self._fw_mode and str(getattr(self, "_port_chips", {}).get(r["dev"], "")) == "ESP32S3_USB":  # v1.59: ESP32-S3 am USB-Stecker ist gesperrt (der Treiber verliert Daten), der UART-Stecker gilt
                 return False  # v1.59
-            return self._fw_mode or r["typ"] != "Servo" or self._sheet_group() == "Pico"  # v1.54: bei der Lichtmaschine Pico waehlbar (OK fragt nach, needs_confirm)
+            # return self._fw_mode or r["typ"] != "Servo" or self._sheet_group() == "Pico"  # v1.54 (entfallen v1.63)
+            return True  # v1.62: Andere MobaLedLib Geraete sind waehlbar (OK fragt nach, needs_confirm); sind sie von anderer Plattform, fragt OK auch den Typ
 
         def _needs_confirm(self, r):  # v1.54: OK mit einem anderen MobaLedLib Geraet als Lichtmaschine: Sicherheitsabfrage
             return bool(r) and not self._fw_mode and r["typ"] == "Servo"
@@ -668,8 +461,11 @@ def make_class(Base):
             from _web import web_form_options as WO  # v1.61
             return list(self._port_types.get(dev) or [d for d in WO.device_list() if d[2] in self._MAIN_GROUP])  # v1.61
 
-        def _is_other_type(self, r):  # v1.61: Geraet eines anderen Typs (Classic, Pro, Pico) als das Blatt; bei OK wird der Typ abgefragt
-            return bool(r) and not self._fw_mode and r["typ"] in self._GROUP_TYPE and r["typ"] != self._sheet_group()
+        def _row_hw(self, r):  # v1.62: Hardware-Gruppe der Zeile (Classic, Pro, Pico; '' unbekannt)
+            return r.get("hw") or (r["typ"] if r["typ"] in self._GROUP_TYPE else "")  # v1.62
+
+        def _is_other_type(self, r):  # v1.61: Geraet anderer Hardware (Classic, Pro, Pico) als das Blatt; bei OK wird der Typ abgefragt  # v1.62: auch andere MobaLedLib Geraete
+            return bool(r) and not self._fw_mode and bool(self._row_hw(r)) and self._row_hw(r) != self._sheet_group()
 
         def _not_auto(self, r):  # v1.61: Geraete, bei denen OK eine Abfrage verlangt, nie von selbst waehlen
             return self._needs_confirm(r) or self._is_other_type(r)
@@ -688,6 +484,33 @@ def make_class(Base):
 
         def _row(self, dev):  # v1.11
             return next((r for r in self._rows if r["dev"] == dev), None)
+
+        # ---- Anbindung an den generischen Dialog (web_device_select, v1.62)
+        def _keep_unknown(self):  # v1.62: nur die Firmware-Auswahl lässt unbekannte Anschlüsse unbekannt
+            return bool(self._fw_mode)
+
+        def _default_group(self):  # v1.62: Gruppe eines unbekannten Anschlusses: der Typ des Blattes
+            return self._sheet_group()
+
+        def _set_type(self, key, main):  # v1.62: Typ der LichtMaschine im Blatt speichern
+            return self._apply_device(key, main)
+
+        def _group_of_main(self, main):  # v1.62: Gruppe der Zeile nach dem Typwechsel
+            return self._MAIN_GROUP[main]
+
+        async def _before_accept(self, row):  # v1.62: vor dem Schließen: Bootloader, Chip und Build-Optionen des Blattes (nicht in der Firmware-Auswahl)
+            if self._fw_mode:
+                return
+            if row is not None and self._needs_confirm(row) and self._info_type(row["dev"]):  # v1.62: 'Ja, verwenden' gilt fuer diesen Anschluss mit dieser Firmware: das Hochladen sperrt ihn nicht mehr
+                from headless import headless_firmware_identity as _ID  # v1.62
+                _ID.confirm_foreign(row["dev"], "LICHTMASCHINE", self._info_type(row["dev"]))  # v1.62
+            self._apply_nano_bootloader()  # v1.43
+            if self._needs_chip_check(row):  # v1.59: Wechsel des Anschlusses: esptool liest den Chip einmal (ESP32 oder ESP32-S3)
+                from nicegui import ui
+                ui.notify(_wtr("Der CPU Type wird geprüft ..."), type="info", timeout=8000)  # v1.59
+                import asyncio
+                await asyncio.get_running_loop().run_in_executor(None, self._verify_esp32_chip, self._sel_dev)  # v1.59
+            self._apply_esp32_chip()  # v1.59
 
         def _apply_device(self, key, main):  # v1.61: LichtMaschine (key) im Blatt speichern; bei anderem Haupttyp die Build Optionen umstellen (Uno, Nano, ESP32, Pico)
             import proggen.M02a_Public as M02a  # v1.61
@@ -723,6 +546,7 @@ def make_class(Base):
             sets_ = {}  # v1.56: Anschluss -> passende Regel-Sets (klein, mit schwachen Regeln)
             chips_ = {}  # v1.59: Anschluss -> Chip der LichtMaschine Pro (ESP32, ESP32S3, ESP32S3_USB; leer = unbekannt)
             types_ = {}  # v1.61: Anschluss -> Typen laut USB-Kennung
+            hw_ = {}  # v1.62: Anschluss -> Hardware-Gruppe laut USB-Kennung
             try:
                 for cp in M07.portlist.comports(include_links=False):
                     if os.name != "nt" and re.match(r"^/dev/ttyS\d+$", str(cp.device)) and str(cp.hwid).strip().lower() in ("n/a", ""):
@@ -740,6 +564,7 @@ def make_class(Base):
                         desc = "%s %s" % (desc, sn)
                     res.append((grp, str(cp.device), desc, usb))
                     types_[str(cp.device)] = _possible_devices(cp)  # v1.61
+                    hw_[str(cp.device)] = {"Nano": "Classic", "ESP32": "Pro", "Pico": "Pico"}.get(UD.legacy_type(UD.platform_for_port(cp, weak=True)), "")  # v1.62
                     sets_[str(cp.device)] = {s.lower() for s in UD.rule_sets_for_port(cp, weak=True)}  # v1.56
                     chips_[str(cp.device)] = UD.apply_verified(cp.device, UD.chip_for_port(cp))  # v1.59: mit der esptool-Pruefung
             except Exception:                                               # noqa: BLE001
@@ -747,6 +572,7 @@ def make_class(Base):
             self._port_sets = sets_  # v1.56
             self._port_chips = chips_  # v1.59
             self._port_types = types_  # v1.61
+            self._port_hw = hw_  # v1.62
             return res
 
         def _detect_sets(self):  # v1.56: Regel-Sets (devices.detect) der Lichtmaschinen mit dem Haupttyp des Blattes, zum Beispiel {'uno'} oder {'am328'}; leer = keine Einschraenkung
@@ -777,12 +603,16 @@ def make_class(Base):
                     typ = sheet                                             # der im Blatt eingetragene Anschluss gilt als Board des Blattes
                 if typ == "unbekannt" and not self._show_unknown:
                     continue
-                # if not self._fw_mode and typ != "unbekannt" and typ != sheet:  # v1.52: nur Geraete des eingestellten Haupttyps (keine Gruppen anderer Typen, keine anderen MobaLedLib Geraete)  # v1.53 (entfallen)
-                # if not self._fw_mode and typ != "unbekannt" and typ != sheet and not (typ == "Servo" and sheet == "Pico"):  # v1.52  # v1.53  # v1.61 (entfallen)
-                #     continue  # v1.52  # v1.61 (entfallen)
-                # v1.61: Der Typ des Blatts zuerst. Geräte anderer Typen erscheinen nur mit 'Unbekannte Ports anzeigen' (bei OK fragt _is_other_type den Typ)
-                if not self._fw_mode and typ != "unbekannt" and typ != sheet and not (typ == "Servo" and sheet == "Pico") and not self._show_unknown:  # v1.61
-                    continue  # v1.61
+                # v1.61: Der Typ des Blatts zuerst. v1.63: Ohne 'Unbekannte Ports anzeigen' nur Geraete derselben Hardware; mit dem Kontrollkaestchen kommen die
+                # identifizierten Geraete anderer Hardware dazu (Gruppe 'MobaLedLib Geraete mit anderer Plattform', OK fragt Sicherheit und Typ)
+                hw = typ if typ in self._GROUP_TYPE else (self._port_hw.get(dev, "") if typ == "Servo" else "")  # v1.62
+                other = False  # v1.62
+                if not self._fw_mode and hw and hw != sheet:  # v1.62
+                    other = True  # v1.62
+                elif typ == "Servo" and not self._hw_ok(dev):  # v1.62: Hardware unbekannt: wie bisher nur beim Pico
+                    continue  # v1.62
+                if other and not self._show_unknown:  # v1.62
+                    continue  # v1.62
                 if wanted_sets and typ == sheet and dev != stored and dev in self._port_sets and not (self._port_sets[dev] & wanted_sets):  # v1.56: Regeln der Lichtmaschine des Blattes (devices.detect), zum Beispiel beim Uno nur das Set Uno
                     continue  # v1.56
                 shown = None
@@ -808,15 +638,17 @@ def make_class(Base):
                 if typ == "Classic" and uno and shown not in ("blockiert", "unbekannt"):  # v1.52: Haupttyp Uno: nicht 'Nano'
                     shown = "Uno"  # v1.52
                 block_hint = _wtr("Bitte den anderen USB-Stecker des Boards verwenden.") if (typ == "Pro" and not self._fw_mode and str(getattr(self, "_port_chips", {}).get(dev, "")) == "ESP32S3_USB") else ""  # v1.59: Hinweis in der gesperrten Zeile
-                rows.append({"typ": typ, "shown": shown, "dev": dev, "desc": desc, "usb": usb, "offline": False, "block_hint": block_hint})  # v1.59
+                rows.append({"typ": typ, "shown": shown, "dev": dev, "desc": desc, "usb": usb, "offline": False, "block_hint": block_hint, "hw": hw, "group": "Fremd" if other else typ})  # v1.59  # v1.62: hw und group
             # if stored and stored not in all_devs and not self._fw_mode:  # v1.45: Firmware-Auswahl: kein abwesendes Geraet in der Liste  # v6.32 (entfallen)
             if stored and stored not in all_devs and not self._fw_mode and not any(self._is_selectable(r) for r in rows):  # v1.45: Firmware-Auswahl: kein abwesendes Geraet in der Liste  # v6.32: auch nicht, wenn ein anderes waehlbares Geraet angeschlossen ist
                 rows.append({"typ": sheet, "dev": stored, "desc": "", "usb": "", "offline": True})   # das Board des Blattes steht immer in der Liste
 
             def key(r):
                 m = re.search(r"(\d+)$", r["dev"])
-                g = self._GROUPS.index(r["typ"]) if r["typ"] in self._GROUPS else len(self._GROUPS)
-                return (g, int(m.group(1)) if m else 0, r["dev"])
+                grp = r.get("group", r["typ"])  # v1.62
+                g = self._GROUPS.index(grp) if grp in self._GROUPS else len(self._GROUPS)
+                t = self._GROUPS.index(r["typ"]) if r["typ"] in self._GROUPS else len(self._GROUPS)  # v1.62: in der Gruppe Fremd nach Typ
+                return (g, t, int(m.group(1)) if m else 0, r["dev"])
             rows.sort(key=key)
             devs = [r["dev"] for r in rows]
             online = [r for r in rows if not r["offline"] and self._is_selectable(r)]   # v1.19: Servo-Module sind nicht als Lichtmaschine waehlbar  # v1.45
@@ -1356,7 +1188,7 @@ def make_class(Base):
                         "col_type": tr("Typ"), "col_port": tr("Port"), "col_usb": tr("USB-ID"), "col_version": tr("Version"), "col_name": tr("USB Kennung"), "offline_text": tr("offline"),
                         # "groups": {"Classic": "Classic (Nano / Uno)", "Pro": "Pro (ESP32)", "Pico": "Pico (Raspberry Pico)", "Servo": tr("Andere MobaLedLib Geräte") if self._fw_mode else tr("Andere MobaLedLib Geräte - nicht als Lichtmaschine wählbar"),"unbekannt": tr("Unbekannt")},  # v1.45  # v1.52 (entfallen)
                         # "groups": {"Classic": "Uno" if self._sheet_is_uno() else "Classic (Nano)", "Pro": "Pro (ESP32)", "Pico": "Pico (Raspberry Pico)", "Servo": tr("Andere MobaLedLib Geräte") if self._fw_mode else tr("Andere MobaLedLib Geräte - nicht als Lichtmaschine wählbar"),"unbekannt": tr("Unbekannt")},  # v1.45  # v1.52: Uno ist ein eigener Haupttyp  # v1.54 (entfallen)
-                        "groups": {"Classic": "Uno" if self._sheet_is_uno() else "Classic (Nano)", "Pro": "Pro (ESP32)", "Pico": "Pico (Raspberry Pico)", "Servo": tr("Andere MobaLedLib Geräte"), "unbekannt": tr("Unbekannt")},  # v1.45  # v1.52  # v1.54: beim Pico waehlbar (mit Sicherheitsabfrage)
+                        "groups": {"Classic": "Uno" if self._sheet_is_uno() else "Classic (Nano)", "Pro": "Pro (ESP32)", "Pico": "Pico (Raspberry Pico)", "Servo": tr("Andere MobaLedLib Geräte"), "Fremd": tr("MobaLedLib Geräte mit anderer Plattform"), "unbekannt": tr("Unbekannt")},  # v1.45  # v1.52  # v1.54  # v1.62: beim Pico waehlbar (mit Sicherheitsabfrage)
                         "confirm_title": _wtr("Anderes MobaLedLib Gerät verwenden?"),  # v1.54
                         "confirm_text": _wtr("An %1 ist keine LichtMaschine angeschlossen, sondern ein anderes MobaLedLib Gerät (%2).\nDiese Hardware ist für die LichtMaschine möglicherweise ungeeignet. Das Programm der LichtMaschine kann die Firmware des Geräts überschreiben.\n\nSoll dieses Gerät wirklich als LichtMaschine verwendet werden?"),  # v1.54  # v5.74
                         "yes_text": _wtr("Ja, verwenden"), "no_text_confirm": _wtr("Nein"),  # v1.54
@@ -1368,7 +1200,8 @@ def make_class(Base):
                 _M07Dlg.Device_Dialog_Open = True  # v1.37: stilles Verbinden (web_serial) ruht, solange der Dialog die Anschluesse belegt
                 self.IsActive = True
                 try:
-                    pressed = wd.call_in_loop(_comport_async_new, self, spec, default=2)
+                    from _web.web_device_select import select_device  # v1.62: generischer Dialog
+                    pressed = wd.call_in_loop(select_device, self, spec, default=2)  # v1.62
                 finally:
                     _M07Dlg.Device_Dialog_Open = False
                 self.IsActive = False
