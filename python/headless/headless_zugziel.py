@@ -1,8 +1,9 @@
-# Datei-Version: 1.00 (2026-12-19)
+# Datei-Version: 1.00 (2026-12-20)
 # Name: headless_zugziel.py | Version: 1.00 | Author: moosbewohner
-# Path: headless/headless_zugziel.py | Last Update: 2026-12-19
+# Path: headless/headless_zugziel.py | Last Update: 2026-12-20
 # Licence: LGPL V2.1
 # History: 1.00 2026-12-16 JSON-kompatibler Zugzielanzeiger und ESP32-PlatformIO-Projekt.
+#   2026-12-20 Lauftext auf 100 Zeichen begrenzen, Layout lokal halten und Eingaben vor Übernahme prüfen.
 #   2026-12-18 Neue Bahnhöfe starten mit leeren Zugzielen und Gleiszuordnungen statt Beispieldaten.
 """Datenadapter zum TextMessages Tool v4 von raily74; kein Tk und kein Display nötig.
 
@@ -27,11 +28,41 @@ from headless.headless_firmware_identity import ensure_target  # v1.00
 
 TEMPLATE = Path(__file__).resolve().parents[1] / 'zugzielanzeiger' / 'firmware'  # v1.00
 FIELDS = ('time', 'train', 'destination', 'via1', 'via2', 'coaches', 'ticker')  # v1.00
-LIMITS = (5, 7, 16, 20, 20, 7, 120)  # v1.00
+LIMITS = (5, 7, 16, 20, 20, 7, 100)  # v1.00
+FIELD_LABELS = ('Uhrzeit', 'Zugnummer', 'Ziel', 'Zuglauf 1', 'Zuglauf 2', 'Wagenstand', 'Lauftext')  # v1.00
+COLUMN_IDS = {'texts': tuple(f'c{i}' for i in range(10)), 'rails': ('gleis', 'seite', 'pins')}  # v1.00
 DEFAULT_CONFIG = dict(ssid='', password='', hostname='Zugzielanzeiger', first_dcc_addr='300',  # v1.00
                       use_grp=True, set_rotation=True, random=False, min_time='20',  # v1.00
                       max_time='60', display_type='SSD1316', use_i2c=True, use_dcc=True, ota_password='')  # v1.00
 BUILD_LOCK = threading.Lock()  # v1.00
+
+
+class TextLengthError(ValueError):  # v1.00
+    def __init__(self, row, field, maximum):  # v1.00
+        self.row, self.field, self.maximum = row, field, maximum  # v1.00
+        super().__init__('Text: maximale Zeichenanzahl überschritten')  # v1.00
+
+
+def validate_text_rows(rows, *, start_row=1):  # v1.00
+    for index, row in enumerate(rows, start_row):  # v1.00
+        for column, (field, maximum) in enumerate(zip(FIELD_LABELS, LIMITS), 3):  # v1.00
+            if len(str(row[column]).strip()) > maximum:raise TextLengthError(index, field, maximum)  # v1.00
+
+
+def column_widths(project, table):  # v1.00
+    view = project.get('view', {})  # v1.00
+    state = view.get('column_widths', {}) if isinstance(view, dict) else {}  # v1.00
+    widths = state.get(table, {}) if isinstance(state, dict) else {}  # v1.00
+    if not isinstance(widths, dict):return {}  # v1.00
+    return {field: width for field, width in widths.items() if field in COLUMN_IDS.get(table, ()) and type(width) is int and 40 <= width <= 4000}  # v1.00
+
+
+def remember_column_widths(project, table, widths):  # v1.00
+    valid = column_widths({'view': {'column_widths': {table: widths}}}, table)  # v1.00
+    if not valid:return  # v1.00
+    saved = {name: column_widths(project, name) for name in COLUMN_IDS}  # v1.00
+    saved[table].update(valid)  # v1.00
+    project['view'] = {'column_widths': saved}  # v1.00
 
 
 def new_project():  # v1.00
@@ -175,6 +206,7 @@ def paste_row(project, index, values):  # v1.00
     if not isinstance(values, (list, tuple)) or len(values) != 8 or any(not isinstance(v,str) for v in values):raise ValueError('JSON: table (10)')  # v1.00
     contents = list(values)  # v1.00
     contents[1] = normalize_time(contents[1])  # v1.00
+    validate_text_rows([['', '']+contents], start_row=index+1)  # v1.00
     project['table'][index][2:] = contents  # v1.00
 
 
@@ -282,6 +314,7 @@ def message_start(project):  # v1.00
 
 def header(project):  # v1.00
     project = load_project(project)  # v1.00
+    validate_text_rows(project['table'])  # v1.00
     cfg = project['config']  # v1.00
     first = number(cfg['first_dcc_addr'], 1, 2048, 'DCC')  # v1.00
     low = number(cfg['min_time'], 1, 86400, 'Min')  # v1.00
@@ -511,6 +544,7 @@ def firmware_signature(project):  # v1.00
 
 def device_project(project):  # v1.00
     project = load_project(project)  # v1.00
+    project.pop('view', None)  # v1.00: Spaltenbreiten gehören nur zum lokalen Bahnhof, nicht zur Firmware.
     while len(project['table']) > 1 and not any(v.strip() for v in project['table'][-1][2:]):  # v1.00
         project['table'].pop()  # v1.00
     project['table'] = [['','']+list(row[2:]) for row in project['table']]  # v1.00

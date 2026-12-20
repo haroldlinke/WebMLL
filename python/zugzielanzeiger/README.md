@@ -99,7 +99,7 @@ Mehrere Bahnhöfe / Steuerungen:
 - Nach dem Löschen aller Reiter kann eine neue Steuerung angelegt werden; bereits übernommene Altdaten werden dabei nicht erneut automatisch importiert.
 
 Kompakte Bedienung:
-- Links neben den Bahnhofsreitern stehen Zugziele, Einstellungen, Gleiszuordnung und Steuerung. Einstellungen öffnen ein eigenes Fenster. Steuerung enthält DCC-Liste, Gerätestand und Hardwarediagnose, Anzeige identifizieren sowie Konfiguration vom Gerät abrufen.
+- Links neben den Bahnhofsreitern stehen Zugziele, Einstellungen, Gleiszuordnung und Steuerung. Einstellungen öffnen ein eigenes Fenster. Steuerung enthält DCC-Adressübersicht, Gerätestand und Hardwarediagnose, Anzeige identifizieren sowie Konfiguration vom Gerät abrufen.
 - Oben stehen „Bahnhof laden“, „Bahnhof exportieren“ und „Übertragen“ mit Auswahl USB/WLAN. Separate Schaltflächen für Speichern, Kompilieren, Header-Export und Projekt-Export entfallen.
 - Das Speichern im Studio (auch Strg+S) übernimmt die aktuelle ZZA-Tabelle einschließlich offener Zellen in die eigene Bahnhofs-JSON. Bei fehlerhaften Eingaben wird kein erfolgreicher Speichervorgang gemeldet.
 - Firmware wird beim Übertragen automatisch gebaut. Ausgabe und Fortschrittsbalken erscheinen in einem eigenen Fenster. Der Balken berücksichtigt beim USB-Upload alle Flash-Blöcke und wird erst nach erfolgreichem Abschluss grün; Fehler werden rot angezeigt.
@@ -156,3 +156,7 @@ Integration vom 19.12.2026 auf main 6.46: WLAN-Antwortkorrektur MLLAdminCommunic
 Fehlermeldungen der ZZA-Dialoge werden in der gewählten Studio-Sprache angezeigt. Namensauflösung, Verbindungsablehnung, Zeitüberschreitung und ein nicht antwortendes Display werden getrennt erklärt. Ein nicht auflösbarer Hostname ist keine Displaydiagnose. Datei- und Eingabefehler verwenden ebenfalls übersetzbare Meldungen statt roher Betriebssystemtexte.
 
 Die eigene Plattform `ZZA` ist im Knoten `platforms` von `csv/Lichtmaschinen_prop.json` registriert. Die Gerätekennung verwendet `type=ZUGZIELANZEIGER platform=ZZA`; ESP32 bleibt das Hardware- und Buildziel. Name und Bild der Gerätesuche werden vom gemeinsamen Plattformkatalog geladen. Auch die grafische Kanalauswahl nutzt dessen Bild aus `images/ZZA_image.png`. Die Plattform erscheint nicht als LichtMaschine auf der Startseite. Für die neue Plattformkennung muss die ZZA-Firmware vollständig aktualisiert werden; eine ältere Firmware mit `platform=ESP32` bleibt am Gerätetyp erkennbar, liefert aber noch keine ZZA-Bildzuordnung.
+
+Die Spaltenbreiten der Tabellen Zugziele und Gleiszuordnung werden je Bahnhof in der lokalen JSON gespeichert und nach erneutem Öffnen wiederhergestellt. Eine Breitenänderung speichert nur das Layout, keine noch unbestätigten Einstellungen. Das Layout wird nicht zur Steuerung übertragen und beeinflusst weder Konfigurationsprüfsumme noch Firmwarekennung.
+
+Für Tabellenfelder gelten: Zugnummer 7, Ziel 16, Zuglauf 1 und 2 jeweils 20, Wagenstand 7 und Lauftext 100 Zeichen. Die Uhrzeit behält ihre bisherige Grenze von 5 Zeichen. Die Grenzen stehen im Hinweis am Spaltenkopf und gelten bei Eingabe, Einfügen, Import, Speichern und Übertragen. Zu lange Werte werden mit Zeile und Feld gemeldet, nicht still gekürzt. Bereits gespeicherte ältere Bahnhöfe bleiben zum Korrigieren lesbar.

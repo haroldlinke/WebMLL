@@ -1,16 +1,20 @@
-# Datei-Version: 1.00 (2026-12-19)
+# Datei-Version: 1.00 (2026-12-20)
 # Name: web_zugziel_messages.py | Version: 1.00 | Author: moosbewohner
-# Path: _web/web_zugziel_messages.py | Last Update: 2026-12-19
+# Path: _web/web_zugziel_messages.py | Last Update: 2026-12-20
 # Licence: LGPL V2.1
 # History: 1.00 2026-12-19 ZZA-Fehler verständlich in der gewählten Sprache anzeigen.
+#   2026-12-20 Zeichenüberschreitung mit Zeile, Feld und erlaubter Länge erklären.
 import json  # v1.00
 import re  # v1.00
 import socket  # v1.00
 from _web.web_i18n import load_catalog, tr  # v1.00
+from headless.headless_zugziel import TextLengthError  # v1.00
 
 
 def error_text(error, *, context='file', wlan=False):  # v1.00
     """Betriebssystemtexte und zusammengesetzte Werte nicht als Übersetzungsschlüssel verwenden."""  # v1.00
+    if isinstance(error, TextLengthError):  # v1.00
+        return tr('Zeile {row}, {field}: höchstens {count} Zeichen erlaubt.', row=error.row, field=tr(error.field), count=error.maximum)  # v1.00
     if isinstance(error, socket.gaierror):  # v1.00
         return tr('Der Hostname konnte nicht aufgelöst werden. Bitte Hostnamen und WLAN-Verbindung prüfen oder die IP-Adresse des ESP32 eingeben.')  # v1.00
     if isinstance(error, ConnectionRefusedError):  # v1.00

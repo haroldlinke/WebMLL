@@ -1,6 +1,6 @@
-# Datei-Version: 1.00 (2026-12-18)
+# Datei-Version: 1.00 (2026-12-20)
 # Name: test_zugziel.py | Version: 1.00 | Author: moosbewohner
-# Path: test_zugziel.py | Last Update: 2026-12-18
+# Path: test_zugziel.py | Last Update: 2026-12-20
 # Licence: LGPL V2.1
 # History: 1.00 2026-12-16 JSON, C++-Export, Zuordnung und PlatformIO-Projekt prüfen.
 import copy  # v1.00
@@ -862,10 +862,7 @@ class ScopedEditorShortcutTests(unittest.IsolatedAsyncioTestCase):  # v1.00
         await env['on_dblmacro'](SimpleNamespace(args={'r':3,'col':'c4'}))  # v1.00
 
     def test_only_dcc_and_switch_columns_are_read_only(self):  # v1.00
-        import ast  # v1.00
-        source=Path(__file__).with_name('_web').joinpath('web_zugziel.py').read_text(encoding='utf-8')  # v1.00
-        tree=ast.parse(source)  # v1.00
-        columns=next(n for n in ast.walk(tree) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='columns' for t in n.targets))  # v1.00
-        from _web.web_zugziel import LABELS, EMPTY_HINT_RENDERER, SWITCH_HEADER  # v1.00
-        result=eval(compile(ast.Expression(columns.value),'<columns>','eval'),{'LABELS':LABELS,'EMPTY_HINT_RENDERER':EMPTY_HINT_RENDERER,'SWITCH_HEADER':SWITCH_HEADER,'tr':lambda x:x})  # v1.00
-        self.assertEqual([col['editable'] for col in result],[False,False]+[True]*8)  # v1.00
+        from _web.web_zugziel import Editor  # v1.00
+        editor = object.__new__(Editor)  # v1.00
+        editor.project = data.new_project()  # v1.00
+        self.assertEqual([col['editable'] for col in editor.text_columns()], [False,False]+[True]*8)  # v1.00

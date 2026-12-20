@@ -1,6 +1,6 @@
-# Datei-Version: 1.00 (2026-12-18)
+# Datei-Version: 1.00 (2026-12-20)
 # Name: test_zugziel_device.py | Version: 1.00 | Author: moosbewohner
-# Path: test_zugziel_device.py | Last Update: 2026-12-18
+# Path: test_zugziel_device.py | Last Update: 2026-12-20
 # Licence: LGPL V2.1
 # History: 1.00 2026-12-18 Binärformat, DCC-Stabilität und Fehler im Geräteprotokoll.
 import copy  # v1.00
@@ -99,7 +99,7 @@ class PackageTests(unittest.TestCase):  # v1.00
                     with self.assertRaises(ValueError):  # v1.00
                         device.build_package(src)  # v1.00
         src = project()  # v1.00
-        src['table'][0][9] = 'x'*120  # v1.00
+        src['table'][0][9] = 'x'*100  # v1.00
         self.assertTrue(device.build_package(src))  # v1.00
         src['table'][0][9] += 'x'  # v1.00
         with self.assertRaises(ValueError):  # v1.00

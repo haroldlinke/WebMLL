@@ -1,8 +1,9 @@
-# Datei-Version: 1.00 (2026-12-19)
+# Datei-Version: 1.00 (2026-12-20)
 # Name: web_zugziel.py | Version: 1.00 | Author: moosbewohner
-# Path: _web/web_zugziel.py | Last Update: 2026-12-19
+# Path: _web/web_zugziel.py | Last Update: 2026-12-20
 # Licence: LGPL V2.1
 # History: 1.00 2026-12-17 Benannte Bahnhofsreiter mit eigener JSON, getrennten Verbindungen, sicherem Wechsel und Löschmenü.
+#   2026-12-20 Spaltenbreiten je Bahnhof und Tabelle speichern, Eingabefelder begrenzen und DCC-Adressübersicht benennen.
 #   Bahnhof-Export ohne WLAN-/OTA-Daten; DCC-Adressübersicht in der Bereichsleiste.
 #   Mehrfachauswahl mit Mausrahmen; Kopien auf freie DCC-Plätze einfügen, vorhandene Zuordnungen erhalten.
 #   Grafische Kanalwahl 0–31 anhand der Steuerung mit gesperrten Fremdbelegungen.
@@ -26,6 +27,8 @@ from headless import headless_zugziel as data  # v1.00
 from headless.headless_zugziel_stations import Stations  # v1.00
 import userdata  # v1.00
 from _web.web_zugziel_tools import DeviceTools  # v1.00
+
+COLUMN_WIDTH_EVENT = "e=>{if(e.finished && ['uiColumnResized','autosizeColumns'].includes(e.source))e.api.dispatchEvent({type:'zzaColumnWidths',data:{widths:Object.fromEntries(e.api.getColumnState().map(c=>[c.colId,c.width]))}});}"  # v1.00
 
 LABELS = ('DCC-Adresse', 'Schalter', 'Bezeichnung', 'Uhrzeit', 'Zugnummer', 'Ziel',  # v1.00
           'Zuglauf 1', 'Zuglauf 2', 'Wagenstand', 'Lauftext')  # v1.00
@@ -314,6 +317,8 @@ class Editor(DeviceTools):  # v1.00
 
     async def import_station_project(self, candidate):  # v1.00
         if self.building:return False  # v1.00
+        candidate = data.load_project(candidate)  # v1.00
+        data.validate_text_rows(candidate['table'])  # v1.00
         async with self.station_lock:  # v1.00
             if self.building:return False  # v1.00
             if not await self.save_station():return False  # v1.00
@@ -322,6 +327,43 @@ class Editor(DeviceTools):  # v1.00
             self._address_basis = copy.deepcopy(self.project)  # v1.00
             self.content.refresh()  # v1.00
             return True  # v1.00
+
+    def text_columns(self):  # v1.00
+        widths = data.column_widths(self.project, 'texts')  # v1.00
+        return [{'headerName': tr(label), 'headerTooltip': tr('{field}: höchstens {count} Zeichen', field=tr(label), count=data.LIMITS[i-3]) if i >= 3 else tr(label), 'field': f'c{i}', 'editable': i >= 2,  # v1.00
+                    'tooltipField': f'c{i}',  # v1.00
+                    'width': widths.get(f'c{i}', 100 if i < 5 else 160 if i < 9 else 300),  # v1.00
+                    'pinned': 'left' if i < 3 else None,  # v1.00
+                    **({'cellEditor': 'agTextCellEditor', 'cellEditorParams': {'maxLength': data.LIMITS[i-3]}} if i >= 3 else {}),  # v1.00
+                    **({':cellRenderer': EMPTY_HINT_RENDERER, 'cellRendererParams': {'hint': {3:'12:00', 4:'ICE 123', 5:'Berlin Hbf'}.get(i, tr(label))}} if i >= 2 else {}),  # v1.00
+                    **({':valueParser': "p=>{const s=String(p.newValue??'').trim();return /^[0-9]{4}$/.test(s)&&Number(s.slice(0,2))<24&&Number(s.slice(2))<60?s.slice(0,2)+':'+s.slice(2):s;}"} if i == 3 else {}),  # v1.00
+                    **({':headerComponent': SWITCH_HEADER, ':cellStyle': '(p)=>({color:p.data._row%2?"#008500":"#c40000",fontWeight:"bold"})'} if i == 1 else {})}  # v1.00
+                   for i, label in enumerate(LABELS)]  # v1.00
+
+    def rail_columns(self):  # v1.00
+        columns = [  # v1.00
+            {'field': 'gleis', 'headerName': tr('Gleis'), 'editable': True, ':cellRenderer': EMPTY_HINT_RENDERER, 'cellRendererParams': {'hint':'1'}},  # v1.00
+            {'field': 'seite', 'headerName': tr('Seite (L/R)'), 'editable': False, 'width': 130, ':cellRenderer': SIDE_RENDERER},  # v1.00
+            {'field': 'pins', 'headerName': tr('Kanäle auswählen') if self.project['config'].get('use_i2c', True) else tr('Kanäle / GPIO, mit Komma getrennt'), 'editable': not bool(self.project['config'].get('use_i2c', True)), 'flex': 1, ':cellRenderer': EMPTY_HINT_RENDERER, 'cellRendererParams': {'hint':'0'}}]  # v1.00
+        widths = data.column_widths(self.project, 'rails')  # v1.00
+        for column in columns:  # v1.00
+            if column['field'] in widths:  # v1.00
+                column.pop('flex', None)  # v1.00
+                column['width'] = widths[column['field']]  # v1.00
+        return columns  # v1.00
+
+    async def column_widths_changed(self, event, station_id, table):  # v1.00
+        async with self.station_lock:  # v1.00
+            if station_id != self.station_id:return  # v1.00
+            widths = (event.args or {}).get('data', {}).get('widths', {})  # v1.00
+            valid = data.column_widths({'view': {'column_widths': {table: widths}}}, table)  # v1.00
+            if not valid or valid == data.column_widths(self.project, table):return  # v1.00
+            data.remember_column_widths(self.project, table, valid)  # v1.00
+            try:  # v1.00
+                saved = self.stations.load(station_id)  # v1.00
+                data.remember_column_widths(saved, table, valid)  # v1.00
+                self.stations.save(station_id, saved)  # v1.00: Nur Layout speichern, keine noch unbestätigten Einstellungen übernehmen.
+            except (ValueError, OSError) as error:ui.notify(error_text(error), type='negative')  # v1.00
 
     @ui.refreshable  # v1.00
     def content(self):  # v1.00
@@ -336,7 +378,7 @@ class Editor(DeviceTools):  # v1.00
                 rails = ui.tab(tr('Gleiszuordnung'), icon='view_module').tooltip(tr('Gleiszuordnung'))  # v1.00
                 with ui.button(tr('Steuerung'), icon='settings_remote', color=None).props('flat no-caps').classes('shrink-0 rounded-none').style('min-height:48px;padding:0 16px;font-size:14px;font-weight:500;color:#000000 !important;background:transparent !important;box-shadow:none !important;').classes('[&_.q-icon]:text-[18px]'):  # v1.00
                     with ui.menu():  # v1.00
-                        ui.menu_item(tr('DCC-Liste'), on_click=self.address_dialog)  # v1.00
+                        ui.menu_item(tr('DCC-Adressübersicht'), on_click=self.address_dialog)  # v1.00
                         ui.separator()  # v1.00
                         for label, operation in [('Gerätestand und Hardwarediagnose','diagnose'),('Anzeige identifizieren','identify'),('Konfiguration vom Gerät abrufen','read')]:  # v1.00
                             ui.menu_item(tr(label), on_click=lambda op=operation:self.device_dialog(op))  # v1.00
@@ -348,17 +390,10 @@ class Editor(DeviceTools):  # v1.00
         self.build_settings_dialog()  # v1.00
         with ui.tab_panels(tabs, value=texts).props('keep-alive').classes('w-full grow').style('min-height:0;flex:1 1 0;overflow:hidden;'):  # v1.00
             with ui.tab_panel(texts).classes('p-1 flex flex-col no-wrap').style('height:100%;min-height:0;overflow:hidden;'):  # v1.00
-                columns = [{'headerName': tr(label), 'headerTooltip': tr(label), 'field': f'c{i}', 'editable': i >= 2,  # v1.00
-                            'tooltipField': f'c{i}',  # v1.00
-                            'width': 100 if i < 5 else 160 if i < 9 else 300,  # v1.00
-                            'pinned': 'left' if i < 3 else None,  # v1.00
-                            **({':cellRenderer': EMPTY_HINT_RENDERER, 'cellRendererParams': {'hint': {3:'12:00', 4:'ICE 123', 5:'Berlin Hbf'}.get(i, tr(label))}} if i >= 2 else {}),  # v1.00
-                            **({':valueParser': "p=>{const s=String(p.newValue??'').trim();return /^[0-9]{4}$/.test(s)&&Number(s.slice(0,2))<24&&Number(s.slice(2))<60?s.slice(0,2)+':'+s.slice(2):s;}"} if i == 3 else {}),  # v1.00
-                            **({':headerComponent': SWITCH_HEADER, ':cellStyle': '(p)=>({color:p.data._row%2?"#008500":"#c40000",fontWeight:"bold"})'} if i == 1 else {})}  # v1.00
-                           for i, label in enumerate(LABELS)]  # v1.00
+                columns = self.text_columns()  # v1.00
                 self.grid = ui.aggrid({'columnDefs': columns, 'rowData': self.rows(),  # v1.00
-                                      'defaultColDef': {'resizable': True, 'sortable': False, 'filter': False, 'suppressMovable': True, 'lockPosition': True, 'suppressHeaderMenuButton': True},  # v1.00
-                                      'suppressMovableColumns': True, 'enableBrowserTooltips': True,  # v1.00
+                                      'defaultColDef': {'resizable': True, 'minWidth': 40, 'maxWidth': 4000, 'sortable': False, 'filter': False, 'suppressMovable': True, 'lockPosition': True, 'suppressHeaderMenuButton': True},  # v1.00
+                                      'suppressMovableColumns': True, 'enableBrowserTooltips': True, ':onColumnResized': COLUMN_WIDTH_EVENT,  # v1.00
                                       'quickFilterText': self.search.value or '',  # v1.00
                                       'rowSelection': 'multiple', 'rowMultiSelectWithClick': False, 'stopEditingWhenCellsLoseFocus': True,  # v1.00
                                       ':onGridReady': ROW_DRAG_SELECTION,  # v1.00
@@ -378,26 +413,24 @@ class Editor(DeviceTools):  # v1.00
                 self.grid.on('copyRows', lambda e, sid=station_id: self.copy_context_row(sid))  # v1.00
                 self.grid.on('pasteRows', lambda e, sid=station_id: self.paste_context_row(sid))  # v1.00
                 self.grid.on('spareRowFocused', lambda e, sid=station_id: self.extend_rows(e, sid))  # v1.00
+                self.grid.on('zzaColumnWidths', lambda e, sid=station_id: self.column_widths_changed(e, sid, 'texts'))  # v1.00
                 self.grid.on('cellValueChanged', lambda e, sid=station_id: self.changed(e, sid))  # v1.00
             with ui.tab_panel(rails).classes('flex flex-col no-wrap').style('height:100%;min-height:0;overflow:hidden;'):  # v1.00
                 ui.label(tr('I²C-Multiplexer: Kanal 0–31. Direkte SDA-Umschaltung: ESP32-GPIO.')).classes('text-sm mb-3')  # v1.00
-                self.rail_grid = ui.aggrid({'columnDefs': [  # v1.00
-                    {'field': 'gleis', 'headerName': tr('Gleis'), 'editable': True, ':cellRenderer': EMPTY_HINT_RENDERER, 'cellRendererParams': {'hint':'1'}},  # v1.00
-                    {'field': 'seite', 'headerName': tr('Seite (L/R)'), 'editable': False, 'width': 130,  # v1.00
-                     ':cellRenderer': SIDE_RENDERER},  # v1.00
-                    {'field': 'pins', 'headerName': tr('Kanäle auswählen') if self.project['config'].get('use_i2c', True) else tr('Kanäle / GPIO, mit Komma getrennt'), 'editable': not bool(self.project['config'].get('use_i2c', True)), 'flex': 1, ':cellRenderer': EMPTY_HINT_RENDERER, 'cellRendererParams': {'hint':'0'}}],  # v1.00
+                self.rail_grid = ui.aggrid({'columnDefs': self.rail_columns(),  # v1.00
                     'rowData': self.rail_rows, 'rowSelection': 'single',  # v1.00
                     ':onCellKeyDown': 'e => {if(e.column.getColId()==="pins" && ["Enter"," "].includes(e.event.key)){e.event.preventDefault();e.api.dispatchEvent({type:"channelPick",data:e.data,colId:"pins",column:e.column});}}',  # v1.00
                     ':getRowId': '(p)=>String(p.data._row)',  # v1.00
                     ':onCellContextMenu': 'e => {if(!e.node.isSelected()){e.api.deselectAll();e.node.setSelected(true);}}',  # v1.00
                     ':onCellFocused': 'e => {if(e.rowIndex!==null)e.api.dispatchEvent({type:"spareRowFocused",data:e.api.getDisplayedRowAtIndex(e.rowIndex)?.data});}',  # v1.00
-                    'suppressMovableColumns': True, 'enableBrowserTooltips': True,  # v1.00
-                    'stopEditingWhenCellsLoseFocus': True, 'defaultColDef': {'resizable': True, 'sortable': False, 'filter': False, 'suppressMovable': True, 'lockPosition': True, 'suppressHeaderMenuButton': True}}, auto_size_columns=False).classes('w-full').style('height:0;min-height:0;flex:1 1 0;--ag-odd-row-background-color:#edf1f5;--ag-background-color:#ffffff;')  # v1.00
+                    'suppressMovableColumns': True, 'enableBrowserTooltips': True, ':onColumnResized': COLUMN_WIDTH_EVENT,  # v1.00
+                    'stopEditingWhenCellsLoseFocus': True, 'defaultColDef': {'resizable': True, 'minWidth': 40, 'maxWidth': 4000, 'sortable': False, 'filter': False, 'suppressMovable': True, 'lockPosition': True, 'suppressHeaderMenuButton': True}}, auto_size_columns=False).classes('w-full').style('height:0;min-height:0;flex:1 1 0;--ag-odd-row-background-color:#edf1f5;--ag-background-color:#ffffff;')  # v1.00
                 with ui.context_menu().props('auto-close'):  # v1.00
                     ui.menu_item(tr('Zeile löschen'), on_click=lambda sid=station_id: self.delete_context_row(sid, rails=True))  # v1.00
                 self.rail_grid.on('spareRowFocused', lambda e, sid=station_id: self.extend_rows(e, sid, rails=True))  # v1.00
                 self.rail_grid.on('cellClicked', lambda e, sid=station_id: self.channel_dialog(e, sid))  # v1.00
                 self.rail_grid.on('channelPick', lambda e, sid=station_id: self.channel_dialog(e, sid))  # v1.00
+                self.rail_grid.on('zzaColumnWidths', lambda e, sid=station_id: self.column_widths_changed(e, sid, 'rails'))  # v1.00
                 self.rail_grid.on('cellValueChanged', lambda e, sid=station_id: self.changed_rail(e, sid))  # v1.00
                 ui.label(tr('Auf das Kanalfeld klicken, um Kanäle auszuwählen oder zu entfernen.') if self.project['config'].get('use_i2c', True) else tr('Zum Entfernen einer Zuordnung das Kanalfeld leeren.')).classes('text-sm text-grey-7')  # v1.00
 
@@ -542,7 +575,11 @@ class Editor(DeviceTools):  # v1.00
         if station_id is not None and station_id != self.station_id:return  # v1.00
         row = event.args['data']  # v1.00
         row['c3'] = data.normalize_time(row.get('c3', '') or '')  # v1.00
-        self.project['table'][int(row['_row'])] = [str(row.get(f'c{i}', '') or '') for i in range(10)]  # v1.00
+        index = int(row['_row'])  # v1.00
+        values = [str(row.get(f'c{i}', '') or '') for i in range(10)]  # v1.00
+        try:data.validate_text_rows([values], start_row=index+1)  # v1.00
+        except ValueError as error:ui.notify(error_text(error), type='negative')  # v1.00
+        else:self.project['table'][index] = values  # v1.00
         self.grid.run_grid_method('applyTransaction', {'update': [self.rows()[int(row['_row'])]]})  # v1.00: Raster und Scrollposition erhalten.
 
     async def channel_dialog(self, event, station_id):  # v1.00
@@ -618,6 +655,7 @@ class Editor(DeviceTools):  # v1.00
             pins = [int(p.strip()) for p in values if p.strip()]  # v1.00
             candidate['rails'].append({'gleis': str(r.get('gleis') or '').strip(), 'seite': str(r.get('seite') or '').upper(), 'pins': pins})  # v1.00
         normalized = data.load_project(candidate)  # v1.00
+        data.validate_text_rows(normalized['table'])  # v1.00
         if not await self.approve_addresses(normalized):raise AddressChangeCancelled()  # v1.00
         config = self.project['config']  # v1.00
         config.update(normalized['config'])  # v1.00
