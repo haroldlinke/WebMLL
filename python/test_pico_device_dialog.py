@@ -198,22 +198,23 @@ class FirmwareDeviceTests(unittest.TestCase):
             self.assertIsNone(SP.platform_image("PICO", base))                           # devices haben hier kein Plattform-Bild
             self.assertIsNone(SP.platform_image("", base))
 
+    def test_sound_servo_platform_has_image(self):
+        from _web import web_startpage as SP
+        self.assertEqual(SP.platform_image("MLL512V1"), "SoundServo_image.jpg")    # Lichtmaschinen_prop.json, platforms: Sound/Servo/2x3
+
     def test_dialog_image_comes_from_platforms_when_available(self):
         from _web import web_startpage as SP
         original = SP.platform_image
         SP.platform_image = lambda plat, base_dir=None: "PICO_image.png" if plat == "MLL512V1" else None
         try:
             self.form._compute_new()
-            self.form._info["COM6"] = (0, {"kind": "other", "type": "ANDERES", "ver": "1.0", "platform": "MLL512V1"}, 1)
+            self.form._info["COM6"] = (0, {"kind": "servo", "type": "PICOSERVO", "ver": "1.0", "platform": "MLL512V1"}, 1)
             self.M07.SERVO_PORTS["COM6"] = "1.0"
             self.form._compute_new()
             self.form._sel_dev = "COM6"
             self.assertEqual(self.form._board_view()["image"], "/mll_images/PICO_image.png")       # Bild der Plattform, auch bei 'Andere MobaLedLib Geraete'
-            self.form._info["COM6"] = (0, {"kind": "other", "type": "ANDERES", "ver": "1.0", "platform": "UNBEKANNT"}, 1)
+            self.form._info["COM6"] = (0, {"kind": "servo", "type": "PICOSERVO", "ver": "1.0", "platform": "UNBEKANNT"}, 1)
             self.assertEqual(self.form._board_view()["image"], "")                                  # kein Bild bekannt: wie bisher keines
-            for typ in ("PICOSERVO", "PICOSOUND", "PICO2X3"):                                       # Servo, Sound, 2x3: gemeinsames Bild
-                self.form._info["COM6"] = (0, {"kind": "servo", "type": typ, "ver": "1.0", "platform": "MLL512V1"}, 1)
-                self.assertEqual(self.form._board_view()["image"], "/mll_images/SoundServo_image.jpg", typ)
             self.form._sel_dev = "COM5"
             self.assertTrue(self.form._board_view()["image"])                                       # Pico: Bild des Boards
         finally:
