@@ -14,6 +14,7 @@
   - Waehlbar (Settings.h): SV_ROTATE_KEYS dreht das Display mit den Tasten hoch/runter um 180 Grad (im EEPROM gemerkt), SV_SCREENSAVER loescht es nach einer Minute;
     Taste, Kurzschluss oder roter Bereich schalten es wieder ein (nach einer Anpassung von Theo).
   - Aufbau mit 2 Pixel Rand ringsum (im Gehaeuse sonst schlecht lesbar): Zeilenabstand 25 statt 27 Pixel.
+  - Nach dem Identifizieren (~MLLIDENT) setzt der Normalbetrieb alle LEDs wieder, auch bei unverändertem Strom (// v6.78, 2026-12-25, Jürgen Winkler).
   Speicher sparen (Zeilen mit // v6.78, 2026-12-25, Jürgen Winkler):
   - Zahlen mit formatValue statt dtostrf und Serial.print(float); Ziffern in einem festen Puffer statt GFXcanvas1 (kein malloc), auch die Farbleiste liegt fest im RAM.
   - LED-Ausgabe über svLedsShow (SV_Boot.h) statt FastLED.show; Meldetexte im Flash.
@@ -362,7 +363,12 @@ void drawValue(uint16_t xPos, uint16_t yPos, uint8_t width, uint16_t fontColor, 
 void loop()
 {
   svPoll();                                         // ~MLLINFO und ~MLLIDENT
-  if (svIdentActive) { svIdentRun(leds, NUM_LEDS); return; }   // Blinkmuster, solange der PC die Identifikation anfordert
+  if (svIdentActive)                                // Blinkmuster, solange der PC die Identifikation anfordert
+  {
+    svIdentRun(leds, NUM_LEDS);
+    for (int channel = 0; channel < NUM_CHANNELS; channel++) lastCurrent[channel] = -999;   // v6.78: die LEDs sind jetzt aus, alle Kanäle neu setzen
+    return;
+  }
   if (svBootRunning) svBootStep(leds, NUM_LEDS);    // Startanimation, falls sie noch laeuft
 
   if(digitalRead(TASTER_1_PIN)==0 && digitalRead(TASTER_3_PIN)==0)
