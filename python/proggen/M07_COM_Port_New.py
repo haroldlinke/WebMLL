@@ -1,12 +1,13 @@
-# Datei-Version: 1.42 (2026-12-25) - M07_COM_Port_New.py
+# Datei-Version: 1.43 (2026-12-26) - M07_COM_Port_New.py
 # Name:           M07_COM_Port_New.py
 # Path:           proggen/M07_COM_Port_New.py
-# Version:        1.42
-# ----------------------------------------------------------------------------------------------
-# Last Update:    2026-12-25
+# Version:        1.43
+# Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.43  2026-12-26  Parse_Kv: ein Feld ohne Wert (type= platform=ESP32) bleibt leer. Bisher wurde das nächste Feld als Wert gelesen (Typ PLATFORM=ESP32), dessen Angabe fehlte dann. Zeilen mit '# v1.43'
+# ----------------------------------------------------------------------------------------------
 #   1.42  2026-12-25  Blinken der Geräteauswahl: ist der Dialog während eines Takts geschlossen worden (Update_SpinButton setzt den Anschluss auf ' '), endet der Takt; bisher wurde ' ' als Anschluss geöffnet. Zeilen mit '# v1.42'
 #   1.41  2026-12-25  ESP32 oder ESP32-S3 aus der Antwort ~MLLINFO: die Angabe gilt als bestätigter Chip des Anschlusses (_Finish_Info). Neu: Query_ESP32_Chip fragt die Firmware danach, ohne
 #                     Reset. Neue Form der Firmware (platform=PRO hw=ESP32S3) und alte Form (platform=ESP32S3) werden gleich ausgewertet (Parse_Kv). Zeilen mit '# v1.41'
@@ -504,7 +505,8 @@ def Parse_Kv(text):  # v1.27
     global _KV_RE
     if _KV_RE is None:
         import re
-        _KV_RE = re.compile(r"""([A-Za-z_][A-Za-z0-9_.\-]*)\s*=\s*("[^"]*"|'[^']*'|[^\s,;]*)""")
+        # _KV_RE = re.compile(r"""([A-Za-z_][A-Za-z0-9_.\-]*)\s*=\s*("[^"]*"|'[^']*'|[^\s,;]*)""")  # v1.43 (entfallen)
+        _KV_RE = re.compile(r"""([A-Za-z_][A-Za-z0-9_.\-]*)\s*=(?:\s+(?![A-Za-z_][A-Za-z0-9_.\-]*\s*=)|)("[^"]*"|'[^']*'|[^\s,;]*)""")  # v1.43: ein leerer Wert bleibt leer (type= platform=ESP32), das nächste Feld gehört nicht dazu
     info = {}
     clean = "".join(ch if ch >= " " else " " for ch in str(text or ""))
     for m in _KV_RE.finditer(clean):
