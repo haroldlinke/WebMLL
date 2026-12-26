@@ -1,5 +1,5 @@
 // SV_Identity.h - Sicherungsverteiler PRO: Erkennung in der Geraeteauswahl von webMobaLedLib (Studio-Protokoll wie ZZA_Identity.h und MLLAdminCommunication.h)
-// Version 1.02 (2026-12-25, Jürgen Winkler): LED-Ausgabe über svLedsShow (SV_Boot.h) statt FastLED.show, spart Speicher. Zeilen mit '// v1.02'
+// Version 1.03 (2026-12-25, Jürgen Winkler): LED-Ausgabe über svLedsShow (SV_Boot.h) statt FastLED.show, spart Speicher. Zeilen mit '// v1.03'
 // Version 1.01 (2026-12-21, Juergen Winkler): '#?' antwortet wie ~MLLINFO (Abfrage der Geraeteauswahl fuer Nanos). Zeilen mit '// v1.01'. Entfallen: nichts
 //
 // Serielles Protokoll (alle Zeilen beginnen mit '~', Abschluss mit Zeilenende):
@@ -87,11 +87,11 @@ static void svIdentRun(CRGB *leds, uint8_t numLeds)     // blockiert, solange di
     {
     svPoll();
     svIdentFrame(leds, numLeds);
-    svLedsShow();                                       // v1.02
+    svLedsShow();                                       // v1.03
     delay(15);
     }
   fill_solid(leds, numLeds, CRGB::Black);
-  svLedsShow();                                         // v1.02
+  svLedsShow();                                         // v1.03
 }
 
 #endif // __SV_IDENTITY_H__
