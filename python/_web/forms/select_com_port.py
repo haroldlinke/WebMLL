@@ -1,12 +1,13 @@
-# Datei-Version: 1.68 (2026-12-25) - select_com_port.py
-# ----------------------------------------------------------------------------------------------
+# Datei-Version: 1.69 (2026-12-26) - select_com_port.py
 # Name:           select_com_port.py
 # Path:           _web/forms/select_com_port.py
-# Version:        1.68
-# Last Update:    2026-12-25
+# Version:        1.69
+# Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.69  2026-12-26  Issue 328: Anschlussliste, Gruppe und Chip eines Anschlusses kommen aus headless_ports (list_ports, classify). Zeilen mit '# v1.69'
+# ----------------------------------------------------------------------------------------------
 #   1.68  2026-12-25  Geräteauswahl: eine LichtMaschine, die geantwortet hat (Classic, ESP32, ESP32-S3, Pico), steht in der Spalte Typ als LichtMaschine statt mit dem Namen der Hardware (beim Classic mit Bootloader-Zusatz alt/neu/Full). Ein ESP32-S3 steht als LichtMaschine (S3), gesperrt als LichtMaschine (S3, gesperrt). Ohne Antwort bleibt die Anzeige wie bisher, der Uno heißt weiter Uno. Zeilen mit '# v1.68'
 #   1.67  2026-12-25  Bootloader-Zusatz (alt/neu/full, einheitlich klein) sofort in der Liste: meldet der Nano seinen Bootloader in der Antwort der Gerätesuche, wird er übernommen (Nano_Board_From_Reply) und bei OK nicht mehr abgefragt. Ein abgestecktes Gerät vergisst seinen Bootloader. Zeilen mit '# v1.67'
 #   1.66  2026-12-24  Version 6.65 (Issue 241, Schritt C): aus web_form_comport.py und proggen/Select_COM_Port_Userform.py zu einer Datei zusammengefasst (Klasse CSelect_COM_Port_UserForm, Texte fest im Modul, kein Tk-Formular mehr)
@@ -70,6 +71,7 @@ import proggen.M30_Tools as M30
 from vb2py.vbconstants import vbCr, vbCritical
 from vb2py.vbfunctions import InStr
 from _web import web_dialogs as wd
+from headless import headless_ports as HP  # v1.69
 try:  # v1.54
     from _web.web_i18n import tr as _wtr  # v1.54: Uebersetzer der Oberflaeche (Katalog csv/Web_Languages.csv) fuer neue Texte
 except ImportError:                                   # aeltere Installation ohne web_i18n.py  # v1.54
@@ -758,23 +760,25 @@ class CSelect_COM_Port_UserForm:
         return self._switch_type(self._GROUP_TYPE[group])  # v1.61
 
     def _classify_group(self, comport):  # v1.11
-        t = M07.Classify_Port(comport)
-        if not t:
-            from headless import headless_usb_detect as UD  # v1.52: schwache Regeln aus detectionRules (USB Serial Port, tty: wie die Nano-Erkennung im Excel-Programm)
-            t = UD.legacy_type(UD.platform_for_port(comport, weak=True))  # v1.52
-        return {"Nano": "Classic", "ESP32": "Pro", "Pico": "Pico", "Servo": "Servo"}.get(t, "unbekannt")  # v1.19
+        # t = M07.Classify_Port(comport)  # v1.69 (entfallen)
+        # if not t:  # v1.69 (entfallen)
+            # from headless import headless_usb_detect as UD  # v1.52: schwache Regeln aus detectionRules (USB Serial Port, tty: wie die Nano-Erkennung im Excel-Programm)  # v1.69 (entfallen)
+            # t = UD.legacy_type(UD.platform_for_port(comport, weak=True))  # v1.52  # v1.69 (entfallen)
+        # return {"Nano": "Classic", "ESP32": "Pro", "Pico": "Pico", "Servo": "Servo"}.get(t, "unbekannt")  # v1.19  # v1.69 (entfallen)
+        return HP.classify(comport, weak=True).group  # schwache Regeln: wie die Nano-Erkennung im Excel-Programm  # v1.69
 
     def _scan(self):  # v1.11: alle Anschluesse [(Gruppe, Anschluss, Beschreibung, USB-ID)]
-        import re
+        # import re  # v1.69 (entfallen)
         from headless import headless_usb_detect as UD  # v1.52
         res = []
         sets_ = {}  # v1.56: Anschluss -> passende Regel-Sets (klein, mit schwachen Regeln)
         chips_ = {}  # v1.59: Anschluss -> Chip der LichtMaschine Pro (ESP32, ESP32S3, ESP32S3_USB; leer = unbekannt)
         types_ = {}  # v1.61: Anschluss -> Typen laut USB-Kennung
         try:
-            for cp in M07.portlist.comports(include_links=False):
-                if os.name != "nt" and re.match(r"^/dev/ttyS\d+$", str(cp.device)) and str(cp.hwid).strip().lower() in ("n/a", ""):
-                    continue                                            # Linux: Platzhalter ohne Geraet
+            # for cp in M07.portlist.comports(include_links=False):  # v1.69 (entfallen)
+                # if os.name != "nt" and re.match(r"^/dev/ttyS\d+$", str(cp.device)) and str(cp.hwid).strip().lower() in ("n/a", ""):  # v1.69 (entfallen)
+                    # continue                                            # Linux: Platzhalter ohne Geraet  # v1.69 (entfallen)
+            for cp in HP.list_ports():  # v1.69
                 usb = ("%04X:%04X" % (cp.vid, cp.pid)) if cp.vid is not None and cp.pid is not None else ""  # v1.20: USB-ID wie VID:PID
                 grp = self._classify_group(cp)
                 pico_usb = "PICO" in UD.platforms_for_port(cp)  # v1.52: Pico-Geraet nach den Regeln detectionRules (vorher fest: USB-Hersteller 2E8A)
@@ -787,7 +791,8 @@ class CSelect_COM_Port_UserForm:
                 res.append((grp, str(cp.device), desc, usb))
                 types_[str(cp.device)] = _possible_devices(cp)  # v1.61
                 sets_[str(cp.device)] = {s.lower() for s in UD.rule_sets_for_port(cp, weak=True)}  # v1.56
-                chips_[str(cp.device)] = UD.apply_verified(cp.device, UD.chip_for_port(cp))  # v1.59: mit der esptool-Pruefung
+                # chips_[str(cp.device)] = UD.apply_verified(cp.device, UD.chip_for_port(cp))  # v1.59: mit der esptool-Pruefung  # v1.69 (entfallen)
+                chips_[str(cp.device)] = HP.classify(cp).chip  # mit der esptool-Pruefung  # v1.69
         except Exception:                                               # noqa: BLE001
             logger.debug("Anschluesse konnten nicht gelesen werden", exc_info=True)
         self._port_sets = sets_  # v1.56
@@ -1201,7 +1206,8 @@ class CSelect_COM_Port_UserForm:
             return False  # v1.59
         try:  # v1.59
             from headless import headless_usb_detect as UD  # v1.59
-            chip = UD.chip_for_device(dev, comports=M07.portlist.comports)  # v1.59: ESP32-S3 je nach Weg der seriellen Schnittstelle (USB oder UART)
+            # chip = UD.chip_for_device(dev, comports=M07.portlist.comports)  # v1.59: ESP32-S3 je nach Weg der seriellen Schnittstelle (USB oder UART)  # v1.69 (entfallen)
+            chip = UD.chip_for_device(dev)  # ESP32-S3 je nach Weg der seriellen Schnittstelle (USB oder UART)  # v1.69
             if UD.s3_enabled() and self._device_platform(dev) == "ESP32S3" and not str(chip).startswith("ESP32S3"):  # v1.59: nur mit der Einstellung ESP32-S3 Unterstuetzung; die Firmware meldet ESP32S3, die USB-Kennung nicht: S3 am UART-Anschluss (USB-UART-Bruecke)
                 chip = "ESP32S3"  # v1.59
             want = M02.ESP32_Board_for_chip(chip)  # v1.59

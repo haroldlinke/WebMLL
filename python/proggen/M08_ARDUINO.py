@@ -1,12 +1,13 @@
-# Datei-Version: 1.67 (2026-12-25) - M08_ARDUINO.py
-# ----------------------------------------------------------------------------------------------
+# Datei-Version: 1.68 (2026-12-26) - M08_ARDUINO.py
 # Name:           M08_ARDUINO.py
 # Path:           proggen/M08_ARDUINO.py
-# Version:        1.67
-# Last Update:    2026-12-25
+# Version:        1.68
+# Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.68  2026-12-26  Issue 328: Anschlussliste aus headless_ports; ob am Anschluss ein ESP32 steckt, entscheiden die Regeln der Geräteerkennung (Device_Type_Of_Port) statt des Textes 'Silicon Labs CP210x'. Zeilen mit '# v1.68'
+# ----------------------------------------------------------------------------------------------
 #   1.67  2026-12-25  Pico: der USB-Treiber (WinUSB) wird nur noch beim Hochladen für einen Pico geprüft, nicht mehr beim Schreiben der platformio.ini für Nano oder ESP32. Zeilen mit '# v1.67'
 #   1.66  2026-12-25  ESP32 oder ESP32-S3 vor dem Hochladen: die Firmware wird nach ihrem Chip gefragt (~MLLINFO, ohne Reset), nicht nur die USB-Kennung ausgewertet
 #                     (Adapt_ESP32_Chip_To_Port mit AskFirmware). Ein ESP32-S3 mit CP210x galt sonst nach dem Programmstart als ESP32. Zeilen mit '# v1.66'
@@ -2414,9 +2415,12 @@ def Check_If_Arduino_could_be_programmed_and_set_Board_type(ComPortColumn, Build
             elif (select_variable_ == vbNo):
                 BaudRate = Start_Baudrate
         else:
-            if AutoDetect or Nano_Bootloader_Check_Needed(M02a.Get_BoardTyp(), BuildOptions, CheckCOMPort_Txt):  # v1.59: auch ohne Automatisch erkennen den Bootloader eines Nano pruefen
+            # if AutoDetect or Nano_Bootloader_Check_Needed(M02a.Get_BoardTyp(), BuildOptions, CheckCOMPort_Txt):  # v1.59: auch ohne Automatisch erkennen den Bootloader eines Nano pruefen  # v1.68 (entfallen)
+            Port_Typ = Device_Type_Of_Port(ComPort)  # v1.68
+            if AutoDetect or Nano_Bootloader_Check_Needed(M02a.Get_BoardTyp(), BuildOptions, Port_Typ):  # auch ohne Automatisch erkennen den Bootloader eines Nano pruefen  # v1.68
                 LeftArduino = ( ComPortColumn == M25.COMPort_COL )
-                if InStr(CheckCOMPort_Txt, 'Silicon Labs CP210x') > 0:
+                # if InStr(CheckCOMPort_Txt, 'Silicon Labs CP210x') > 0:  # v1.68 (entfallen)
+                if Port_Typ == 'ESP32':  # v1.68
                     NewBrd = M02.BOARD_ESP32
                 else:
                     #If 1 Or BaudRate <> Start_Baudrate Or DeviceSignature = 2004561 Then ' Change the board type to speed up the check the next time ' 28.10.20: Jürgen: Added "Or DeviceSignature..."
@@ -2481,10 +2485,12 @@ def _Board_Text(Board):  # v1.14
     return M09.Get_Language_Str(name) if Board in names else name  # v1.14
 
 
-def Nano_Bootloader_Check_Needed(BoardTyp, BuildOptions, PortText):  # v1.59
+# def Nano_Bootloader_Check_Needed(BoardTyp, BuildOptions, PortText):  # v1.59  # v1.68 (entfallen)
+def Nano_Bootloader_Check_Needed(BoardTyp, BuildOptions, PortTyp):  # PortTyp: Ergebnis von Device_Type_Of_Port  # v1.68
     """Soll der Bootloader des angeschlossenen Nano geprueft und die Board-Option (alt, neu, Full) passend gestellt werden?
-    Ja bei einem Nano (Classic, Mini) mit einer Nano-Board-Option. Nein bei Uno, ESP32, Pico und bei einem CP210x (ESP32). Ein Uno bleibt immer ein Uno."""  # v1.59
-    if BoardTyp != M02.HT_AM328 or 'Silicon Labs CP210x' in str(PortText):  # v1.59
+    Ja bei einem Nano (Classic, Mini) mit einer Nano-Board-Option. Nein bei Uno, ESP32, Pico und wenn am Anschluss ein ESP32 steckt. Ein Uno bleibt immer ein Uno."""  # v1.59  # v1.68
+    # if BoardTyp != M02.HT_AM328 or 'Silicon Labs CP210x' in str(PortText):  # v1.59  # v1.68 (entfallen)
+    if BoardTyp != M02.HT_AM328 or PortTyp == 'ESP32':  # v1.68
         return False  # v1.59
     return _Board_Option_of(BuildOptions) in (M02.BOARD_NANO_OLD, M02.BOARD_NANO_NEW, M02.BOARD_NANO_FULL)  # v1.59
 
@@ -2694,8 +2700,10 @@ def Upload_Port_From_Output(Output):  # v1.60
 def Other_ESP32_Ports(Port):  # v1.60
     # Weitere Anschluesse am PC, die nach dem USB-Chip ein ESP32 sind (ohne Port). Oeffnet keinen Anschluss. Bei einem Fehler: leere Liste (die Meldung kommt trotzdem)  # v1.60
     try:  # v1.60
-        import proggen.M07_COM_Port as M07  # v1.60: lokal wegen des Kreisimports
-        Devices = [str(cp.device) for cp in M07.portlist.comports(include_links=False)]  # v1.60
+        # import proggen.M07_COM_Port as M07  # v1.60: lokal wegen des Kreisimports  # v1.68 (entfallen)
+        # Devices = [str(cp.device) for cp in M07.portlist.comports(include_links=False)]  # v1.60  # v1.68 (entfallen)
+        from headless import headless_ports as HP  # v1.68
+        Devices = [str(cp.device) for cp in HP.list_ports()]  # v1.68
         return [d for d in Devices if d.upper() != str(Port).upper() and Device_Type_Of_Port(d) == 'ESP32']  # v1.60
     except Exception:                                      # noqa: BLE001  # v1.60
         upload_logger.debug('Weitere ESP32-Anschluesse nicht ermittelt', exc_info=True)  # v1.60
@@ -2755,8 +2763,9 @@ def Block_ESP32S3_USB():  # v1.52
         if port == '' or InStr(port, 'IP:') > 0:  # v1.52
             return False  # v1.52
         import headless.headless_usb_detect as UD  # v1.52
-        import proggen.M07_COM_Port as M07  # v1.52
-        if UD.chip_for_device(port, comports=M07.portlist.comports) != 'ESP32S3_USB':  # v1.52
+        # import proggen.M07_COM_Port as M07  # v1.52  # v1.68 (entfallen)
+        # if UD.chip_for_device(port, comports=M07.portlist.comports) != 'ESP32S3_USB':  # v1.52  # v1.68 (entfallen)
+        if UD.chip_for_device(port) != 'ESP32S3_USB':  # v1.68
             return False  # v1.52
     except Exception:                                      # noqa: BLE001  # v1.52
         logging.getLogger(__name__).debug('Chip des ESP32 nicht ermittelt', exc_info=True)  # v1.52
@@ -2767,15 +2776,21 @@ def Block_ESP32S3_USB():  # v1.52
 
 
 def Device_Type_Of_Port(port):  # v1.56: Typ des Geraets an einem Anschluss: 'Nano', 'ESP32' (ESP32 und ESP32-S3), 'Pico', 'Servo' oder '' (kein Geraet)
-    import headless.headless_usb_detect as UD  # v1.56
-    import proggen.M07_COM_Port as M07  # v1.56
-    for cp in M07.portlist.comports(include_links=False):  # v1.56
-        if str(cp.device).upper() == str(port).upper():  # v1.56
-            chip = UD.apply_verified(cp.device, UD.chip_for_port(cp))  # v1.56: ESP32 oder ESP32-S3 (esptool-Pruefung eingeschlossen)
-            if chip in ('ESP32', 'ESP32S3', 'ESP32S3_USB'):  # v1.56
-                return 'ESP32'  # v1.56
-            return M07.Classify_Port(cp) or ''  # v1.56
-    return ''  # v1.56
+    # import headless.headless_usb_detect as UD  # v1.56  # v1.68 (entfallen)
+    # import proggen.M07_COM_Port as M07  # v1.56  # v1.68 (entfallen)
+    # for cp in M07.portlist.comports(include_links=False):  # v1.56  # v1.68 (entfallen)
+        # if str(cp.device).upper() == str(port).upper():  # v1.56  # v1.68 (entfallen)
+            # chip = UD.apply_verified(cp.device, UD.chip_for_port(cp))  # v1.56: ESP32 oder ESP32-S3 (esptool-Pruefung eingeschlossen)  # v1.68 (entfallen)
+            # if chip in ('ESP32', 'ESP32S3', 'ESP32S3_USB'):  # v1.56  # v1.68 (entfallen)
+                # return 'ESP32'  # v1.56  # v1.68 (entfallen)
+            # return M07.Classify_Port(cp) or ''  # v1.56  # v1.68 (entfallen)
+    # return ''  # v1.56  # v1.68 (entfallen)
+    from headless import headless_ports as HP  # v1.68
+    cp = HP.find_port(port)  # v1.68
+    if cp is None:  # v1.68
+        return ''  # v1.68
+    found = HP.classify(cp)  # v1.68
+    return 'ESP32' if found.chip in ('ESP32', 'ESP32S3', 'ESP32S3_USB') else found.type_name  # Chip: ESP32 oder ESP32-S3 (esptool-Pruefung eingeschlossen)  # v1.68
 
 
 def Check_Device_Type_For_Sheet():  # v1.56: Der Typ des Blattes muss zum Geraet am eingetragenen Anschluss passen (ESP32 und ESP32-S3 sind beide ESP32). Falsch: Meldung, False
@@ -2838,11 +2853,13 @@ def Adapt_ESP32_Chip_To_Port(AskFirmware=False):  # v1.52  # v1.66
         if port == '' or InStr(port, 'IP:') > 0:  # v1.52
             return False  # v1.52
         import headless.headless_usb_detect as UD  # v1.52
-        import proggen.M07_COM_Port as M07  # v1.52
-        if AskFirmware and M02.S3_Enabled() and UD.chip_for_device(port, comports=M07.portlist.comports) != 'ESP32S3_USB':  # v1.66
+        # import proggen.M07_COM_Port as M07  # v1.52  # v1.68 (entfallen)
+        # if AskFirmware and M02.S3_Enabled() and UD.chip_for_device(port, comports=M07.portlist.comports) != 'ESP32S3_USB':  # v1.66  # v1.68 (entfallen)
+        if AskFirmware and M02.S3_Enabled() and UD.chip_for_device(port) != 'ESP32S3_USB':  # v1.66  # v1.68
             import proggen.M07_COM_Port_New as M07New  # v1.66: lokal wegen des Kreisimports
             M07New.Query_ESP32_Chip(port)  # v1.66
-        want = M02.ESP32_Board_for_chip(UD.chip_for_device(port, comports=M07.portlist.comports))  # v1.52
+        # want = M02.ESP32_Board_for_chip(UD.chip_for_device(port, comports=M07.portlist.comports))  # v1.52  # v1.68 (entfallen)
+        want = M02.ESP32_Board_for_chip(UD.chip_for_device(port))  # v1.68
         cur = P01.Cells(M02.SH_VARS_ROW, M25.BUILDOP_COL).Value  # v1.52
         if not want or M02.Same_ESP32_Option(cur, want):  # v1.52
             return False  # v1.52

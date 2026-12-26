@@ -1,12 +1,13 @@
-# Datei-Version: 1.02 (2026-12-25) - connection.py
-# ----------------------------------------------------------------------------------------------
+# Datei-Version: 1.03 (2026-12-26) - connection.py
 # Name:           connection.py
 # Path:           _web/main/connection.py
-# Version:        1.02
-# Last Update:    2026-12-25
+# Version:        1.03
+# Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.03  2026-12-26  Issue 328: Anschlussliste aus headless_ports (is_present, list_ports). Zeilen mit '# v1.03'
+# ----------------------------------------------------------------------------------------------
 #   1.02  2026-12-25  connect_after_upload und restore_connection verbinden nicht mehr, wenn nach 10 s noch ein Vorgang läuft (der Anschluss gehört ihm); gemeinsames Warten in _wait_until_idle. Zeilen mit '# v1.02'
 #   1.01  2026-12-25  Version 6.74 (Issue 234): Tabelle, Spalten, Auswahl und Befehle ueber die neuen Bereiche. Zeilen mit '# v1.01'
 #   1.00  2026-12-25  Neu (Version 6.70, Issue 234): aus build_page() in webmobaledlib.py verschoben, Ablauf unveraendert
@@ -30,6 +31,7 @@ from _web.web_logic import (
     INCR_SAVE_DEFAULT, INCR_SAVE_PARAM, autoconnect_wait_idle, connect_device_label, parse_shortcut, translate_connect_status,
 )
 from headless import headless_esp32_ota
+from headless import headless_ports as HP  # v1.03
 try:
     from _web.web_i18n import tr
 except Exception:                                      # noqa: BLE001  ohne die Datei laeuft die Oberflaeche deutsch weiter
@@ -228,11 +230,12 @@ class Connection:
             port = "COM" + port  # v4.14
         if not port or port.upper() in ("NO DEVICE", "COM?") or port.upper().startswith("IP:"):  # v4.14
             return False  # v4.14
-        try:  # v4.14
-            from serial.tools import list_ports as _lp  # v4.14
-            return any(str(cp.device).upper() == port.upper() for cp in _lp.comports(include_links=False))  # v4.14
-        except Exception:                                  # noqa: BLE001  # v4.14
-            return False  # v4.14
+        # try:  # v4.14  # v1.03 (entfallen)
+            # from serial.tools import list_ports as _lp  # v4.14  # v1.03 (entfallen)
+            # return any(str(cp.device).upper() == port.upper() for cp in _lp.comports(include_links=False))  # v4.14  # v1.03 (entfallen)
+        # except Exception:                                  # noqa: BLE001  # v4.14  # v1.03 (entfallen)
+            # return False  # v4.14  # v1.03 (entfallen)
+        return HP.is_present(port)  # v1.03
 
     def _silent_connect(self, port=None, wlan=None, dtr=None, esp32=None, verify=None, chip_check=False):  # v4.14, v5.42  # v6.38: chip_check
         """Im Hintergrund-Thread: ohne Dialoge verbinden (ctrl.connect_silent: unter der Verbindungs-Sperre; eine schon offene Verbindung bleibt, es entsteht nie eine zweite).
@@ -261,10 +264,11 @@ class Connection:
         import proggen.M07_COM_Port as _M07  # v4.14
         cands = []  # v4.14
         try:  # v4.14
-            from serial.tools import list_ports as _lp  # v4.14
-            for cp in _lp.comports(include_links=False):  # v4.14
-                if os.name != "nt" and re.match(r"^/dev/ttyS\d+$", str(cp.device)) and str(cp.hwid).strip().lower() in ("n/a", ""):  # v4.14
-                    continue  # v4.14
+            # from serial.tools import list_ports as _lp  # v4.14  # v1.03 (entfallen)
+            # for cp in _lp.comports(include_links=False):  # v4.14  # v1.03 (entfallen)
+                # if os.name != "nt" and re.match(r"^/dev/ttyS\d+$", str(cp.device)) and str(cp.hwid).strip().lower() in ("n/a", ""):  # v4.14  # v1.03 (entfallen)
+                    # continue  # v4.14  # v1.03 (entfallen)
+            for cp in HP.list_ports():  # v1.03
                 t = _M07.Classify_Port(cp)  # v4.14
                 if t:  # v4.14
                     cands.append((str(cp.device), t))  # v4.14
