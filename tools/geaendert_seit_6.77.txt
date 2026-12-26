@@ -59,3 +59,8 @@ python/test_startmeldung_fuse.py
 python/test_xpattern_enable.py
 python/test_zufallsstart.py
 python/webmobaledlib.py
+python/install/ANLEITUNG_Installation.md
+python/install/BETATEST_Checkliste.md
+wiki/webmobaledlib/pg_arduino.txt
+wiki/webmobaledlib/wz_monitor.txt
+wiki/webmobaledlib/seiten_update.txt
