@@ -1,12 +1,13 @@
-# Datei-Version: 1.41 (2026-12-25) - M07_COM_Port_New.py
-# ----------------------------------------------------------------------------------------------
+# Datei-Version: 1.42 (2026-12-25) - M07_COM_Port_New.py
 # Name:           M07_COM_Port_New.py
 # Path:           proggen/M07_COM_Port_New.py
-# Version:        1.41
+# Version:        1.42
+# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-25
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.42  2026-12-25  Blinken der Geräteauswahl: ist der Dialog während eines Takts geschlossen worden (Update_SpinButton setzt den Anschluss auf ' '), endet der Takt; bisher wurde ' ' als Anschluss geöffnet. Zeilen mit '# v1.42'
 #   1.41  2026-12-25  ESP32 oder ESP32-S3 aus der Antwort ~MLLINFO: die Angabe gilt als bestätigter Chip des Anschlusses (_Finish_Info). Neu: Query_ESP32_Chip fragt die Firmware danach, ohne
 #                     Reset. Neue Form der Firmware (platform=PRO hw=ESP32S3) und alte Form (platform=ESP32S3) werden gleich ausgewertet (Parse_Kv). Zeilen mit '# v1.41'
 #   1.40  2026-12-25  Startmeldung des Nano mit High-Fuse und Bootloader, 'AM328(DE)', 'AM328(DA:O)' (alt) oder 'AM328(DA:N)' (neu): _Parse_Nano trennt Typ ('board'), Fuse ('hfuse') und
@@ -935,6 +936,8 @@ def __Blink_Arduino_LED():
     if F00.port_is_available(M07.CheckCOMPort):    
         Debug.Print("Blink_LED start")
         F00.Select_COM_Port_UserForm.Update_SpinButton(0)
+        if not F00.port_is_available(M07.CheckCOMPort):  # v1.42: Dialog inzwischen zu (CheckCOMPort = ' '): nichts öffnen, Zeitgeber endet
+            return  # v1.42
         # Rescan COM Ports
         if not M07.CheckCOMPort.startswith("IP:"):
             if M07.CheckCOMPort != "999":
