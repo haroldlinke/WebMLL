@@ -21,6 +21,8 @@ Pfade beziehen sich auf den Ordner `python`.
 | `../wiki/webmobaledlib/aenderungen.txt` | 1.00 | neu |
 | `../wiki/webmobaledlib/einfuehrung.txt` | 1.16 | Verweis auf die neue Seite; der Multiplexer steht nicht mehr unter „Was gibt es noch nicht?“ |
 | `../wiki/webmobaledlib/aktualisieren.txt` | 1.07 | Verweis auf die neue Seite |
+| `../wiki/webmobaledlib/patterngenerator.txt` | 1.09 | neu geschrieben: beschrieb noch den alten Editor (bis 6.27) und den Reiter Timeline Editor2 |
+| `../wiki/webmobaledlib/programmgenerator.txt` | 1.15 | Reiter Timeline Editor2 entfällt |
 | `../wiki/webmobaledlib/seiten_update.txt` | 1.40 | neue Seite und geänderte Seitenstände |
 
 ## 6.81 (2026-12-26): Uno unter Windows: COM4 blockiert

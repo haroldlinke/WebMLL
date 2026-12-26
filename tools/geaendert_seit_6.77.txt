@@ -67,3 +67,5 @@ wiki/webmobaledlib/seiten_update.txt
 wiki/webmobaledlib/aenderungen.txt
 wiki/webmobaledlib/einfuehrung.txt
 wiki/webmobaledlib/aktualisieren.txt
+wiki/webmobaledlib/patterngenerator.txt
+wiki/webmobaledlib/programmgenerator.txt

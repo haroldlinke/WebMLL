@@ -11,7 +11,7 @@ Neue Funktionen:
 - Wiki: Die neue Seite „Was ist neu?“ zeigt die Änderungen der freigegebenen Versionen ab V4.0.0.
 
 Korrekturen:
-- Keine.
+- Wiki: Die Seite „Der Timeline Editor“ beschreibt jetzt den heutigen Timeline Editor, mit neuen Bildern.
 
 ## Version 6.81 (2026-12-26): Uno wieder hochladen
 
