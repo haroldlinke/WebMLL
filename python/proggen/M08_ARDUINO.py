@@ -1,4 +1,5 @@
 # Datei-Version: 1.68 (2026-12-26) - M08_ARDUINO.py
+# ----------------------------------------------------------------------------------------------
 # Name:           M08_ARDUINO.py
 # Path:           proggen/M08_ARDUINO.py
 # Version:        1.68
@@ -7,7 +8,6 @@
 # Licence:        LGPL V2.1
 # History of Change:
 #   1.68  2026-12-26  Issue 328: Anschlussliste aus headless_ports; ob am Anschluss ein ESP32 steckt, entscheiden die Regeln der Geräteerkennung (Device_Type_Of_Port) statt des Textes 'Silicon Labs CP210x'. Zeilen mit '# v1.68'
-# ----------------------------------------------------------------------------------------------
 #   1.67  2026-12-25  Pico: der USB-Treiber (WinUSB) wird nur noch beim Hochladen für einen Pico geprüft, nicht mehr beim Schreiben der platformio.ini für Nano oder ESP32. Zeilen mit '# v1.67'
 #   1.66  2026-12-25  ESP32 oder ESP32-S3 vor dem Hochladen: die Firmware wird nach ihrem Chip gefragt (~MLLINFO, ohne Reset), nicht nur die USB-Kennung ausgewertet
 #                     (Adapt_ESP32_Chip_To_Port mit AskFirmware). Ein ESP32-S3 mit CP210x galt sonst nach dem Programmstart als ESP32. Zeilen mit '# v1.66'
@@ -42,8 +42,6 @@
 #   1.40  2026-11-27  Setup uebertragen mit schnellem Upload (M42): ist schon im EFFECT Mode mit demselben Anschluss verbunden, bleibt die Verbindung bestehen (Shared, M42.Reuse_Connection) statt sie zu schliessen und neu zu oeffnen. Zeilen mit '# v1.40'
 #   1.39  2026-11-26  Kompilieren und Hochladen: Abbrechen in der Geraeteauswahl schliesst auch das Fenster Kompilieren und Hochladen sofort. Zeilen mit '# v1.39'
 #   1.38  2026-11-26  Setup uebertragen per USB: Abbrechen in der Geraeteauswahl schliesst auch das Fenster der Uebertragung sofort (kein Fehlertext 'kein USB-Anschluss gewaehlt'). Zeilen mit '# v1.38'
-#   1.37  2026-11-26  Release MobaLedLib 3.6.0: platformio.ini nennt die Bibliothek mit M02.Lib_Version_Nr (3.6.0) statt fest 3.5.0, passend zur library.properties
-#   1.36  2026-11-25  Pull Request 71 (Juergen, Issue 70): Pico: Hat sich der COM Port nach dem Hochladen geaendert (Neustart), wird der neue Port ins Blatt eingetragen (__Write_Back_New_ComPort; Markierung '*' bleibt). Zeilen mit '# v1.36'
 # ----------------------------------------------------------------------------------------------
 # -*- coding: utf-8 -*-
 #

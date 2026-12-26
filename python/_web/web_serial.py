@@ -1,8 +1,8 @@
 # Datei-Version: 1.53 (2026-12-26) - web_serial.py
+# ----------------------------------------------------------------------------------------------
 # Name:           web_serial.py
 # Path:           _web/web_serial.py
 # Version:        1.53
-# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
@@ -20,7 +20,6 @@
 #   1.26  2026-11-27  lost_port: der verlorene Anschluss, damit die Statusanzeige Typ und Anschluss nennt (Verbindung verloren - Pro/COM3). Zeilen mit '# v1.26'
 #   1.25  2026-11-27  Verbindungsverlust (USB abgezogen): ein Lesefehler des Empfangsthreads schliesst die Verbindung auch bei einem seriellen Anschluss (vorher nur bei WLAN); Status 'Verbindung verloren' (rot) und eine Zeile im Serial Monitor. Zeilen mit '# v1.25'
 #   1.24  2026-11-26  connecting: Kennzeichen, solange ein Verbindungsaufbau laeuft (Knoepfe in Kopfzeile und Serial Monitor zeigen dann Verbinden... grau und gesperrt). Zeilen mit '# v1.24'
-#   1.23  2026-11-26  connect_monitor: DTR und RTS richten sich nach dem Typ des gewaehlten Anschlusses (USB-Kennung: Pico = an, Nano und ESP32 = aus) und nicht nach dem Board im Blatt; sonst schwieg ein Pico im Serial Monitor, wenn im Blatt ein anderes Board stand. Zeilen mit '# v1.23'
 #   1.37  2026-11-30  Version 5.85: Sendeablauf wie Excel 3.6.0: send_to_ARDUINO beim Nano (ohne Hardware-Handshake) zweimal mit 5 ms je Zeichen, beim ESP32 und Pico (UseHardwareHandshake) einmal ohne Pause, WLAN (TcpPort) ganze Zeile; send_to_ARDUINO_servo schreibt beim Nano Byte fuer Byte mit flush (wie Excel WriteFile je Byte) und hat extra_pause (200 ms nach einer Nachricht); neu _trim_tx_queue (hoechstens TX_QUEUE_MAX wartende Nachrichten, die aeltesten Werte '#L' werden verworfen) und _excel_platform. Zeilen mit '# v1.37'
 #   1.38  2026-12-11  Version 6.21, Issue 129 (LM Pro haengt nach Trennen/Neu verbinden im Reset): vor dem Schliessen des Anschlusses werden DTR und RTS ausgeschaltet
 #                     (ausser beim Pico), damit kein Reset-Pegel am Geraet stehen bleibt (_close_serial)

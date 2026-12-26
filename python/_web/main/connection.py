@@ -1,4 +1,5 @@
 # Datei-Version: 1.03 (2026-12-26) - connection.py
+# ----------------------------------------------------------------------------------------------
 # Name:           connection.py
 # Path:           _web/main/connection.py
 # Version:        1.03
@@ -7,7 +8,6 @@
 # Licence:        LGPL V2.1
 # History of Change:
 #   1.03  2026-12-26  Issue 328: Anschlussliste aus headless_ports (is_present, list_ports). Zeilen mit '# v1.03'
-# ----------------------------------------------------------------------------------------------
 #   1.02  2026-12-25  connect_after_upload und restore_connection verbinden nicht mehr, wenn nach 10 s noch ein Vorgang läuft (der Anschluss gehört ihm); gemeinsames Warten in _wait_until_idle. Zeilen mit '# v1.02'
 #   1.01  2026-12-25  Version 6.74 (Issue 234): Tabelle, Spalten, Auswahl und Befehle ueber die neuen Bereiche. Zeilen mit '# v1.01'
 #   1.00  2026-12-25  Neu (Version 6.70, Issue 234): aus build_page() in webmobaledlib.py verschoben, Ablauf unveraendert

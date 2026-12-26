@@ -1,12 +1,13 @@
-# Datei-Version: 1.43 (2026-12-26) - M07_COM_Port_New.py
+# Datei-Version: 1.44 (2026-12-26) - M07_COM_Port_New.py
 # ----------------------------------------------------------------------------------------------
 # Name:           M07_COM_Port_New.py
 # Path:           proggen/M07_COM_Port_New.py
-# Version:        1.43
+# Version:        1.44
 # Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.44  2026-12-26  Issue 328: Query_ESP32_Chip sucht den Anschluss über headless_ports. Zeilen mit '# v1.44'
 #   1.43  2026-12-26  Parse_Kv: ein Feld ohne Wert (type= platform=ESP32) bleibt leer. Bisher wurde das nächste Feld als Wert gelesen (Typ PLATFORM=ESP32), dessen Angabe fehlte dann. Zeilen mit '# v1.43'
 #   1.42  2026-12-25  Blinken der Geräteauswahl: ist der Dialog während eines Takts geschlossen worden (Update_SpinButton setzt den Anschluss auf ' '), endet der Takt; bisher wurde ' ' als Anschluss geöffnet. Zeilen mit '# v1.42'
 #   1.41  2026-12-25  ESP32 oder ESP32-S3 aus der Antwort ~MLLINFO: die Angabe gilt als bestätigter Chip des Anschlusses (_Finish_Info). Neu: Query_ESP32_Chip fragt die Firmware danach, ohne
@@ -43,9 +44,6 @@
 #   1.16  2026-11-25  Query_Info protokolliert die Zeiten der Schritte (Sperre, Hauptverbindung, open, CFG, INFO) und erkennt Bootmeldungen nach dem Oeffnen (Reset). Zeilen mit '# v1.16'
 #   1.15  2026-11-25  Device_Dialog_Open: Kennzeichen, dass der Dialog Geraeteauswahl offen ist (fuer web_serial). Zeilen mit '# v1.15'
 #   1.14  2026-11-25  Query_Nano_Info(): Versionsabfrage fuer klassische Arduinos mit '#?' (LEDs_AutoProg), danach '#X'; das Blinken per DetectArduino setzt waehrend einer Abfrage aus (_SERIAL_LOCK). Zeilen mit '# v1.14'
-#   1.13  2026-11-25  _Open_Serial(): DTR/RTS vor open() setzen wie web_serial._open_serial (ESP32/Nano aus: kein Reset; Pico DTR an, RTS unveraendert). Zeilen mit '# v1.13'
-#   1.12  2026-11-25  Query_Info: Timeout 1.2 s (0.8 s war fuer einen Pico nach dem Oeffnen zu kurz), zweite Frage kurz, wenn die erste ganz ohne Zeile blieb. Zeilen mit '# v1.12'
-#   1.11  2026-11-25  MLLIDENT wird im Hintergrund gesendet (Anschluss exklusiv ueber _SERIAL_LOCK, der Zeitgeber blockiert nicht); Typ und Version in einer Sitzung (Query_Info). Zeilen mit '# v1.11'
 # ----------------------------------------------------------------------------------------------
 # -*- coding: utf-8 -*-
 #
@@ -579,7 +577,9 @@ def Query_ESP32_Chip(Port):  # v1.41
     Eine aktive Verbindung des Hauptprogramms wird dafür benutzt und bleibt bestehen."""
     try:
         port = str(Port or "").strip()
-        if not any(str(cp.device).upper() == port.upper() for cp in M07.portlist.comports(include_links=False)):
+        # if not any(str(cp.device).upper() == port.upper() for cp in M07.portlist.comports(include_links=False)):  # v1.44 (entfallen)
+        from headless import headless_ports as HP  # v1.44
+        if not HP.is_present(port):  # v1.44: gemeinsame Anschlussliste (Issue 328)
             return ""
         return _Remember_ESP32_Chip(port, Query_Info(port, "esp32", with_cfg=False)[1])
     except Exception:  # noqa: BLE001
