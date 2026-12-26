@@ -1,5 +1,5 @@
-Datei-Version: 1.281 (2026-12-26) - HOC_intern.md
-Stand: Version 6.78
+Datei-Version: 1.282 (2026-12-26) - HOC_intern.md
+Stand: Version 6.79
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,42 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 6.79 (2026-12-26): Pull Requests 338 bis 340, 346, 347, 351 bis 353 (Jueff): Abstürze und Störungen beim Hochladen
+
+**Anlass.** Zweiter Teil der von Harold am 2026-12-26 freigegebenen Pull Requests, nur PC-Programm.
+
+**Inhalt.**
+- **346** (Issue 333, Teil A) Windows: Die Diagnose nach 25 s brachte Python zum Absturz (`faulthandler.dump_traceback_later` liest die Aufrufe ohne GIL). Jetzt `web_logging.start_hang_dump` mit `threading.Timer`.
+- **338** (Issue 333, Teil B) Ein Anschluss wird nie geschlossen, solange ein Thread liest oder schreibt (`close_when_idle`, `release_for_detect`, `close_for_exit`).
+- **351** Bootloader-Abfrage meldete fälschlich „Verbindung verloren“. Dieselbe Stelle ist durch 338 gelöst, deshalb ist nur der Test übernommen.
+- **352** Ein zweiter Aufruf von „Setup übertragen“ wird ganz abgewiesen; kein Verbinden, solange noch ein Vorgang läuft.
+- **353** Das Blinken der Geräteauswahl öffnet nach dem Schließen keinen leeren Anschluss mehr.
+- **340** `Parse_Kv`: ein Feld ohne Wert verschluckt das nächste nicht.
+- **339** Der USB-Treiber des Pico wird nur noch für einen Pico geprüft.
+- **347** Geräteauswahl: Spalte Typ zeigt „LichtMaschine“ statt der Hardware.
+
+**Beim Übernehmen geändert.** `release_for_detect` setzt zusätzlich die Anzeige auf „Nicht Verbunden“ (wie in 351), sonst bliebe nach der Erkennung die alte Anzeige stehen. Doppelte Dateiversionen neu nummeriert.
+
+**Prüfung.** Alle Testdateien unter Linux; `test_esp32s3` und `test_hardware_type` schlagen im Container je in einem Fall fehl, weil dort englische Texte erscheinen (mit 6.77 genauso). Nicht geprüft: Hardware, Windows.
+
+**Neue Punkte für die Checkliste:** Hochladen bei offener Verbindung mit Nano, ESP32 und Pico (keine Meldung „Verbindung verloren“, danach wieder verbunden); Beenden bei offener Verbindung und sofort neu starten; USB-Kabel abziehen und anstecken; Gerät ohne Antwort; Vorgang über 25 Sekunden; Doppelklick auf „Setup übertragen“; Geräteauswahl während des Blinkens schließen; Treiberprüfung nur beim Pico; Spalte Typ in der Geräteauswahl.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `_web/web_serial.py` | 1.52 | Schließen erst, wenn kein Thread mehr liest oder schreibt |
+| `headless/headless_shutdown.py` | 1.01 | Beenden über `close_for_exit` |
+| `proggen/M07_COM_Port.py` | 1.29 | Erkennung über `release_for_detect` |
+| `proggen/M07_COM_Port_New.py` | 1.43 | 1.42 Blinken, 1.43 `Parse_Kv` |
+| `proggen/M08_ARDUINO.py` | 1.67 | Treiberprüfung nur für den Pico |
+| `_web/web_logging.py` | 1.09 | `start_hang_dump`, `stop_hang_dump` |
+| `_web/main/commands.py` | 1.02 | neue Hänger-Diagnose |
+| `_web/main/upload.py` | 1.03 | 1.02 Hänger-Diagnose, 1.03 zweiter Aufruf abgewiesen |
+| `_web/main/connection.py` | 1.02 | `_wait_until_idle` |
+| `_web/forms/select_com_port.py` | 1.68 | Spalte Typ |
+| `csv/Web_Languages.csv` | – | 1 neuer Text |
+| `webmobaledlib.py` | 6.79 | VERSION und REQUIRED_FILES |
+| Tests | – | neu: `test_serial_sperre.py`, `test_hang_dump.py`, `test_bootloader_abfrage_trennt.py`, `test_blinken_nach_dialogende.py`; angepasst: `test_serial_transport.py`, `test_sheet_connection.py`, `test_pico_driver.py`, `test_pico_device_dialog.py`, `test_hardware_type.py` |
 
 ## 6.78 (2026-12-26): Pull Requests 341 bis 345, 348 bis 350, 354 (Jueff): Firmware
 

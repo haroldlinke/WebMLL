@@ -1,9 +1,24 @@
-Datei-Version: 1.278 (2026-12-26) - HOC_Anwender.md
-Stand: Version 6.78
+Datei-Version: 1.279 (2026-12-26) - HOC_Anwender.md
+Stand: Version 6.79
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 6.79 (2026-12-26): Stabiler beim Verbinden und Hochladen
+
+Neue Funktionen:
+- Keine.
+
+Korrekturen:
+- Windows: Das Programm beendet sich bei Vorgängen über 25 Sekunden, zum Beispiel beim Hochladen, nicht mehr ohne Meldung.
+- Windows: Eine mögliche Ursache für Abstürze beim Hochladen, Verbinden, Trennen und Beenden ist behoben.
+- Beim Hochladen erscheint nicht mehr fälschlich „Verbindung verloren“.
+- Ein Doppelklick auf „Setup übertragen“ stört das laufende Hochladen nicht mehr.
+- Beim Schließen der Geräteauswahl versucht das Blinken nicht mehr, einen leeren Anschluss zu öffnen.
+- In der Geräteauswahl steht eine erkannte LichtMaschine jetzt als „LichtMaschine“ in der Liste.
+- Unvollständige Antworten eines Geräts führen nicht mehr zu einem falschen Gerätetyp.
+- Beim Hochladen für Nano oder ESP32 wird der USB-Treiber des Pico nicht mehr geprüft.
 
 ## Version 6.78 (2026-12-26): Verbesserungen in der Firmware
 

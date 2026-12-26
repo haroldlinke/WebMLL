@@ -1,14 +1,12 @@
-# Datei-Version: 6.78 (2026-12-26) - webmobaledlib.py
+# Datei-Version: 6.79 (2026-12-26) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.78
+# Version:        6.79
 # Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
-#   6.49  2026-12-20  Issue 254: neue Versionen der Extensions P_Schedule 0.34 (P_ScheduleMLX) und P_ScheduleDuo 0.27 (P_ScheduleDuoMLX) unter libraries/
-#                     (von Harold getestet); "simulator": true in P_ScheduleDuoMLX/MobaLedLib.properties wieder eingetragen. VERSION. Zeilen mit '# v6.49'
 #   6.50  2026-12-20  Pull Request 260 (moosbewohner): Zugzielanzeiger-Firmware liess sich unter Linux nicht kompilieren (Include Wstring.h statt WString.h in
 #                     zugzielanzeiger/firmware/src/Dprintf.h 1.01). VERSION und REQUIRED_FILES. Zeilen mit '# v6.50'
 #   6.51  2026-12-20  OTA-Upload per WLAN: Fehlerzeile von espota ('Error Uploading') und 'OTA-Upload fehlgeschlagen.' stehen jetzt in der Logdatei
@@ -52,6 +50,7 @@
 #   6.76  2026-12-25  Version 6.76: Farb Test und Reiterwechsel mit verbundener LichtMaschine beschleunigt (proggen/M30_Tools 1.05). Zeilen mit '# v6.76'
 #   6.77  2026-12-25  Version 6.77: Farbkreis im Farb Test staut sich auf langsamen Rechnern nicht mehr (_web/web_colorcheck 1.17). Zeilen mit '# v6.77'
 #   6.78  2026-12-26  Version 6.78: Pull Requests 341 bis 345, 348 bis 350, 354 (Jueff): Firmware (Bootloader und Chip aus der Meldung des Geräts, Reset des Pico, weniger Flash, XPattern mit Enable, Zufall). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v6.78'
+#   6.79  2026-12-26  Version 6.79: Pull Requests 338 bis 340, 346, 347, 351 bis 353 (Jueff): Abstürze unter Windows (Issue 333), doppeltes Übertragen, Geräteauswahl. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v6.79'
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -416,6 +415,7 @@ REQUIRED_FILES = {  # v1.75
     "proggen/M30_Tools.py": "1.05",  # v6.76
     "_web/web_colorcheck.py": "1.17",  # v6.77
     "proggen/M07_COM_Port_New.py": "1.41", "proggen/M07_COM_Port.py": "1.28", "proggen/M08_ARDUINO.py": "1.66", "proggen/M06_Write_Header.py": "1.34", "_web/web_serial.py": "1.51", "_web/web_serial_page.py": "1.10", "headless/headless_pico_reset.py": "1.00", "_web/forms/select_com_port.py": "1.67", "_web/web_sicherungsverteiler.py": "1.02",  # v6.78 (Pull Requests 341 bis 345, 348 bis 350, 354)
+    "_web/web_serial.py": "1.52", "headless/headless_shutdown.py": "1.01", "proggen/M07_COM_Port.py": "1.29", "proggen/M07_COM_Port_New.py": "1.43", "proggen/M08_ARDUINO.py": "1.67", "_web/web_logging.py": "1.09", "_web/main/commands.py": "1.02", "_web/main/upload.py": "1.03", "_web/main/connection.py": "1.02", "_web/forms/select_com_port.py": "1.68",  # v6.79 (Pull Requests 338 bis 340, 346, 347, 351 bis 353)
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75
 
@@ -956,7 +956,8 @@ def shapes_report(ws) -> str:  # v1.51
 # VERSION = "6.59 (2026-12-23)"  # v6.59  # v6.60 (entfallen)
 # VERSION = "6.60 (2026-12-23)"  # v6.60  # v6.61 (entfallen)
 # VERSION = "6.77 (2026-12-25)"  # v6.77 (entfallen)
-VERSION = "6.78 (2026-12-26)"  # v6.78
+# VERSION = "6.78 (2026-12-26)"  # v6.78 (entfallen)
+VERSION = "6.79 (2026-12-26)"  # v6.79
 
 # Schalter zur Eingrenzung von Darstellungsproblemen der Tabelle (ohne neue Datei umschaltbar):
 #   MLL_GRID_UPDATE=full   Tabelle bei jeder Aenderung komplett neu senden (wie Version 1.00, springt an den Anfang)
