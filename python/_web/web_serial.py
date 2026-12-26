@@ -605,6 +605,7 @@ class SerialMixin:
         self.arduino = None  # v1.52
         self.ARDUINO_current_portname = ""  # v1.52
         self.ARDUINO_status = ""  # v1.52
+        self._set_connect_status("Nicht Verbunden", "black")  # v1.52: wie beim Trennen, sonst bliebe die alte Anzeige stehen
 
     # ------------------------------------------------------------------ Senden
     def _ensure_tx_thread(self):
