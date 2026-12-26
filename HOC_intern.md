@@ -1,5 +1,5 @@
-Datei-Version: 1.280 (2026-12-26) - HOC_intern.md
-Stand: Version 6.77
+Datei-Version: 1.281 (2026-12-26) - HOC_intern.md
+Stand: Version 6.78
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,49 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 6.78 (2026-12-26): Pull Requests 341 bis 345, 348 bis 350, 354 (Jueff): Firmware
+
+**Anlass.** Harold, 2026-12-26: Alle offenen Pull Requests von Jueff (338 bis 355) werden in V4.1.0 übernommen, außer 109 und 125. Diese Version enthält alle mit geänderter Firmware, damit die Anwender nur einmal neu übertragen.
+
+**Inhalt.**
+- **344** Nano und Sicherungsverteiler PRO melden ihren Bootloader selbst (`AM328(DE)`, `AM328(DA:O)`, `AM328(DA:N)`), die Abfrage über den Reset entfällt. Ohne eindeutige Kennung und nach einem gescheiterten Hochladen bleibt es beim bisherigen Weg.
+- **343** Nano: rund 1 kByte weniger Flash (MobaLedLib-Objekt in festem Speicher, Heartbeat-LED und Pin A1 direkt geschaltet).
+- **345** ESP32 oder ESP32-S3 aus der Antwort auf `~MLLINFO` statt über `esptool` und Reset. Die Firmware meldet `platform=PRO hw=ESP32|ESP32S3` und `platform=PICO hw=RP2040`. Ältere Studio-Versionen kennen `platform=PRO` nicht.
+- **349** Serieller Monitor: „Reset auslösen“ auch beim Pico (`~MLLRESET`, bei älterer Firmware über den Bootmodus mit einer `reset.uf2` im RAM).
+- **348** (Issue 320) XPattern mit Enable: `rp` wird vor der Auswertung von Enable weitergestellt.
+- **350** (Issue 325) Schnelle Konfiguration: `rename()` ersetzt `/mllcfg.bin` in einem Schritt.
+- **354** (Issue 336) ESP32 und Pico: Startwert des Zufallsgenerators aus dem Hardware-Zufall.
+- **341, 342** Sicherungsverteiler PRO: LEDs nach dem Identifizieren neu setzen; rund 4,5 kByte weniger Flash.
+
+**Beim Übernehmen geändert.** Doppelt vergebene Dateiversionen neu nummeriert (Kopf, History und Zeilenmarken), Kopfzeilen zusammengeführt. Kein geänderter Ablauf gegenüber den Pull Requests.
+
+**Prüfung.** @FW@ Nicht geprüft: Hardware, vor allem Nano mit neuem Bootloader (`DA:N`), DCC am Nano (Pin A1), Sicherungsverteiler PRO.
+
+**Neue Punkte für die Checkliste:** Nano mit altem und neuem Bootloader: Zusatz sofort in der Geräteauswahl, auch nach Aus- und Einstecken; Excel mit neuer Nano-Firmware (Farbtest, Servo Test); DCC am Nano; ESP32 und ESP32-S3 erkennen, auch leeres Board; Pico mit neuer und alter Firmware zurücksetzen, zwei Pico; XPattern mit Enable; schnelles Update zweimal nacheinander; Zufallseffekte nach dem Einschalten, auch ohne WLAN; Sicherungsverteiler PRO: Anzeige, Kalibrieren, Identifizieren.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `LEDs_AutoProg/LEDs_AutoProg.ino` | Speicher 1.01, Fuse 1.00 | weniger Flash am Nano; Bootloader in der Startmeldung |
+| `LEDs_AutoProg/MLLAdminCommunication.h` | 1.06 | 1.05 Chip in `hw=`, 1.06 `~MLLRESET` |
+| `LEDs_AutoProg/MLLDynConfig.h` | 1.09 | kein Löschen vor dem Umbenennen |
+| `libraries/MobaLedLib/src/AnalogPattern.cpp` | Zeile v6.78 | XPattern mit Enable |
+| `libraries/MobaLedLib/src/MobaLedLib.cpp` | Zeilen v6.78 | Startwert Zufall |
+| `sicherungsverteiler/firmware/src/SV_Boot.h` | 2.02 | LED-Ausgabe direkt über den Treiber |
+| `sicherungsverteiler/firmware/src/SV_Identity.h` | 1.03 | 1.02 Bootloader in `hw=`, 1.03 LED-Ausgabe |
+| `sicherungsverteiler/firmware/src/main.cpp`, `TftMll.*`, `TftMllBar.*` | Zeilen v6.78 | weniger Flash, LEDs nach dem Identifizieren |
+| `proggen/M07_COM_Port_New.py` | 1.41 | 1.40 Kennung des Nano, 1.41 Chip des ESP32 |
+| `proggen/M07_COM_Port.py` | 1.28 | Bootloader zuerst aus der Startmeldung |
+| `proggen/M08_ARDUINO.py` | 1.66 | 1.65 Kennung nach Fehlschlag nicht mehr verwenden, 1.66 Chip vor dem Hochladen erfragen |
+| `proggen/M06_Write_Header.py` | 1.34 | Aufruf mit `AskFirmware` |
+| `_web/web_serial.py` | 1.51 | 1.50 Chip-Prüfung über die Firmware, 1.51 Reset des Pico |
+| `_web/web_serial_page.py` | 1.10 | Knopf auch beim Pico |
+| `headless/headless_pico_reset.py` | 1.00 | neu: `reset.uf2` |
+| `_web/forms/select_com_port.py` | 1.67 | Zusatz alt/neu/full sofort |
+| `_web/web_sicherungsverteiler.py` | 1.02 | „full“ kleingeschrieben |
+| `csv/Web_Languages.csv` | – | 3 neue Texte, 1 entfernt, 1 geändert |
+| `webmobaledlib.py` | 6.78 | VERSION und REQUIRED_FILES |
+| Tests | – | neu: `test_startmeldung_fuse.py`, `test_esp32_chip_firmware.py`, `test_xpattern_enable.py`, `test_zufallsstart.py`, `test_dyn_config_stromausfall.py`; angepasst: `test_chip_lock.py`, `test_esp32s3.py`, `test_hardware_type.py`, `test_minimal_header.py`, `test_monitor_reset.py` |
 
 ## 6.77 (2026-12-25): Farbkreis im Farb Test staut sich nicht mehr
 
