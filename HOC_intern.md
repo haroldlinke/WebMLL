@@ -1,4 +1,4 @@
-Datei-Version: 1.285 (2026-12-26) - HOC_intern.md
+Datei-Version: 1.286 (2026-12-26) - HOC_intern.md
 Stand: Version 6.81
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -26,6 +26,10 @@ Pfade beziehen sich auf den Ordner `python`.
 | `_web/web_serial.py` | 1.54 | Empfang unter Windows ohne wartendes Lesen |
 | `webmobaledlib.py` | 6.81 | VERSION und REQUIRED_FILES |
 | Tests | – | erweitert: `test_serial_sperre.py` 1.01 |
+
+**Zweites Test-Release V4.1.0 (Stand 6.81, enthält 6.78 bis 6.81)** (2026-12-26): `Release_Stand_6.81.zip` mit `tools/release_bauen.py`, Vorpaket Test-Release 6.77, `--offiziell 6.61`. Checkliste 4.99 (Punkte 677 bis 691), Anleitung 6.81, Release-Texte, Wiki pg_arduino 1.31, wz_monitor 1.11, seiten_update 1.39. Kein neuer Programmcode. Harold hat 6.81 mit dem Uno unter Windows geprüft (Hochladen und Suchen).
+
+Geprüft für das Test-Release (Cloud-Container, Linux): Von 150 Testdateien schlägt nur `test_zugziel_toolbar.py` fehl (wie bei 6.61 und 6.77). `test_log_drag.py` schlug einmal unter Last fehl, einzeln wiederholt besteht er. `test_firmware_build.py`: 17 von 17 Varianten übersetzt. Update mit dem Update-Code der alten Version: von 6.61 167 Dateien gelöscht, 83 neu; von 6.77 keine gelöscht, 12 neu; danach ist die Prüfung der Installation beide Male in Ordnung, das von 6.77 aktualisierte Programm startet im Browser. `release_tools.py check --previous` gegen 6.77 ist in Ordnung. Offen: Nano, ESP32, ESP32-S3, Pico und Sicherungsverteiler PRO mit der neuen Firmware, Installationsskripte unter Windows, Linux und Mac.
 
 ## 6.80 (2026-12-26): Pull Request 355 (Jueff): eine gemeinsame Anschlussliste (Issue 328)
 
