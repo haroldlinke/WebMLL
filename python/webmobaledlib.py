@@ -1,14 +1,12 @@
-# Datei-Version: 6.80 (2026-12-26) - webmobaledlib.py
+# Datei-Version: 6.81 (2026-12-26) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        6.80
+# Version:        6.81
 # Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
-#   6.51  2026-12-20  OTA-Upload per WLAN: Fehlerzeile von espota ('Error Uploading') und 'OTA-Upload fehlgeschlagen.' stehen jetzt in der Logdatei
-#                     (M08_ARDUINO 1.58, Zeilenende nach der espota-Ausgabe; Log eines Testers am Raspberry Pi). VERSION und REQUIRED_FILES. Zeilen mit '# v6.51'
 #   6.52  2026-12-21  Pull Requests 263, 265, 266 (Jueff): Nano/Mini-Bootloader beim Hochladen pruefen (M08 1.59), Erst-Firmware antwortet auf ~MLLINFO
 #                     (headless_esp32_ota 1.23, minimal_header bekommt die Programmversion), Typ-Spalte der Geraeteauswahl breiter (web_form_comport 1.62).
 #                     VERSION und REQUIRED_FILES. Zeilen mit '# v6.52'
@@ -50,6 +48,7 @@
 #   6.78  2026-12-26  Version 6.78: Pull Requests 341 bis 345, 348 bis 350, 354 (Jueff): Firmware (Bootloader und Chip aus der Meldung des Geräts, Reset des Pico, weniger Flash, XPattern mit Enable, Zufall). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v6.78'
 #   6.79  2026-12-26  Version 6.79: Pull Requests 338 bis 340, 346, 347, 351 bis 353 (Jueff): Abstürze unter Windows (Issue 333), doppeltes Übertragen, Geräteauswahl. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v6.79'
 #   6.80  2026-12-26  Version 6.80: Pull Request 355 (Jueff, Issue 328): gemeinsame Anschlussliste und Einordnung (headless/headless_ports.py). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v6.80'
+#   6.81  2026-12-26  Version 6.81: Uno unter Windows, Anschluss blieb nach dem Trennen belegt (web_serial 1.54). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v6.81'
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -416,6 +415,7 @@ REQUIRED_FILES = {  # v1.75
     "proggen/M07_COM_Port_New.py": "1.41", "proggen/M07_COM_Port.py": "1.28", "proggen/M08_ARDUINO.py": "1.66", "proggen/M06_Write_Header.py": "1.34", "_web/web_serial.py": "1.51", "_web/web_serial_page.py": "1.10", "headless/headless_pico_reset.py": "1.00", "_web/forms/select_com_port.py": "1.67", "_web/web_sicherungsverteiler.py": "1.02",  # v6.78 (Pull Requests 341 bis 345, 348 bis 350, 354)
     "_web/web_serial.py": "1.52", "headless/headless_shutdown.py": "1.01", "proggen/M07_COM_Port.py": "1.29", "proggen/M07_COM_Port_New.py": "1.43", "proggen/M08_ARDUINO.py": "1.67", "_web/web_logging.py": "1.09", "_web/main/commands.py": "1.02", "_web/main/upload.py": "1.03", "_web/main/connection.py": "1.02", "_web/forms/select_com_port.py": "1.68",  # v6.79 (Pull Requests 338 bis 340, 346, 347, 351 bis 353)
     "headless/headless_ports.py": "1.00", "headless/headless_usb_detect.py": "1.10", "headless/headless_dyn_config.py": "1.16", "headless/headless_pico.py": "1.08", "headless/headless_zugziel.py": "1.02", "proggen/M07_COM_Port.py": "1.30", "proggen/M07_COM_Port_New.py": "1.44", "proggen/M08_ARDUINO.py": "1.68", "_web/web_serial.py": "1.53", "_web/web_usb_list.py": "1.04", "_web/main/connection.py": "1.03", "_web/forms/options.py": "1.105", "_web/forms/select_com_port.py": "1.69",  # v6.80 (Pull Request 355, Issue 328)
+    "_web/web_serial.py": "1.54",  # v6.81 (Uno: Anschluss blieb belegt)
 }  # v1.75
 FILE_PROBLEMS = []                                      # Zeilen der Abweichungen, gefuellt in main()  # v1.75
 
@@ -958,7 +958,8 @@ def shapes_report(ws) -> str:  # v1.51
 # VERSION = "6.77 (2026-12-25)"  # v6.77 (entfallen)
 # VERSION = "6.78 (2026-12-26)"  # v6.78 (entfallen)
 # VERSION = "6.79 (2026-12-26)"  # v6.79 (entfallen)
-VERSION = "6.80 (2026-12-26)"  # v6.80
+# VERSION = "6.80 (2026-12-26)"  # v6.80 (entfallen)
+VERSION = "6.81 (2026-12-26)"  # v6.81
 
 # Schalter zur Eingrenzung von Darstellungsproblemen der Tabelle (ohne neue Datei umschaltbar):
 #   MLL_GRID_UPDATE=full   Tabelle bei jeder Aenderung komplett neu senden (wie Version 1.00, springt an den Anfang)

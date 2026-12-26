@@ -1,5 +1,5 @@
-Datei-Version: 1.284 (2026-12-26) - HOC_intern.md
-Stand: Version 6.80
+Datei-Version: 1.285 (2026-12-26) - HOC_intern.md
+Stand: Version 6.81
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,24 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 6.81 (2026-12-26): Uno unter Windows: COM4 blockiert
+
+**Anlass.** Harold, 2026-12-26, Test von 6.80: Uno an COM4 ist verbunden, die Testtasten gehen, beim Hochladen und Suchen kommt „COM4 blockiert“, obwohl kein anderes Programm läuft.
+
+**Ursache.** Das Studio hielt COM4 selbst offen. Im Protokoll steht bei jedem Trennen vom Uno „Schließen: ein Thread hängt noch im Treiber (Lesen), der Anschluss wird erst danach geschlossen“, die Meldung über das spätere Schließen kommt nie. Der Empfangsthread wartet in `read()`, und Windows beendet dieses Lesen beim Uno (Kennung 2341:0043) weder nach dem Zeitlimit von 2 s noch durch `cancel_read`. Bis 6.78 schloss das Studio nach 3 s trotzdem (Absturzgefahr, Issue 333), seit 6.79 (Pull Request 338) wartet es auf das Ende des Lesens. Warum der Treiber das Lesen nicht beendet, ist nicht geklärt.
+
+**Umsetzung.** Unter Windows liest der Empfangsthread nur noch Bytes, die schon im Empfangspuffer liegen (`_read_byte`, Blick alle 10 ms). Er wartet nie im Treiber und endet beim Trennen sofort. Der Schutz aus Issue 333 bleibt. Linux, macOS und WLAN sind unverändert.
+
+**Prüfung.** Alle Testdateien unter Linux; neue Tests mit einem nachgebildeten Anschluss, dessen `read()` nie endet: mit 6.80 bleibt er belegt, mit 6.81 wird er frei. Nicht geprüft: Uno und andere LichtMaschinen unter Windows.
+
+**Neue Punkte für die Checkliste:** Windows mit Uno: verbinden, Setup übertragen, danach wieder verbunden; Geräteauswahl bei offener Verbindung; dasselbe mit Nano, ESP32 und Pico; USB-Kabel abziehen und anstecken; Rückmeldungen im Seriellen Monitor.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `_web/web_serial.py` | 1.54 | Empfang unter Windows ohne wartendes Lesen |
+| `webmobaledlib.py` | 6.81 | VERSION und REQUIRED_FILES |
+| Tests | – | erweitert: `test_serial_sperre.py` 1.01 |
 
 ## 6.80 (2026-12-26): Pull Request 355 (Jueff): eine gemeinsame Anschlussliste (Issue 328)
 

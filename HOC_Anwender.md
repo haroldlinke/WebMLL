@@ -1,9 +1,17 @@
-Datei-Version: 1.280 (2026-12-26) - HOC_Anwender.md
-Stand: Version 6.80
+Datei-Version: 1.281 (2026-12-26) - HOC_Anwender.md
+Stand: Version 6.81
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 6.81 (2026-12-26): Uno wieder hochladen
+
+Neue Funktionen:
+- Keine.
+
+Korrekturen:
+- Windows: Der Anschluss eines Uno wird beim Hochladen und Suchen nicht mehr als „blockiert“ gemeldet (Fehler aus 6.79).
 
 ## Version 6.80 (2026-12-26): Geräte überall gleich erkannt
 

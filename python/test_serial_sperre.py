@@ -1,14 +1,15 @@
-# Datei-Version: 1.00 (2026-12-26) - test_serial_sperre.py
+# Datei-Version: 1.01 (2026-12-26) - test_serial_sperre.py
 # ----------------------------------------------------------------------------------------------
 # Name:           test_serial_sperre.py
 # Path:           test_serial_sperre.py
-# Version:        1.00
+# Version:        1.01
 # Last Update:    2026-12-26
 # Author:         Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
 #   1.00  2026-12-26  Neu: prüft release_for_detect (Erkennung gibt den Anschluss frei: Empfang beendet, Senden abgewartet, geschlossen) mit dem echten SerialMixin ohne Hardware;
 #                     Issue 333: kein Schließen, solange ein Thread liest oder schreibt (Schreibfehler, Verbinden, Erkennung, Beenden)
+#   1.01  2026-12-26  Uno am USB: der Treiber beendet ein wartendes read() nie (StuckReadPort). Zeilen mit '# v1.01'
 # ----------------------------------------------------------------------------------------------
 """Erkennung eines Anschlusses (M07.DetectArduino) schließt die Hauptverbindung über release_for_detect.
 
@@ -118,6 +119,72 @@ class ReleaseForDetectTests(unittest.TestCase):
         t.join(2)
         self.assertLess(elapsed, 2.0, "release_for_detect wartet auf _conn_lock")
         self.assertFalse(port.is_open)
+
+
+class StuckReadPort(BlockingPort):  # v1.01
+    """Wie der Uno am Treiber usbser: ein read() ohne Daten endet nie, auch nicht durch cancel_read"""
+
+    def __init__(self, data=b""):
+        super().__init__()
+        self.data = bytearray(data)
+        self.unplugged = False
+        self.never = threading.Event()
+
+    @property
+    def in_waiting(self):
+        if self.unplugged or not self.is_open:
+            raise OSError("ClearCommError failed")
+        return len(self.data)
+
+    def read(self, size=1):
+        self.reading = True
+        if not self.data:
+            self.never.wait()
+        out = bytes(self.data[:size])
+        del self.data[:size]
+        self.reading = False
+        return out
+
+
+class StuckReadTests(unittest.TestCase):  # v1.01
+
+    def start(self, data=b""):
+        port = StuckReadPort(data)
+        ctl = make_ctl(port)
+        ctl.poll_read = True                              # wie unter Windows
+        ctl._start_reader()
+        time.sleep(0.1)
+        return port, ctl
+
+    def test_detection_frees_port(self):
+        port, ctl = self.start()
+        start = time.time()
+        ctl.release_for_detect()
+        self.assertFalse(port.is_open, "Anschluss bleibt belegt")
+        self.assertFalse(port.closed_while_reading)
+        self.assertLess(time.time() - start, 1.0)
+
+    def test_disconnect_frees_port(self):
+        port, ctl = self.start()
+        port.write = lambda data: len(data)
+        port.flush = lambda: None
+        ctl.disconnect()
+        self.assertFalse(port.is_open, "Anschluss bleibt belegt")
+        self.assertFalse(port.closed_while_reading)
+
+    def test_lines_and_binary_messages(self):
+        port, ctl = self.start(b"Hallo\r\n" + bytes([0xD0, 2, 0x11, 255 ^ 0xD0 ^ 2 ^ 0x11]) + b"Ende\r\n")
+        ctl.release_for_detect()
+        lines = [text for _when, text in ctl.queue.lines_since(0)[1]]
+        self.assertEqual(lines, ["Hallo\r\n", 'JSON:{"RMBUS": "11"}', "Ende\r\n"])
+
+    def test_unplugged_is_reported(self):
+        port, ctl = self.start()
+        lost = []
+        ctl._connection_lost = lost.append
+        port.unplugged = True
+        ctl._rx_thread.join(1)
+        self.assertEqual(lost, [port])
 
 
 class WritingPort(BlockingPort):

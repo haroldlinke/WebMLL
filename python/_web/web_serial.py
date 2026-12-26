@@ -1,8 +1,8 @@
-# Datei-Version: 1.53 (2026-12-26) - web_serial.py
+# Datei-Version: 1.54 (2026-12-26) - web_serial.py
 # ----------------------------------------------------------------------------------------------
 # Name:           web_serial.py
 # Path:           _web/web_serial.py
-# Version:        1.53
+# Version:        1.54
 # Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
@@ -19,7 +19,6 @@
 #   1.27  2026-11-27  Automatisch neu verbinden: nach einem Verbindungsverlust wartet ein Hintergrundthread, bis der Anschluss wieder in der Portliste steht, und verbindet dann ohne Dialoge wieder (Serial Monitor: mitlesen, sonst wie beim Autoconnect). Trennen durch den Anwender beendet das Warten. Zeilen mit '# v1.27'
 #   1.26  2026-11-27  lost_port: der verlorene Anschluss, damit die Statusanzeige Typ und Anschluss nennt (Verbindung verloren - Pro/COM3). Zeilen mit '# v1.26'
 #   1.25  2026-11-27  Verbindungsverlust (USB abgezogen): ein Lesefehler des Empfangsthreads schliesst die Verbindung auch bei einem seriellen Anschluss (vorher nur bei WLAN); Status 'Verbindung verloren' (rot) und eine Zeile im Serial Monitor. Zeilen mit '# v1.25'
-#   1.24  2026-11-26  connecting: Kennzeichen, solange ein Verbindungsaufbau laeuft (Knoepfe in Kopfzeile und Serial Monitor zeigen dann Verbinden... grau und gesperrt). Zeilen mit '# v1.24'
 #   1.37  2026-11-30  Version 5.85: Sendeablauf wie Excel 3.6.0: send_to_ARDUINO beim Nano (ohne Hardware-Handshake) zweimal mit 5 ms je Zeichen, beim ESP32 und Pico (UseHardwareHandshake) einmal ohne Pause, WLAN (TcpPort) ganze Zeile; send_to_ARDUINO_servo schreibt beim Nano Byte fuer Byte mit flush (wie Excel WriteFile je Byte) und hat extra_pause (200 ms nach einer Nachricht); neu _trim_tx_queue (hoechstens TX_QUEUE_MAX wartende Nachrichten, die aeltesten Werte '#L' werden verworfen) und _excel_platform. Zeilen mit '# v1.37'
 #   1.38  2026-12-11  Version 6.21, Issue 129 (LM Pro haengt nach Trennen/Neu verbinden im Reset): vor dem Schliessen des Anschlusses werden DTR und RTS ausgeschaltet
 #                     (ausser beim Pico), damit kein Reset-Pegel am Geraet stehen bleibt (_close_serial)
@@ -55,6 +54,8 @@
 #   1.51  2026-12-26  Reset des Pico im Seriellen Monitor: Befehl ~MLLRESET an die Firmware, ohne Antwort (ältere Firmware) Neustart über den Bootmodus mit einer reset.uf2 im RAM (headless_pico_reset). Danach wird neu verbunden. Zeilen mit '# v1.51'
 #   1.52  2026-12-26  Erkennung eines Anschlusses: Empfang beenden und Senden abwarten, dann schließen (release_for_detect). Vorher schloss die Erkennung den Port direkt, während Lese- und Sendethread darauf zugriffen. Issue 333: jedes Schließen (_close_serial, close_when_idle) wartet, bis kein Thread mehr liest oder schreibt; Beenden schließt über close_for_exit. Windows schrieb sonst in schon freigegebenen Speicher, Python stürzte ab. Zeilen mit '# v1.52'
 #   1.53  2026-12-26  Issue 328: Anschlussliste und Typ eines Anschlusses kommen aus headless_ports (list_ports, find_port, classify); leere Linux-Schnittstellen /dev/ttyS… erscheinen nicht mehr in den Listen. Zeilen mit '# v1.53'
+#   1.54  2026-12-26  Uno am USB (Treiber usbser): Windows brach das wartende read() des Empfangsthreads nicht ab, der Anschluss blieb seit 1.52 belegt („COM4 blockiert“ beim Hochladen und in der
+#                     Geräteauswahl). Unter Windows liest der Empfangsthread nur noch Bytes, die schon da sind (_read_byte, poll_read), und wartet nie im Treiber. Zeilen mit '# v1.54'
 # ----------------------------------------------------------------------------------------------
 """Serielle Verbindung zum Arduino/Pico ohne Tk (Mixin fuer HeadlessAppController).
 
@@ -458,6 +459,21 @@ class SerialMixin:
                 self.queue.put(text)
         logger.info("Empfangsthread (Telnet) beendet")
 
+    poll_read = sys.platform == "win32"  # v1.54: nur lesen, was schon im Empfangspuffer liegt; ein wartendes read() lässt sich nicht bei jedem Treiber abbrechen
+    poll_interval = 0.01  # v1.54: Sekunden zwischen zwei Blicken in den leeren Empfangspuffer
+
+    def _read_byte(self, port, stop):  # v1.54
+        """Ein Byte lesen, b"" nach 2 s ohne Daten oder beim Trennen. Mit poll_read wartet der Thread hier und nicht in read(): der Treiber des Uno (usbser) beendete ein
+        wartendes read() weder nach dem Zeitlimit noch durch cancel_read, der Anschluss ließ sich dann nicht mehr schließen."""  # v1.54
+        if not (self.poll_read and hasattr(type(port), "in_waiting")):  # v1.54
+            return port.read(1)  # v1.54
+        end = time.monotonic() + 2  # v1.54: wie das Zeitlimit von read()
+        while not stop.is_set() and time.monotonic() < end:  # v1.54
+            if port.in_waiting > 0:  # v1.54
+                return port.read(1)  # v1.54
+            stop.wait(self.poll_interval)  # v1.54
+        return b""  # v1.54
+
     def _reader_loop(self, port, stop: threading.Event):
         """Wie SerialThread/ReadLine: liest Zeilen; Binaernachrichten (Byte >= 0xD0) werden zu JSON:{"RMBUS": ...}."""
         if hasattr(port, "read_until") and not hasattr(port, "in_waiting"):
@@ -466,7 +482,8 @@ class SerialMixin:
         logger.info("Empfangsthread gestartet (%s)", getattr(port, "portstr", ""))
         while not stop.is_set() and port is not None and getattr(port, "is_open", False):
             try:
-                data = port.read(1)
+                # data = port.read(1)  # v1.54 (entfallen)
+                data = self._read_byte(port, stop)  # v1.54
             except Exception as ex:                       # noqa: BLE001
                 logger.info("Empfangsthread beendet: %s", ex)
                 if not stop.is_set() and self.arduino is port:  # v1.25: nicht selbst getrennt: die Verbindung ist weg (USB abgezogen, WLAN weg)
@@ -477,11 +494,13 @@ class SerialMixin:
             if data >= b"\xD0":
                 try:
                     chk = int.from_bytes(data, "big")
-                    length = int.from_bytes(port.read(1), "big")
+                    # length = int.from_bytes(port.read(1), "big")  # v1.54 (entfallen)
+                    length = int.from_bytes(self._read_byte(port, stop), "big")  # v1.54
                     chk ^= length
                     result = '{"RMBUS": "'
                     for i in range(length):
-                        b = port.read(1)
+                        # b = port.read(1)  # v1.54 (entfallen)
+                        b = self._read_byte(port, stop)  # v1.54
                         chk ^= int.from_bytes(b, "big")
                         if i < length - 1:
                             result += b.hex()
