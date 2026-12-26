@@ -1,9 +1,18 @@
-Datei-Version: 1.279 (2026-12-26) - HOC_Anwender.md
-Stand: Version 6.79
+Datei-Version: 1.280 (2026-12-26) - HOC_Anwender.md
+Stand: Version 6.80
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 6.80 (2026-12-26): Geräte überall gleich erkannt
+
+Neue Funktionen:
+- Keine.
+
+Korrekturen:
+- Die Erkennung der angeschlossenen Geräte arbeitet jetzt an allen Stellen des Programms gleich.
+- Linux: Leere Schnittstellen (/dev/ttyS…) erscheinen in keiner Auswahl der Anschlüsse mehr.
 
 ## Version 6.79 (2026-12-26): Stabiler beim Verbinden und Hochladen
 

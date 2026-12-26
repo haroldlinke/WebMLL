@@ -1,5 +1,5 @@
-Datei-Version: 1.282 (2026-12-26) - HOC_intern.md
-Stand: Version 6.79
+Datei-Version: 1.283 (2026-12-26) - HOC_intern.md
+Stand: Version 6.80
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,41 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 6.80 (2026-12-26): Pull Request 355 (Jueff): eine gemeinsame Anschlussliste (Issue 328)
+
+**Anlass.** Letzter Teil der von Harold am 2026-12-26 freigegebenen Pull Requests. Die Liste der seriellen Anschlüsse wurde an vielen Stellen einzeln gelesen, der Filter für leere Linux-Schnittstellen stand in mehreren Kopien, der Gerätetyp wurde an vier Stellen umgerechnet.
+
+**Umsetzung.** Neues Modul `headless/headless_ports.py` mit `list_ports`, `find_port`, `is_present`, `other_device` und `classify`. Die bisherigen Funktionen (`Classify_Port`, `port_type`, `_classify_group`, `_port_present`) bleiben als Hüllen. Die Regeln (`detectionRules`) sind unverändert. Nur `pi_check.py` liest die Anschlüsse weiter selbst.
+
+**Geändertes Verhalten.**
+- Leere `/dev/ttyS…` fehlen unter Linux jetzt in jeder Auswahl.
+- Ob vor dem Hochladen auf einen Nano ein ESP32 am Anschluss steckt, entscheiden die Regeln der Geräteerkennung und nicht mehr der Text „Silicon Labs CP210x“.
+- Ist die Anschlussliste nicht lesbar, zeigt der Reiter LichtMaschine den gespeicherten Anschluss als offline an.
+
+**Beim Übernehmen geändert.** Die Abfrage des Chips aus PR 345 (`Query_ESP32_Chip`, `Adapt_ESP32_Chip_To_Port`) benutzt jetzt auch die gemeinsame Liste. Doppelte Dateiversionen neu nummeriert.
+
+**Prüfung.** Alle Testdateien unter Linux, Ergebnis wie bei 6.79. Nicht geprüft: Hardware, Windows, Oberfläche im Browser.
+
+**Neue Punkte für die Checkliste:** Nano, ESP32 und Pico erscheinen in Geräteauswahl, Seriellem Monitor und Liste der USB Geräte mit demselben Typ; Verbinden, Trennen und Hochladen mit jeder LichtMaschine; automatisch neu verbinden nach Abziehen des USB-Kabels; unter Linux kein `/dev/ttyS…` ohne Gerät in der Auswahl.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `headless/headless_ports.py` | 1.00 | neu: gemeinsame Anschlussliste und Einordnung |
+| `headless/headless_usb_detect.py` | 1.10 | `chip_for_device` über `headless_ports` |
+| `headless/headless_dyn_config.py` | 1.16 | Anschlussliste über `headless_ports` |
+| `headless/headless_pico.py` | 1.08 | Anschlussliste über `headless_ports` |
+| `headless/headless_zugziel.py` | 1.02 | Anschlussliste über `headless_ports` |
+| `proggen/M07_COM_Port.py` | 1.30 | alle Anschlusslisten, `Classify_Port` als Hülle |
+| `proggen/M07_COM_Port_New.py` | 1.44 | `Query_ESP32_Chip` über `headless_ports` |
+| `proggen/M08_ARDUINO.py` | 1.68 | Anschlusslisten, Typ des Geräts statt Text |
+| `_web/web_serial.py` | 1.53 | Anschlusslisten, `port_type` als Hülle |
+| `_web/web_usb_list.py` | 1.04 | Liste und Filter |
+| `_web/main/connection.py` | 1.03 | `is_present`, `list_ports` |
+| `_web/forms/options.py` | 1.105 | Anzeige „offline“ |
+| `_web/forms/select_com_port.py` | 1.69 | Liste, Gruppe und Chip |
+| `webmobaledlib.py` | 6.80 | VERSION und REQUIRED_FILES |
+| Tests | – | neu: `test_headless_ports.py`; angepasst: `test_mini_bootloader.py`, `test_hardware_dialog.py`, `test_geraetetyp.py`, `test_build_upload_failure.py` |
 
 ## 6.79 (2026-12-26): Pull Requests 338 bis 340, 346, 347, 351 bis 353 (Jueff): Abstürze und Störungen beim Hochladen
 
