@@ -1,8 +1,8 @@
 # Datei-Version: 1.66 (2026-12-25) - M08_ARDUINO.py
+# ----------------------------------------------------------------------------------------------
 # Name:           M08_ARDUINO.py
 # Path:           proggen/M08_ARDUINO.py
 # Version:        1.66
-# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-25
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
@@ -42,7 +42,6 @@
 #   1.38  2026-11-26  Setup uebertragen per USB: Abbrechen in der Geraeteauswahl schliesst auch das Fenster der Uebertragung sofort (kein Fehlertext 'kein USB-Anschluss gewaehlt'). Zeilen mit '# v1.38'
 #   1.37  2026-11-26  Release MobaLedLib 3.6.0: platformio.ini nennt die Bibliothek mit M02.Lib_Version_Nr (3.6.0) statt fest 3.5.0, passend zur library.properties
 #   1.36  2026-11-25  Pull Request 71 (Juergen, Issue 70): Pico: Hat sich der COM Port nach dem Hochladen geaendert (Neustart), wird der neue Port ins Blatt eingetragen (__Write_Back_New_ComPort; Markierung '*' bleibt). Zeilen mit '# v1.36'
-#   1.35  2026-11-25  Bibliothek MobaLedLib bei file://: veraltete Kopie in .pio/libdeps (PlatformIO nimmt sie bei gleicher Version 3.5.0 weiter) wird geloescht, wenn die src-Dateien von libraries/MobaLedLib abweichen (Refresh_Lib_Copy; Pico: showColor fehlte, Log von Harold)
 # ----------------------------------------------------------------------------------------------
 # -*- coding: utf-8 -*-
 #

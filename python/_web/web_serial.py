@@ -1,9 +1,9 @@
 # Datei-Version: 1.51 (2026-12-26) - web_serial.py
+# ----------------------------------------------------------------------------------------------
 # Name:           web_serial.py
 # Path:           _web/web_serial.py
 # Version:        1.51
 # Last Update:    2026-12-26
-# ----------------------------------------------------------------------------------------------
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
@@ -22,8 +22,6 @@
 #   1.24  2026-11-26  connecting: Kennzeichen, solange ein Verbindungsaufbau laeuft (Knoepfe in Kopfzeile und Serial Monitor zeigen dann Verbinden... grau und gesperrt). Zeilen mit '# v1.24'
 #   1.23  2026-11-26  connect_monitor: DTR und RTS richten sich nach dem Typ des gewaehlten Anschlusses (USB-Kennung: Pico = an, Nano und ESP32 = aus) und nicht nach dem Board im Blatt; sonst schwieg ein Pico im Serial Monitor, wenn im Blatt ein anderes Board stand. Zeilen mit '# v1.23'
 #   1.22  2026-11-26  connect_monitor: Verbinden nur zum Mitlesen (Serial Monitor): der Anschluss wird geoeffnet und gelesen, es gibt keine Abfrage am Geraet (kein '#?', kein '#X'); der Fehlerdialog 'Falsche oder keine Antwort vom Geraet' entfaellt. Zeilen mit '# v1.22'
-#   1.21  2026-11-26  Auswahl des Anschlusses im Serial Monitor zeigt bekannte Typen (Nano/Uno, ESP32, Pico, andere MobaLedLib Geraete laut ~MLLINFO) und den Untertyp nach der USB-Kennung (CH340, CP2102, FT232, Pico ...): list_serial_ports_typed, describe_port, usb_subtype. Zeilen mit '# v1.21'
-#   1.20  2026-11-26  Eine Verbindung pro Geraet: PORT_ACCESS_LOCK (Oeffnen und Handshake eines Anschlusses sind exklusiv, auch gegenueber den Abfragen der Geraeteauswahl), Reihenfolge der Sperren _conn_lock vor PORT_ACCESS_LOCK; eine offene Verbindung zum selben Anschluss oder ESP32 wird wiederverwendet (USB, WLAN, connect, connect_esp32, connectIP); connect_if_not_connected wartet auf einen laufenden Verbindungsaufbau; connect_silent (quiet und dtr_override nur unter der Sperre, eine offene Verbindung bleibt); close_arduino_connection_after_write_error unter _conn_lock. Zeilen mit '# v1.20'
 #   1.37  2026-11-30  Version 5.85: Sendeablauf wie Excel 3.6.0: send_to_ARDUINO beim Nano (ohne Hardware-Handshake) zweimal mit 5 ms je Zeichen, beim ESP32 und Pico (UseHardwareHandshake) einmal ohne Pause, WLAN (TcpPort) ganze Zeile; send_to_ARDUINO_servo schreibt beim Nano Byte fuer Byte mit flush (wie Excel WriteFile je Byte) und hat extra_pause (200 ms nach einer Nachricht); neu _trim_tx_queue (hoechstens TX_QUEUE_MAX wartende Nachrichten, die aeltesten Werte '#L' werden verworfen) und _excel_platform. Zeilen mit '# v1.37'
 #   1.38  2026-12-11  Version 6.21, Issue 129 (LM Pro haengt nach Trennen/Neu verbinden im Reset): vor dem Schliessen des Anschlusses werden DTR und RTS ausgeschaltet
 #                     (ausser beim Pico), damit kein Reset-Pegel am Geraet stehen bleibt (_close_serial)

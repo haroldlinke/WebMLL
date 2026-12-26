@@ -7,7 +7,7 @@
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
-#   1.10  2026-12-26  Knopf Reset auslösen auch beim Pico (web_serial 1.50); während des Resets ist der Knopf gesperrt. Zeilen mit '# v1.10'
+#   1.10  2026-12-26  Knopf Reset auslösen auch beim Pico (web_serial 1.51); während des Resets ist der Knopf gesperrt. Zeilen mit '# v1.10'
 #   1.09  2026-12-23  Issue 258: Haken 'Automatisch scrollen' (Vorgabe an): die neueste Meldung bleibt sichtbar, ohne Haken bleibt die Anzeige stehen. Dafuer eigene Anzeige MonitorLog statt ui.log (ui.log folgt nur, wenn die Anzeige genau am Ende steht, und laesst sich nicht abschalten). Zeilen mit '# v1.09'
 #   1.08  2026-12-21  Knopf Reset auslösen (nur bei Nano/Uno und ESP32 mit USB-Verbindung): setzt das Gerät über DTR/RTS zurück, der Anschluss bleibt offen (web_serial 1.47). Zeilen mit '# v1.08'
 #   1.07  2026-11-26  Waehrend des Verbindungsaufbaus ist der Knopf grau, gesperrt und heisst Verbinden...

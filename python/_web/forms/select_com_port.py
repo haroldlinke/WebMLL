@@ -48,7 +48,6 @@
 #   1.40  2026-11-26  Ein Geraet mit type in '~MLLINFO' (ausser LICHTMASCHINE) gehoert zu 'Andere MobaLedLib Geraete'; ein unbekannter type-String wird als Typ angezeigt. Zeilen mit '# v1.40'
 #   1.39  2026-11-25  Von einem anderen Programm belegter Anschluss: Typ 'blockiert', bei Auswahl die Meldung 'Das Gerät wird von einem anderen Programm benutzt' (vorhandener Text); blockierte Anschluesse werden weiter geprueft. Zeilen mit '# v1.39'
 #   1.38  2026-11-25  Meldung 'Kein COM Port erkannt' erscheint nicht mehr, wenn angeschlossene Geraete in der Liste stehen; ein offline gespeicherter Anschluss wird nur gewaehlt, wenn kein Geraet angeschlossen ist. Zeilen mit '# v1.38'
-#   1.37  2026-11-25  Kennzeichen Device_Dialog_Open (M07_COM_Port_New) waehrend der Dialog offen ist. Zeilen mit '# v1.37'
 # ----------------------------------------------------------------------------------------------
 """Geräteauswahl (F00.Select_COM_Port_UserForm).
 

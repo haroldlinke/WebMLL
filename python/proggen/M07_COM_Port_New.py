@@ -1,8 +1,8 @@
 # Datei-Version: 1.41 (2026-12-25) - M07_COM_Port_New.py
+# ----------------------------------------------------------------------------------------------
 # Name:           M07_COM_Port_New.py
 # Path:           proggen/M07_COM_Port_New.py
 # Version:        1.41
-# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-25
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
@@ -44,8 +44,6 @@
 #   1.13  2026-11-25  _Open_Serial(): DTR/RTS vor open() setzen wie web_serial._open_serial (ESP32/Nano aus: kein Reset; Pico DTR an, RTS unveraendert). Zeilen mit '# v1.13'
 #   1.12  2026-11-25  Query_Info: Timeout 1.2 s (0.8 s war fuer einen Pico nach dem Oeffnen zu kurz), zweite Frage kurz, wenn die erste ganz ohne Zeile blieb. Zeilen mit '# v1.12'
 #   1.11  2026-11-25  MLLIDENT wird im Hintergrund gesendet (Anschluss exklusiv ueber _SERIAL_LOCK, der Zeitgeber blockiert nicht); Typ und Version in einer Sitzung (Query_Info). Zeilen mit '# v1.11'
-#   1.10  2026-11-25  Verbindung des Hauptprogramms wird ueber close_arduino_connection_after_write_error getrennt (Empfangsthread endet sauber; vorher 'Handle ist ungueltig'). Zeilen mit '# v1.10'
-#   1.09  2026-11-25  Query_Reply() (gemeinsame Abfrage) und Query_Servo_Info(): PicoServo-Tiny antwortet auf '~MLLINFO' mit 'type=PICOSERVO ver=...'; wird in M07.SERVO_PORTS eingetragen. Zeilen mit '# v1.09'
 # ----------------------------------------------------------------------------------------------
 # -*- coding: utf-8 -*-
 #
