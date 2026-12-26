@@ -1,4 +1,4 @@
-Datei-Version: 1.283 (2026-12-26) - HOC_intern.md
+Datei-Version: 1.284 (2026-12-26) - HOC_intern.md
 Stand: Version 6.80
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -42,6 +42,7 @@ Pfade beziehen sich auf den Ordner `python`.
 | `_web/forms/options.py` | 1.105 | Anzeige „offline“ |
 | `_web/forms/select_com_port.py` | 1.69 | Liste, Gruppe und Chip |
 | `webmobaledlib.py` | 6.80 | VERSION und REQUIRED_FILES |
+| `../tools/aenderungs_zips.py` | 1.02 | kumulatives ZIP setzt auf Stand 6.77 auf (Harold, 2026-12-26) |
 | Tests | – | neu: `test_headless_ports.py`; angepasst: `test_mini_bootloader.py`, `test_hardware_dialog.py`, `test_geraetetyp.py`, `test_build_upload_failure.py` |
 
 ## 6.79 (2026-12-26): Pull Requests 338 bis 340, 346, 347, 351 bis 353 (Jueff): Abstürze und Störungen beim Hochladen
