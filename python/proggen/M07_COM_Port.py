@@ -1,14 +1,15 @@
-# Datei-Version: 1.28 (2026-12-25) - M07_COM_Port.py
-# ----------------------------------------------------------------------------------------------
+# Datei-Version: 1.29 (2026-12-26) - M07_COM_Port.py
 # Name:           M07_COM_Port.py
 # Path:           proggen/M07_COM_Port.py
-# Version:        1.28
-# Last Update:    2026-12-25
+# Version:        1.29
+# Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+# ----------------------------------------------------------------------------------------------
 #   1.28  2026-12-25  Get_Arduino_Baudrate: meldet der Nano in der Startmeldung eine Kennung, aus der der Bootloader eindeutig folgt ('AM328(DE)' = Full, 'AM328(DA:O)' = alt, 'AM328(DA:N)' = neu), entfällt die Abfrage des
 #                     Bootloaders über den Reset. Ohne oder mit nicht eindeutiger Kennung wie bisher. Zeilen mit '# v1.28'
+#   1.29  2026-12-26  DetectArduino: die Hauptverbindung wird über release_for_detect geschlossen (Empfang beenden, Senden abwarten), nicht mehr direkt. Am Ende schließt _Close_Quiet über close_when_idle (Issue 333). Zeilen mit '# v1.29'
 #   1.27  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt
 #   1.26  2026-12-14  Hinweis im Anschluss einheitlich *<Anschluss> auf allen Plattformen (Port_Hint statt Port_Hint_Number, Resolve_Port_Hint nicht nur unter Windows); Force_Port_Dialog fuer 'Anwender soll waehlen' (loest den Hinweis einmal nicht still auf). Zeilen mit '# v1.26' Gelöscht: auskommentierte alte Funktionen DetectArduino und Detect_Bootloader_Enabled sowie die auskommentierten Importe
 #   1.25  2026-12-14  DetectArduino: Anlegen, Öffnen und Reset-Puls über serial_transport (make_port, open_prepared, pulse_nano_reset); Ablauf unverändert: DTR aus vor open(), RTS an, DTR-Puls 250 ms. Zeilen mit '# v1.25' Gelöscht (ungenutzt): SendMLLCommand, DetectArduino_old, InitComPort, NativeInitComPort, EnumComPorts_old, die Klassen DCB und COMMTIMEOUTS, Win32-Konstanten, Testfunktionen und weitere Reste ohne Aufrufer
@@ -824,7 +825,12 @@ def _Signals(ser):  # v1.23
 def _Close_Quiet(ser):  # v1.05
     try:  # v1.05
         if ser is not None and ser.is_open:  # v1.05
-            ser.close()  # v1.05
+            # ser.close()  # v1.05 (entfallen v1.29)
+            close_when_idle = getattr(PG.global_controller, "close_when_idle", None)  # v1.29: ser ist hier auch die Verbindung des Programms: der Sendethread kann darauf schreiben
+            if close_when_idle is not None:  # v1.29
+                close_when_idle(ser, ser.close)  # v1.29
+            else:  # v1.29
+                ser.close()  # v1.29
     except BaseException as e:                                         # noqa: BLE001  # v1.05
         logging.debug(e, exc_info=True)  # v1.05
 
@@ -860,7 +866,12 @@ def _DetectArduino_once(port, baudrate, HWVersion=255, SWMajorVersion=255, SWMin
     try:  # close the port if it is open and reopen it with DTR = False  # v1.05
         old_connection = PG.global_controller.arduino  # v1.05
         if old_connection and old_connection.is_open:  # v1.05
-            old_connection.close()  # v1.05
+            # old_connection.close()  # v1.05 (entfallen v1.29: Lese- und Sendethread griffen noch auf den geschlossenen Anschluss zu)
+            release = getattr(PG.global_controller, "release_for_detect", None)  # v1.29
+            if release is not None:  # v1.29
+                release()  # v1.29: Empfang beenden, Senden abwarten, dann schließen
+            else:  # v1.29
+                old_connection.close()  # v1.29
             if os.name == 'nt':  # v1.05
                 time.sleep(REOPEN_PAUSE_WIN)  # v1.05
         # hack for Mac

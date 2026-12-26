@@ -1,8 +1,8 @@
-# Datei-Version: 1.51 (2026-12-26) - web_serial.py
-# ----------------------------------------------------------------------------------------------
+# Datei-Version: 1.52 (2026-12-26) - web_serial.py
 # Name:           web_serial.py
 # Path:           _web/web_serial.py
-# Version:        1.51
+# Version:        1.52
+# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
@@ -55,6 +55,7 @@
 #   1.49  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt, History auf 30 Einträge begrenzt
 #   1.50  2026-12-25  Chip-Prüfung (verify_esp32_chip): zuerst wird die Firmware gefragt (~MLLINFO, M07_COM_Port_New.Query_ESP32_Chip), esptool setzt den Chip nur noch ohne Antwort zurück. Zeilen mit '# v1.50'
 #   1.51  2026-12-26  Reset des Pico im Seriellen Monitor: Befehl ~MLLRESET an die Firmware, ohne Antwort (ältere Firmware) Neustart über den Bootmodus mit einer reset.uf2 im RAM (headless_pico_reset). Danach wird neu verbunden. Zeilen mit '# v1.51'
+#   1.52  2026-12-26  Erkennung eines Anschlusses: Empfang beenden und Senden abwarten, dann schließen (release_for_detect). Vorher schloss die Erkennung den Port direkt, während Lese- und Sendethread darauf zugriffen. Issue 333: jedes Schließen (_close_serial, close_when_idle) wartet, bis kein Thread mehr liest oder schreibt; Beenden schließt über close_for_exit. Windows schrieb sonst in schon freigegebenen Speicher, Python stürzte ab. Zeilen mit '# v1.52'
 # ----------------------------------------------------------------------------------------------
 """Serielle Verbindung zum Arduino/Pico ohne Tk (Mixin fuer HeadlessAppController).
 
@@ -408,6 +409,7 @@ class SerialMixin:
         self._rx_stop = threading.Event()
         self._rx_thread = None
         self._conn_lock = threading.RLock()
+        self._write_lock = threading.RLock()  # v1.52: hält der Sendethread, solange er auf einen Anschluss schreibt
 
     # ------------------------------------------------------------------ Empfang
     def _on_rx_line(self, text: str):
@@ -587,7 +589,22 @@ class SerialMixin:
                 t.join(timeout=0.1)  # v1.40
                 if not t.is_alive():  # v1.40
                     break  # v1.40
-        self._rx_thread = None
+        # self._rx_thread = None  # v1.52 (entfallen: ein nicht beendeter Empfangsthread bleibt bekannt, close_when_idle schließt dann nicht unter ihm)
+        if t is None or not t.is_alive() or t is threading.current_thread():  # v1.52
+            self._rx_thread = None  # v1.52
+
+    def release_for_detect(self):  # v1.52
+        """Anschluss für die Erkennung freigeben: Empfang beenden, Senden abwarten, dann schließen. Läuft unter PORT_ACCESS_LOCK, aber nicht unter _conn_lock (die Reihenfolge der Sperren verlangt das)."""  # v1.52
+        self._stop_reader()  # v1.52
+        self._wait_sent(3.0)  # v1.52: wartende Nachrichten noch senden (auf das laufende Schreiben wartet close_when_idle)
+        if self.arduino is not None:  # v1.52
+            try:  # v1.52
+                self._close_serial(self.arduino, "Erkennung eines Anschlusses")  # v1.52
+            except Exception:                             # noqa: BLE001  # v1.52
+                logger.debug("Erkennung: Schließen fehlgeschlagen", exc_info=True)  # v1.52
+        self.arduino = None  # v1.52
+        self.ARDUINO_current_portname = ""  # v1.52
+        self.ARDUINO_status = ""  # v1.52
 
     # ------------------------------------------------------------------ Senden
     def _ensure_tx_thread(self):
@@ -605,10 +622,14 @@ class SerialMixin:
                 return  # v1.40
             self.send_active = True  # v1.40
             try:  # v1.40
-                write_item(item)  # v1.40
+                # write_item(item)  # v1.40  # v1.52 (entfallen)
+                with self._write_lock:  # v1.52: solange geschrieben wird, schließt niemand den Anschluss
+                    if item.port is not self._closing_port:  # v1.52: wird gerade geschlossen: wartende Nachrichten verfallen
+                        write_item(item)  # v1.40, v1.52
             except Exception as ex:                       # noqa: BLE001  # v1.40
                 logger.info("Schreibfehler zum Arduino: %s", ex)  # v1.40
                 self.send_error = True  # v1.40
+                self._write_failed_port = item.port  # v1.52: ein laufender Verbindungsaufbau bricht damit selbst ab
                 self.close_arduino_connection_after_write_error(expected_port=item.port)  # v1.40
             finally:  # v1.40
                 if self._tx_queue.empty():  # v1.40
@@ -871,12 +892,91 @@ class SerialMixin:
 
         return open_port(serial_module, port, needs_dtr, before_open=before_open, after_open=after_open)  # v1.40: Eigenschaften, DTR und RTS vor open() setzen, dann open()
 
+    _write_lock = threading.RLock()  # v1.52: Vorgabe, je Verbindung in _serial_init neu angelegt
+    _rx_thread = None  # v1.52
+    _closing_port = None  # v1.52: Anschluss, der gerade geschlossen wird: der Sendethread schreibt nicht mehr darauf
+    _write_failed_port = None  # v1.52: Anschluss, auf dem der Sendethread einen Schreibfehler hatte
+    close_grace = 1.0  # v1.52: Sekunden, die ein laufendes Schreiben vor dem Schließen Zeit hat; danach wird es abgebrochen
+    close_abort = 2.0  # v1.52: Sekunden, die danach auf das Ende des abgebrochenen Schreibens gewartet wird
+
+    def _acquire_write_lock(self, ser):  # v1.52
+        """Auf das laufende Schreiben warten und den Sendethread sperren. Dauert es länger als close_grace, wird es abgebrochen. Rückgabe: ob die Sperre gehalten wird."""  # v1.52
+        if self._write_lock.acquire(timeout=self.close_grace):  # v1.52
+            return True  # v1.52
+        end = time.monotonic() + self.close_abort  # v1.52
+        while time.monotonic() < end:  # v1.52
+            for name in ("cancel_write", "reset_output_buffer"):  # v1.52: wartendes write() abbrechen, Ausgang leeren (sonst wartet flush() weiter)
+                try:  # v1.52
+                    getattr(ser, name)()  # v1.52
+                except Exception:                         # noqa: BLE001  # v1.52: Anschluss ohne diese Funktion (WLAN) oder schon weg
+                    pass  # v1.52
+            if self._write_lock.acquire(timeout=0.1):  # v1.52
+                return True  # v1.52
+        return False  # v1.52
+
+    def close_when_idle(self, ser, close) -> bool:  # v1.52
+        """close() erst aufrufen, wenn kein anderer Thread mehr auf ser liest oder schreibt (Issue 333: Windows schreibt sonst in schon freigegebenen Speicher, Python stürzt
+        später an beliebiger Stelle ab). Der Empfang ist vorher mit _stop_reader zu beenden. Hängt ein Thread trotz Abbruch im Treiber, wartet ein eigener Thread auf
+        sein Ende und schließt dann. Rückgabe: ob der Anschluss jetzt geschlossen ist."""  # v1.52
+        self._closing_port = ser  # v1.52
+        reader = self._rx_thread if ser is getattr(self, "arduino", None) else None  # v1.52
+        if reader is threading.current_thread() or (reader is not None and not reader.is_alive()):  # v1.52
+            reader = None  # v1.52
+        lock = self._write_lock  # v1.52
+        if reader is None and self._acquire_write_lock(ser):  # v1.52
+            try:  # v1.52
+                close()  # v1.52
+            finally:  # v1.52
+                self._closing_port = None  # v1.52
+                lock.release()  # v1.52
+            return True  # v1.52
+
+        def close_later():  # v1.52
+            if reader is not None:  # v1.52
+                reader.join()  # v1.52
+            with lock:  # v1.52
+                try:  # v1.52
+                    ser.close()  # v1.52
+                except Exception:                         # noqa: BLE001  # v1.52
+                    logger.debug("Verspätetes Schließen fehlgeschlagen", exc_info=True)  # v1.52
+                if self._closing_port is ser:  # v1.52
+                    self._closing_port = None  # v1.52
+            logger.info("Schließen: Anschluss verspätet geschlossen")  # v1.52
+
+        logger.warning("Schließen: ein Thread hängt noch im Treiber (%s), der Anschluss wird erst danach geschlossen", "Lesen" if reader is not None else "Schreiben")  # v1.52
+        threading.Thread(target=close_later, name="serial-late-close", daemon=True).start()  # v1.52
+        return False  # v1.52
+
+    def close_for_exit(self, timeout=2.0) -> bool:  # v1.52
+        """Beenden des Programms (headless_shutdown): Empfang beenden, dann schließen. Läuft gerade ein Verbindungsaufbau oder eine Erkennung, gehört der Anschluss diesem Thread:
+        dann nicht schließen, das Ende des Prozesses gibt ihn frei. Rückgabe: ob der Anschluss geschlossen ist."""  # v1.52
+        if not self._conn_lock.acquire(timeout=timeout):  # v1.52
+            return False  # v1.52
+        try:  # v1.52
+            if not PORT_ACCESS_LOCK.acquire(timeout=timeout):  # v1.52
+                return False  # v1.52
+            try:  # v1.52
+                ser = self.arduino  # v1.52
+                if ser is None:  # v1.52
+                    return True  # v1.52
+                self._stop_reader()  # v1.52
+                self._close_serial(ser, "Beenden")  # v1.52
+                self.arduino = None  # v1.52
+                return not getattr(ser, "is_open", False)  # v1.52
+            finally:  # v1.52
+                PORT_ACCESS_LOCK.release()  # v1.52
+        finally:  # v1.52
+            self._conn_lock.release()  # v1.52
+
     # def _close_serial(self, ser):  # v1.38  # v1.39 (entfallen)
     def _close_serial(self, ser, grund=""):  # v1.39: grund = Anlass für das Protokoll (Trennen, Fehler ...)
         """Anschluss schliessen. Vorher DTR und RTS ausschalten (ausser beim Pico): Beim ESP32 (LM Pro) haelt RTS an mit DTR aus den Chip im Reset; der Treiber
         behaelt den letzten Pegel nach dem Schliessen eventuell bei (Issue 129: nach Trennen blieb die LM Pro im Reset haengen)."""  # v1.38
         if ser is None:  # v1.38
             return  # v1.38
+        self.close_when_idle(ser, lambda: self._close_serial_now(ser, grund))  # v1.52: nie schließen, solange ein anderer Thread liest oder schreibt
+
+    def _close_serial_now(self, ser, grund=""):  # v1.52: aus _close_serial verschoben, Aufruf nur über close_when_idle
         logger.info("Schließen %s (%s): Steuerleitungen vorher: %s", getattr(ser, "portstr", "") or getattr(ser, "port", "") or "", grund or "ohne Angabe", signal_text(ser))  # v1.39
         # if not self._board_needs_dtr():  # v1.38  # v1.39 (entfallen)
         needs_dtr = self._dtr_on_open if self._dtr_on_open is not None else self._board_needs_dtr()  # v1.39: wie beim Öffnen entschieden, nicht neu nach dem Blatt
@@ -1280,6 +1380,8 @@ class SerialMixin:
             try:  # v1.17: wird die Verbindung waehrend des Verbindens von aussen getrennt (self.arduino ist dann None), kein Traceback
                 # while True:                                   # wie im Original: bis zu 3 neue Anfragen im Sekundentakt  # v1.40 (entfallen)
                 while True:                                   # v1.40, v1.42: Anfrage im Abstand retry_interval, höchstens max_tries Versuche (Plattform-Parameter)
+                    if self._write_failed_port is ser:  # v1.52: der Sendethread schließt hier nicht selbst (dieser Thread liest gerade)
+                        raise OSError("Schreibfehler im Sendethread")  # v1.52
                     if self.arduino.in_waiting > 0:
                         while "\n" in txt:
                             txt = txt.split("\n")[-1]
@@ -1320,6 +1422,7 @@ class SerialMixin:
             logger.info("Verbinden %s: %s nach %.2f s (%d Wiederholung(en) der Anfrage), Steuerleitungen: %s", port, "keine Startmeldung" if read_error else "Startmeldung erhalten", time.time() - t_query, trials, signal_text(self.arduino))  # v1.39
             self.send_to_ARDUINO("#X\r\n")
             if read_error:
+                self._wait_sent(1.0)  # v1.52: '#X' noch senden, vorher schloss der Anschluss, während der Sendethread schrieb
                 try:
                     # self.arduino.close()  # v1.38 (entfallen)
                     # self._close_serial(self.arduino)  # v1.38  # v1.39 (entfallen)
@@ -1533,6 +1636,8 @@ class SerialMixin:
         try:  # v1.20
             if expected_port is not None and self.arduino is not expected_port:
                 return
+            if not got and lock_timeout and self.connecting:  # v1.52: der Verbindungsaufbau liest gerade in seinem Thread: er bricht selbst ab und schließt (_write_failed_port)
+                return  # v1.52
             self._stop_reader()
             try:
                 if self.arduino:
