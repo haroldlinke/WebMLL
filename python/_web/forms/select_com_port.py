@@ -1,8 +1,8 @@
 # Datei-Version: 1.68 (2026-12-25) - select_com_port.py
+# ----------------------------------------------------------------------------------------------
 # Name:           select_com_port.py
 # Path:           _web/forms/select_com_port.py
 # Version:        1.68
-# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-25
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
@@ -48,7 +48,6 @@
 #   1.41  2026-11-26  type PICOSOUND wird als 'Sound', PICO2X3 als '2x3', PICOSERVO als 'Servo' angezeigt (OTHER_TYPE_NAMES). Zeilen mit '# v1.41'
 #   1.40  2026-11-26  Ein Geraet mit type in '~MLLINFO' (ausser LICHTMASCHINE) gehoert zu 'Andere MobaLedLib Geraete'; ein unbekannter type-String wird als Typ angezeigt. Zeilen mit '# v1.40'
 #   1.39  2026-11-25  Von einem anderen Programm belegter Anschluss: Typ 'blockiert', bei Auswahl die Meldung 'Das Gerät wird von einem anderen Programm benutzt' (vorhandener Text); blockierte Anschluesse werden weiter geprueft. Zeilen mit '# v1.39'
-#   1.38  2026-11-25  Meldung 'Kein COM Port erkannt' erscheint nicht mehr, wenn angeschlossene Geraete in der Liste stehen; ein offline gespeicherter Anschluss wird nur gewaehlt, wenn kein Geraet angeschlossen ist. Zeilen mit '# v1.38'
 # ----------------------------------------------------------------------------------------------
 """Geräteauswahl (F00.Select_COM_Port_UserForm).
 
