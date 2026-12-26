@@ -22,7 +22,7 @@ Pfade beziehen sich auf den Ordner `python`.
 
 **Beim Übernehmen geändert.** Die Abfrage des Chips aus PR 345 (`Query_ESP32_Chip`, `Adapt_ESP32_Chip_To_Port`) benutzt jetzt auch die gemeinsame Liste. Doppelte Dateiversionen neu nummeriert.
 
-**Prüfung.** Alle Testdateien unter Linux, Ergebnis wie bei 6.79. Nicht geprüft: Hardware, Windows, Oberfläche im Browser.
+**Prüfung.** Alle Testdateien unter Linux, Ergebnis wie bei 6.79. Das Programm startet im Browser ohne Fehler. Nicht geprüft: Hardware, Windows.
 
 **Neue Punkte für die Checkliste:** Nano, ESP32 und Pico erscheinen in Geräteauswahl, Seriellem Monitor und Liste der USB Geräte mit demselben Typ; Verbinden, Trennen und Hochladen mit jeder LichtMaschine; automatisch neu verbinden nach Abziehen des USB-Kabels; unter Linux kein `/dev/ttyS…` ohne Gerät in der Auswahl.
 
@@ -96,7 +96,7 @@ Pfade beziehen sich auf den Ordner `python`.
 
 **Beim Übernehmen geändert.** Doppelt vergebene Dateiversionen neu nummeriert (Kopf, History und Zeilenmarken), Kopfzeilen zusammengeführt. Kein geänderter Ablauf gegenüber den Pull Requests.
 
-**Prüfung.** @FW@ Nicht geprüft: Hardware, vor allem Nano mit neuem Bootloader (`DA:N`), DCC am Nano (Pin A1), Sicherungsverteiler PRO.
+**Prüfung.** Firmware-Build-Test im Container: 17 von 17 Varianten bestanden (Nano, Pico, ESP32, ESP32-S3). Sicherungsverteiler PRO mit allen Optionen übersetzt: 25930 von 30720 Byte Flash, 724 von 2048 Byte RAM. Nicht geprüft: Hardware, vor allem Nano mit neuem Bootloader (`DA:N`), DCC am Nano (Pin A1), Sicherungsverteiler PRO.
 
 **Neue Punkte für die Checkliste:** Nano mit altem und neuem Bootloader: Zusatz sofort in der Geräteauswahl, auch nach Aus- und Einstecken; Excel mit neuer Nano-Firmware (Farbtest, Servo Test); DCC am Nano; ESP32 und ESP32-S3 erkennen, auch leeres Board; Pico mit neuer und alter Firmware zurücksetzen, zwei Pico; XPattern mit Enable; schnelles Update zweimal nacheinander; Zufallseffekte nach dem Einschalten, auch ohne WLAN; Sicherungsverteiler PRO: Anzeige, Kalibrieren, Identifizieren.
 
