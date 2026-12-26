@@ -1,14 +1,15 @@
 ====== Seiten Update ======
-//Seitenstand 1.39 (2026-12-26), gilt für Version 6.81//
+//Seitenstand 1.40 (2026-12-26), gilt für Version 6.82//
 
 **Arbeitsseite für den Wiki-Pflegenden, keine Anleitung für Anwender.** Sie listet alle Seiten und Bilder des Kapitels //webMobaLedLib// mit **Links**: Ein Klick auf einen **Seitennamen** öffnet die Seite, ein Klick auf einen **Bildnamen** öffnet das Bild. So lässt sich beim Aktualisieren Zeile für Zeile durchgehen. Diese Seite **nicht** in die Seitenleiste und nicht auf die Startseite aufnehmen.
 
-**Stand des Pakets:** MobaLedLib Studio 6.81 (Test-Release für V4.1.0). Alle Seiten im Wiki entsprechen dem **Paket 6.35**. Die Spalte //Seit Paket 6.35// zeigt, welche Seiten seitdem **geändert** wurden und was neu ist; nur diese Seiten müssen ins Wiki übertragen werden. Ein Strich heißt: unverändert seit Paket 6.35. Vergleiche sonst den **Seitenstand** mit dem Seitenstand der Wiki-Seite (unter der Überschrift).
+**Stand des Pakets:** MobaLedLib Studio 6.82. Alle Seiten im Wiki entsprechen dem **Paket 6.35**. Die Spalte //Seit Paket 6.35// zeigt, welche Seiten seitdem **geändert** wurden und was neu ist; nur diese Seiten müssen ins Wiki übertragen werden. Ein Strich heißt: unverändert seit Paket 6.35. Vergleiche sonst den **Seitenstand** mit dem Seitenstand der Wiki-Seite (unter der Überschrift).
 
-===== Seiten (42, davon 13 geändert oder neu seit Paket 6.35) =====
+===== Seiten (43, davon 15 geändert oder neu seit Paket 6.35) =====
 
 ^ Seite ^ Titel ^ Seitenstand ^ Seit Paket 6.35 ^ Bearbeiten ^
-| [[anleitungen:mobaledlibstudio:aktualisieren|aktualisieren]] | MobaLedLib Studio – Das Programm aktualisieren | 1.06 | – | [[anleitungen:mobaledlibstudio:aktualisieren?do=edit|bearbeiten]] |
+| [[anleitungen:mobaledlibstudio:aenderungen|aenderungen]] | MobaLedLib Studio – Was ist neu? | 1.00 | **neu** (Änderungen für Anwender ab V4.0.0; bei jedem freigegebenen Release oben ergänzen; auch in die Seitenleiste aufnehmen) | [[anleitungen:mobaledlibstudio:aenderungen?do=edit|bearbeiten]] |
+| [[anleitungen:mobaledlibstudio:aktualisieren|aktualisieren]] | MobaLedLib Studio – Das Programm aktualisieren | 1.07 | **geändert** (Verweis auf die neue Seite Was ist neu?) | [[anleitungen:mobaledlibstudio:aktualisieren?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:arduino_ide|arduino_ide]] | MobaLedLib Studio – Zusätzlich: Arduino IDE | 1.05 | – | [[anleitungen:mobaledlibstudio:arduino_ide?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:begriffe|begriffe]] | MobaLedLib Studio – Begriffe | 1.11 | – | [[anleitungen:mobaledlibstudio:begriffe?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:erstes_programm|erstes_programm]] | MobaLedLib Studio – Dein erstes Programm | 1.19 | – | [[anleitungen:mobaledlibstudio:erstes_programm?do=edit|bearbeiten]] |
@@ -31,11 +32,11 @@
 | [[anleitungen:mobaledlibstudio:pg_werkzeugleiste|pg_werkzeugleiste]] | MobaLedLib Studio – Die Werkzeugleiste | 1.18 | – | [[anleitungen:mobaledlibstudio:pg_werkzeugleiste?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:programmgenerator|programmgenerator]] | MobaLedLib Studio – Der Programmgenerator | 1.14 | – | [[anleitungen:mobaledlibstudio:programmgenerator?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:raspberrypi|raspberrypi]] | MobaLedLib Studio – Installation auf dem Raspberry Pi | 1.08 | – | [[anleitungen:mobaledlibstudio:raspberrypi?do=edit|bearbeiten]] |
-| [[anleitungen:mobaledlibstudio:seiten_update|seiten_update]] | Seiten Update | 1.39 | **geändert** (Spalte seit Paket 6.35) | [[anleitungen:mobaledlibstudio:seiten_update?do=edit|bearbeiten]] |
+| [[anleitungen:mobaledlibstudio:seiten_update|seiten_update]] | Seiten Update | 1.40 | **geändert** (Spalte seit Paket 6.35) | [[anleitungen:mobaledlibstudio:seiten_update?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:servo_animation|servo_animation]] | MobaLedLib Studio – Servo Animation | 1.09 | – | [[anleitungen:mobaledlibstudio:servo_animation?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:startseite|startseite]] | MobaLedLib Studio – Die Startseite für Einsteiger | 1.05 | – | [[anleitungen:mobaledlibstudio:startseite?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:simulator|simulator]] | MobaLedLib Studio – LED Simulator | 1.05 | – | [[anleitungen:mobaledlibstudio:simulator?do=edit|bearbeiten]] |
-| [[anleitungen:mobaledlibstudio:einfuehrung|einfuehrung]] | MobaLedLib Studio – Einführung | 1.15 | **geändert** (Verweis auf die neue Seite Multiplexer im Timeline-Editor) | [[anleitungen:mobaledlibstudio:einfuehrung?do=edit|bearbeiten]] |
+| [[anleitungen:mobaledlibstudio:einfuehrung|einfuehrung]] | MobaLedLib Studio – Einführung | 1.16 | **geändert** (Verweise auf die neuen Seiten Multiplexer im Timeline-Editor und Was ist neu?; Multiplexer fehlt nicht mehr) | [[anleitungen:mobaledlibstudio:einfuehrung?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:werkzeuge|werkzeuge]] | MobaLedLib Studio – Die Werkzeug-Reiter | 1.18 | **geändert** (neuer Reiter Zugzielanzeiger; neuer Reiter Sicherungsverteiler PRO) | [[anleitungen:mobaledlibstudio:werkzeuge?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:windows|windows]] | MobaLedLib Studio – Installation unter Windows | 1.10 | – | [[anleitungen:mobaledlibstudio:windows?do=edit|bearbeiten]] |
 | [[anleitungen:mobaledlibstudio:wz_arduino_einstellungen|wz_arduino_einstellungen]] | MobaLedLib Studio – ARDUINO-IDE Einstellungen | 1.10 | – | [[anleitungen:mobaledlibstudio:wz_arduino_einstellungen?do=edit|bearbeiten]] |
