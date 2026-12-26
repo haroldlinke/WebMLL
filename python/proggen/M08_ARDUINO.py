@@ -1,13 +1,13 @@
-# Datei-Version: 1.65 (2026-12-25) - M08_ARDUINO.py
+# Datei-Version: 1.67 (2026-12-25) - M08_ARDUINO.py
 # ----------------------------------------------------------------------------------------------
 # Name:           M08_ARDUINO.py
 # Path:           proggen/M08_ARDUINO.py
-# Version:        1.65
+# Version:        1.67
 # Last Update:    2026-12-25
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
-#   1.65  2026-12-25  Pico: der USB-Treiber (WinUSB) wird nur noch beim Hochladen für einen Pico geprüft, nicht mehr beim Schreiben der platformio.ini für Nano oder ESP32. Zeilen mit '# v1.65'
+#   1.67  2026-12-25  Pico: der USB-Treiber (WinUSB) wird nur noch beim Hochladen für einen Pico geprüft, nicht mehr beim Schreiben der platformio.ini für Nano oder ESP32. Zeilen mit '# v1.67'
 #   1.64  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt, History auf 30 Einträge begrenzt
 #   1.63  2026-12-24  nicht benutzter Import von tkinter entfernt (Issue 241, Schritt B)
 #   1.62  2026-12-22  Eigene Programme für einen Nano ohne Blatt (Reiter Sicherungsverteiler PRO): Compile_and_Upload_Source_Project (Fenster Kompilieren und Hochladen, Fehlermeldungen wie beim Programm Generator), Create_PIO_Source_cmd; der gemeinsame Anfang von Create_PIO_Hex_cmd steht jetzt in PIO_Nano_Setup; Show_Build_Failed und Show_Upload_Failed nennen mit Device das Gerät. Zeilen mit '# v1.62'
@@ -1046,8 +1046,8 @@ def __Create_PIO_Build(fp, Environment, ResultName, ComPort, SrcDir, track_proje
     VBFiles.writeText(fp2, "Board = pico", '\n')
     VBFiles.writeText(fp2, "framework = arduino", '\n')
     VBFiles.writeText(fp2, "board_build.core = earlephilhower", '\n')
-    # if Pico_Use_Mbed():                                                                      # Windows ohne Treiber WinUSB: PlatformIO kopiert die Datei auf das Laufwerk RPI-RP2  # v1.44  # v1.65 (entfallen)
-    if Environment == 'pico' and Pico_Use_Mbed():  # v1.65: Treiber nur beim Hochladen für einen Pico prüfen
+    # if Pico_Use_Mbed():                                                                      # Windows ohne Treiber WinUSB: PlatformIO kopiert die Datei auf das Laufwerk RPI-RP2  # v1.44  # v1.67 (entfallen)
+    if Environment == 'pico' and Pico_Use_Mbed():  # v1.67: Treiber nur beim Hochladen für einen Pico prüfen
         VBFiles.writeText(fp2, "upload_protocol = mbed", '\n')  # v1.44
     if M42.Active():  # v1.25: Platz im Flash fuer die Konfigurationsdatei (LittleFS)
         VBFiles.writeText(fp2, "board_build.filesystem = littlefs", '\n')  # v1.25
