@@ -1,8 +1,8 @@
 # Datei-Version: 1.13 (2026-12-25) - test_hardware_type.py
+# ----------------------------------------------------------------------------------------------
 # Name:           test_hardware_type.py
 # Path:           test_hardware_type.py
 # Version:        1.13
-# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-25
 # Author:         Jürgen Winkler
 # Licence:        LGPL V2.1

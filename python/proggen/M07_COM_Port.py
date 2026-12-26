@@ -1,4 +1,5 @@
 # Datei-Version: 1.29 (2026-12-26) - M07_COM_Port.py
+# ----------------------------------------------------------------------------------------------
 # Name:           M07_COM_Port.py
 # Path:           proggen/M07_COM_Port.py
 # Version:        1.29
@@ -6,7 +7,6 @@
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
-# ----------------------------------------------------------------------------------------------
 #   1.28  2026-12-25  Get_Arduino_Baudrate: meldet der Nano in der Startmeldung eine Kennung, aus der der Bootloader eindeutig folgt ('AM328(DE)' = Full, 'AM328(DA:O)' = alt, 'AM328(DA:N)' = neu), entfällt die Abfrage des
 #                     Bootloaders über den Reset. Ohne oder mit nicht eindeutiger Kennung wie bisher. Zeilen mit '# v1.28'
 #   1.29  2026-12-26  DetectArduino: die Hauptverbindung wird über release_for_detect geschlossen (Empfang beenden, Senden abwarten), nicht mehr direkt. Am Ende schließt _Close_Quiet über close_when_idle (Issue 333). Zeilen mit '# v1.29'

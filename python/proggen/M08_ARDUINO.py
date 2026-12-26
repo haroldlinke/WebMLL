@@ -1,8 +1,8 @@
 # Datei-Version: 1.67 (2026-12-25) - M08_ARDUINO.py
+# ----------------------------------------------------------------------------------------------
 # Name:           M08_ARDUINO.py
 # Path:           proggen/M08_ARDUINO.py
 # Version:        1.67
-# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-25
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1

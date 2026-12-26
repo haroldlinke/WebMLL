@@ -865,7 +865,7 @@ class CSelect_COM_Port_UserForm:
                     #     if shown == "ESP32" and str(getattr(self, "_port_chips", {}).get(dev, "")) == "ESP32S3_USB":  # v1.68 (entfallen)
                     #         shown = "ESP32-S3"  # v1.68 (entfallen)
                     mtyp_ = info_.get("type") or "LICHTMASCHINE"  # v1.68: der gemeldete Typ (ohne type: LichtMaschine, gleich welche Hardware)
-                    shown = str(OTHER_TYPE_NAMES.get(mtyp_, mtyp_)) + self._boot_suffix(dev)  # v1.68: beim Nano mit Bootloader (alt/neu/Full)
+                    shown = str(OTHER_TYPE_NAMES.get(mtyp_, mtyp_)) + self._boot_suffix(dev)  # v1.68: beim Nano mit Bootloader (alt/neu/full)
                     s3_ = (info_.get("platform") == "ESP32S3" and _UDshow.s3_enabled()) or str(getattr(self, "_port_chips", {}).get(dev, "")) == "ESP32S3_USB"  # v1.68: gemeldet oder native USB-Kennung 303A
                     if s3_ and typ == "Pro" and mtyp_ == "LICHTMASCHINE":  # v1.68
                         shown += " (S3)"  # v1.68
