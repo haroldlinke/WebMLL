@@ -1,12 +1,14 @@
-# Datei-Version: 1.40 (2026-12-25) - M07_COM_Port_New.py
-# ----------------------------------------------------------------------------------------------
+# Datei-Version: 1.41 (2026-12-25) - M07_COM_Port_New.py
 # Name:           M07_COM_Port_New.py
 # Path:           proggen/M07_COM_Port_New.py
-# Version:        1.40
+# Version:        1.41
+# ----------------------------------------------------------------------------------------------
 # Last Update:    2026-12-25
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.41  2026-12-25  ESP32 oder ESP32-S3 aus der Antwort ~MLLINFO: die Angabe gilt als bestätigter Chip des Anschlusses (_Finish_Info). Neu: Query_ESP32_Chip fragt die Firmware danach, ohne
+#                     Reset. Neue Form der Firmware (platform=PRO hw=ESP32S3) und alte Form (platform=ESP32S3) werden gleich ausgewertet (Parse_Kv). Zeilen mit '# v1.41'
 #   1.40  2026-12-25  Startmeldung des Nano mit High-Fuse und Bootloader, 'AM328(DE)', 'AM328(DA:O)' (alt) oder 'AM328(DA:N)' (neu): _Parse_Nano trennt Typ ('board'), Fuse ('hfuse') und
 #                     Bootloader ('boot'), None bei älterer Firmware. Bootloader_From_Startmessage leitet daraus den Bootloader ab, Query_Nano_Bootloader nutzt das auch bei aktiver Verbindung.
 #                     Distrust_Startmessage: nach einem gescheiterten Hochladen wird der Bootloader wieder über den Reset abgefragt.
@@ -493,6 +495,9 @@ def _Main_Connection(Port):  # v1.18
 _KV_RE = None  # v1.27
 
 
+ESP32_CHIPS = ("ESP32", "ESP32S3")  # v1.41: Chips, die die Firmware der LichtMaschine Pro meldet
+
+
 def Parse_Kv(text):  # v1.27
     """'k=v'-Paare eines Textes (hinter der Kennung einer Antwort) als Dict. Tolerant: Schluessel werden klein geschrieben, unbekannte Schluessel bleiben im Dict und stoeren
     nicht (die Auswertung fragt nur nach den Schluesseln, die sie kennt); Werte duerfen in Anfuehrungszeichen stehen; getrennt wird mit Leerzeichen, Komma oder Semikolon;
@@ -510,6 +515,8 @@ def Parse_Kv(text):  # v1.27
         if k == "type":
             v = v.upper()
         info.setdefault(k, v)
+    if info.get("platform", "").upper() == "PRO" and info.get("hw", "").upper() in ESP32_CHIPS:  # v1.41: neue Form (platform=PRO hw=ESP32S3) wie die alte (platform=ESP32S3)
+        info["platform"] = info["hw"].upper()  # v1.41: im Programm steht in platform die Hardware; ein unbekannter Chip bleibt PRO und gilt nicht als bestätigt
     return info
 
 
@@ -549,7 +556,34 @@ def _Finish_Info(Port, cfg_raw, fw):  # v1.18
     elif cfg is not None or t == "LICHTMASCHINE":
         M07.SERVO_PORTS.pop(Port, None)
         OTHER_TYPES.pop(Port, None)
+    _Remember_ESP32_Chip(Port, fw)  # v1.41
     return cfg, fw
+
+
+def _Remember_ESP32_Chip(Port, fw):  # v1.41
+    """Chip aus hw= oder (alte Form) platform= (ESP32 oder ESP32S3) für den Anschluss merken, wie nach der Prüfung mit esptool. Die Firmware läuft nur auf dem Chip, für den sie übersetzt ist, die Angabe ist deshalb sicher
+    und ersetzt auch einen früheren Wert (anderes Gerät am selben Anschluss). Andere Angaben (PICO, ZZA) sagen nichts über den Chip. Liefert den Chip oder ''."""
+    chip = str((fw or {}).get("hw") or (fw or {}).get("platform") or "").upper()
+    if chip not in ESP32_CHIPS:
+        return ""
+    from headless import headless_usb_detect as UD
+    if UD.VERIFIED.get(str(Port).upper()) != chip:
+        logging.getLogger(__name__).info("Chip am %s laut ~MLLINFO: %s", Port, chip)
+    UD.set_verified_chip(Port, chip)
+    return chip
+
+
+def Query_ESP32_Chip(Port):  # v1.41
+    """Die Firmware am Anschluss nach ihrem Chip fragen (~MLLINFO, ohne Reset): 'ESP32', 'ESP32S3' oder '' (keine Antwort, andere Firmware, Anschluss nicht vorhanden oder WLAN).
+    Eine aktive Verbindung des Hauptprogramms wird dafür benutzt und bleibt bestehen."""
+    try:
+        port = str(Port or "").strip()
+        if not any(str(cp.device).upper() == port.upper() for cp in M07.portlist.comports(include_links=False)):
+            return ""
+        return _Remember_ESP32_Chip(port, Query_Info(port, "esp32", with_cfg=False)[1])
+    except Exception:  # noqa: BLE001
+        logging.getLogger(__name__).debug("Chip am %s nicht über ~MLLINFO ermittelt", Port, exc_info=True)
+        return ""
 
 
 def _Query_Info_Main(con, Port, Timeout, with_cfg=True):  # v1.18  # v1.36: with_cfg
