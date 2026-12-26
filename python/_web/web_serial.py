@@ -1,8 +1,8 @@
-# Datei-Version: 1.50 (2026-12-26) - web_serial.py
+# Datei-Version: 1.51 (2026-12-26) - web_serial.py
 # ----------------------------------------------------------------------------------------------
 # Name:           web_serial.py
 # Path:           _web/web_serial.py
-# Version:        1.50
+# Version:        1.51
 # Last Update:    2026-12-26
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
@@ -55,7 +55,7 @@
 #   1.47  2026-12-21  reset_device und reset_kind: Reset des Geräts über die Steuerleitungen bei offenem Anschluss (Nano/Uno: DTR-Puls, ESP32: RTS-Puls); der Anschluss bleibt offen (Serieller Monitor, Knopf Reset auslösen). Zeilen mit '# v1.47'
 #   1.48  2026-12-23  Issue 245: Eine ausgeschaltete LichtMaschine im WLAN wird nach etwa 15 s erkannt (TCP-Keep-Alive und Frist fuer unbestaetigte Daten, watch_socket); vorher blieb der Verbindungsknopf gruen. Der Empfang ueber telnetlib meldet den Verlust ebenfalls. Zeilen mit '# v1.48'
 #   1.49  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt, History auf 30 Einträge begrenzt
-#   1.50  2026-12-26  Reset des Pico im Seriellen Monitor: Befehl ~MLLRESET an die Firmware, ohne Antwort (ältere Firmware) Neustart über den Bootmodus mit einer reset.uf2 im RAM (headless_pico_reset). Danach wird neu verbunden. Zeilen mit '# v1.50'
+#   1.51  2026-12-26  Reset des Pico im Seriellen Monitor: Befehl ~MLLRESET an die Firmware, ohne Antwort (ältere Firmware) Neustart über den Bootmodus mit einer reset.uf2 im RAM (headless_pico_reset). Danach wird neu verbunden. Zeilen mit '# v1.51'
 # ----------------------------------------------------------------------------------------------
 """Serielle Verbindung zum Arduino/Pico ohne Tk (Mixin fuer HeadlessAppController).
 
@@ -1452,8 +1452,8 @@ class SerialMixin:
                 typ = board_key(M02a.Get_BoardTyp())  # v1.47
             except Exception:                                  # noqa: BLE001  # v1.47
                 typ = ""  # v1.47
-        # return {BOARD_NANO: "nano", BOARD_ESP32: "esp32", "ESP32S3": "esp32"}.get(typ, "")  # v1.47  # v1.50 (entfallen)
-        return {BOARD_NANO: "nano", BOARD_ESP32: "esp32", "ESP32S3": "esp32", "PICO": "pico"}.get(typ, "")  # v1.50
+        # return {BOARD_NANO: "nano", BOARD_ESP32: "esp32", "ESP32S3": "esp32"}.get(typ, "")  # v1.47  # v1.51 (entfallen)
+        return {BOARD_NANO: "nano", BOARD_ESP32: "esp32", "ESP32S3": "esp32", "PICO": "pico"}.get(typ, "")  # v1.51
 
     def reset_device(self) -> bool:  # v1.47
         """Gerät über die Steuerleitungen zurücksetzen (Nano/Uno: DTR-Puls wie Excel, ESP32: RTS-Puls). Der Anschluss bleibt offen, der Empfang läuft weiter; danach stehen DTR und RTS
@@ -1462,8 +1462,8 @@ class SerialMixin:
             kind = self.reset_kind()  # v1.47
             if not kind:  # v1.47
                 return False  # v1.47
-            if kind == "pico":  # v1.50
-                return self._reset_pico()  # v1.50
+            if kind == "pico":  # v1.51
+                return self._reset_pico()  # v1.51
             ser = self.arduino  # v1.47
             try:  # v1.47
                 self.clear_tx_queue()  # v1.47: Nachrichten vor dem Reset gehören nicht mehr an das neu gestartete Gerät
@@ -1477,9 +1477,9 @@ class SerialMixin:
                 logger.warning("Reset über DTR/RTS fehlgeschlagen", exc_info=True)  # v1.47
                 return False  # v1.47
 
-    pico_reset_wait = 1.5  # v1.50: so lange (Sekunden) wird auf die Antwort auf ~MLLRESET gewartet
+    pico_reset_wait = 1.5  # v1.51: so lange (Sekunden) wird auf die Antwort auf ~MLLRESET gewartet
 
-    def _reset_pico(self) -> bool:  # v1.50
+    def _reset_pico(self) -> bool:  # v1.51
         """Neustart des Pico, Aufruf unter _conn_lock. Zuerst der Befehl ~MLLRESET. Kennt ihn die Firmware nicht, startet der Pico über den Bootmodus neu (headless_pico_reset, der Flash
         bleibt unverändert). Der USB-Anschluss verschwindet dabei: die Verbindung wird geschlossen und danach selbsttätig neu aufgebaut."""
         if self.cfg_lines is not None:                         # die Konfiguration wird gerade übertragen
@@ -1507,7 +1507,7 @@ class SerialMixin:
         finally:
             self._start_reconnect_watch(port, monitor)
 
-    def _pico_reset_command(self) -> bool:  # v1.50
+    def _pico_reset_command(self) -> bool:  # v1.51
         """Sendet ~MLLRESET und wartet auf '~MLLRESET OK'. False bei einer Fehlermeldung oder ohne Antwort."""
         seq = self.queue.lines_since(0)[0]
         self.send_to_ARDUINO("~MLLRESET\n", repeat=1)
