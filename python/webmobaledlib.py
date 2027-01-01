@@ -1,12 +1,13 @@
-# Datei-Version: 7.38 (2027-01-01) - webmobaledlib.py
+# Datei-Version: 7.39 (2027-01-01) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        7.38
+# Version:        7.39
 # Last Update:    2027-01-01
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   7.39  2027-01-01  Version 7.39: Servo Animation: Servotyp 'Servo DM' nur noch mit der Option 'DM Servo Einstellungen anzeigen'. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.39'
 #   7.38  2027-01-01  Version 7.38: Hinweis auf den CH340-Treiber bei Windows-Fehler 31, auch beim Hochladen. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.38'
 #   7.37  2027-01-01  Version 7.37: Bildpfade in Mappen liefern nur noch Bilddateien aus, CodeQL-Meldungen 1 und 2. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.37'
 #   7.36  2027-01-01  Version 7.36: Pull Requests 592 und 593 (Jueff): Farben von Feuer und Kamin am Pico und im Simulator, Setup simulieren mit PlatformIO ohne Arduino IDE. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.36'
@@ -36,7 +37,6 @@
 #   7.12  2026-12-29  Version 7.12: Version des rechten Arduino (Pull Request 492). Version des rechten Arduino abfragen und aktualisieren. Zeilen mit '# v7.12'
 #   7.11  2026-12-29  Version 7.11: ESP32 mit CH340 oder FTDI (Pull Request 486, Issue 290). Einstellung des Blatts für die Suche. Zeilen mit '# v7.11'
 #   7.10  2026-12-29  Version 7.10: Pull Requests 481, 485, 489, 491, 493 und 494 (Jueff). Gemeinsame Rückrufe gehen an das bediente Browserfenster. Zeilen mit '# v7.10'
-#   7.09  2026-12-29  Version 7.09: Bibliotheken für PlatformIO mit festem Stand (Issue 454) Zeilen mit '# v7.09'
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -138,7 +138,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "_web/forms/select_src.py": "1.00",
     "_web/forms/select_typ_dcc.py": "1.00",
     "_web/forms/select_typ_sx.py": "1.00",
-    "_web/forms/servo_anim.py": "1.10",
+    "_web/forms/servo_anim.py": "1.11",  # v7.39
     "_web/forms/status_msg.py": "1.00",
     "_web/main/__init__.py": "1.00",
     "_web/main/app_install.py": "1.00",  # v7.28
@@ -1018,7 +1018,8 @@ def shapes_report(ws) -> str:  # v1.51
 # VERSION = "7.29 (2026-12-31)"  # v7.29  # v7.30 (entfallen)
 # VERSION = "7.36 (2027-01-01)"  # v7.36  # v7.37 (entfallen)
 # VERSION = "7.37 (2027-01-01)"  # v7.37  # v7.38 (entfallen)
-VERSION = "7.38 (2027-01-01)"  # v7.38
+# VERSION = "7.38 (2027-01-01)"  # v7.38  # v7.39 (entfallen)
+VERSION = "7.39 (2027-01-01)"  # v7.39
 # VERSION = "7.34 (2026-12-31)"  # v7.34
 # VERSION = "7.33 (2026-12-31)"  # v7.33
 # VERSION = "7.32 (2026-12-31)"  # v7.32

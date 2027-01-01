@@ -1,9 +1,15 @@
-Datei-Version: 1.337 (2027-01-01) - HOC_Anwender.md
-Stand: Version 7.38
+Datei-Version: 1.338 (2027-01-01) - HOC_Anwender.md
+Stand: Version 7.39
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 7.39 (2027-01-01): Servo Animation ohne Servo DM
+
+Korrekturen:
+- Servo Animation: Der Servotyp „Servo DM“ erscheint nur noch, wenn in den Programm Einstellungen „DM Servo Einstellungen anzeigen“ eingeschaltet ist. Neue Animationen beginnen sonst mit Servo1. Zeilen, die Servo DM schon benutzen, bleiben unverändert.
+- Der Text oben im Fenster nennt jetzt die unterstützten Platinen 510 und 512.
 
 ## Version 7.38 (2027-01-01): Hinweis auf den CH340-Treiber
 

@@ -1,5 +1,5 @@
-Datei-Version: 1.349 (2027-01-01) - HOC_intern.md
-Stand: Version 7.38
+Datei-Version: 1.350 (2027-01-01) - HOC_intern.md
+Stand: Version 7.39
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,30 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 7.39 (2027-01-01): Servo Animation ohne Servo DM
+
+**Anlass.** Harold: Direct-Mode-Servos werden nicht mehr offiziell unterstützt. Der Servotyp „Servo DM“ soll in der Servo Animation nur erscheinen, wenn „DM Servo Einstellungen anzeigen“ (`ShowProgramGenerator`) eingeschaltet ist. Dazu ein neuer Text oben im Fenster.
+
+**Umsetzung.** Gilt für `ServoAnim` und `ServoAnim2B`. Ohne die Option fehlt Servo DM in der Liste, und eine neue Animation beginnt mit Servo1 (vorher war Servo DM vorgewählt). Benutzt die Zeile Servo DM schon, bleibt der Typ gewählt und in der Liste, sonst würde er beim Öffnen unbemerkt wechseln. Mit der Option ist alles wie bisher.
+
+**Aufgefallen, nicht geändert.**
+- Die Vorgabe von `ShowProgramGenerator` in `DefaultConstants.py` ist 1: Bei einer neuen Installation ist die Option eingeschaltet. Das Wiki (`wz_dmservo`) sagt das Gegenteil.
+- Mit NiceGUI 4 (Python ab 3.11) bleibt die Grafik „Kurvenverlauf“ leer: `servo_anim.py` und `led_color_anim.py` suchen das Element als `c<Nummer>`, NiceGUI 4 nennt es `ng-<Nummer>`. Mit NiceGUI 3.19 erscheint die Kurve.
+
+**Prüfung.** Im Browser mit NiceGUI 4.1.0 und 3.19.0 drei Fälle geöffnet (neu ohne Option, neu mit Option, vorhandene Zeile mit Servo DM ohne Option), auf einer Testseite mit dem echten Dialog. Im Container (Linux, deutsche Umgebung) alle Testdateien bestanden außer `test_dyn_config_ext.py`, der dort genauso auf main scheitert. **Nicht geprüft:** das ganze Programm unter Windows, ein Servo an der LichtMaschine. Die Übersetzungen sind Vorschläge von Claude.
+
+**Neue Punkte für die Checkliste:** 884 bis 886, schon eingetragen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `_web/forms/servo_anim.py` | 1.11 | `show_dm_servo`, `load_model`, `hidden_servo_types`, neuer Text |
+| `csv/Languages.csv` | – | neuer Text in allen Sprachen, alter entfernt |
+| `test_servo_anim_dm.py` | 1.00 | neu |
+| `install/ANLEITUNG_Installation.md` | 7.39 | Abschnitt 2.9f |
+| `install/BETATEST_Checkliste.md` | 5.28 | Punkte 884 bis 886 |
+| `webmobaledlib.py` | 7.39 | VERSION, REQUIRED_FILES |
+| Wiki `servo_animation`, `wz_programm_einstellungen`, `seiten_update` | | Servo DM nur mit Option |
 
 ## 7.38 (2027-01-01): Hinweis auf den CH340-Treiber
 
