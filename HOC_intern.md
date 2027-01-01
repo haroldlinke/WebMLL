@@ -1,5 +1,5 @@
-Datei-Version: 1.350 (2027-01-01) - HOC_intern.md
-Stand: Version 7.39
+Datei-Version: 1.351 (2027-01-01) - HOC_intern.md
+Stand: Version 7.40
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -9,13 +9,34 @@ Pfade beziehen sich auf den Ordner `python`.
 
 ---
 
+## 7.40 (2027-01-01): Kurve in den Animationen, Vorgabe der DM Servos
+
+**Anlass.** Zwei Funde aus 7.39, Harold: „Beide Fehler bitte beheben“.
+
+**Kurve.** `servo_anim.py` und `led_color_anim.py` bauten die Kennung des Elements selbst als `c<Nummer>`. NiceGUI 4 (Python ab 3.11) nennt sie `ng-<Nummer>`, deshalb blieben die Grafik leer, das Farbfeld der LED Farb-Animation schwarz und das Fenster unverschiebbar. Jetzt kommt sie aus `html_id`, das zu NiceGUI 3 und 4 passt.
+
+**Vorgabe.** `ShowProgramGenerator` („DM Servo Einstellungen anzeigen“) ist in `DEFAULT_CONFIG` jetzt 0. Das wirkt nur ohne gespeicherte Einstellungen: Das Programm speichert immer alle Werte, eine vorhandene Installation behält also ihren Stand. War die Option nur durch die alte Vorgabe an, bleibt sie dort an, bis man sie ausschaltet.
+
+**Prüfung.** Beide Dialoge im Browser mit NiceGUI 4.1.0 und 3.19.0 auf einer Testseite: Kurve sichtbar, Punkt ziehen, Farbfeld folgt, Fenster der Servo Animation verschieben. Im Container (Linux, deutsche Umgebung) alle Testdateien bestanden außer `test_dyn_config_ext.py`, der dort genauso auf main scheitert; `test_sprachcode.py` besteht dort nur mit der Umgebung des Containers. **Nicht geprüft:** das ganze Programm unter Windows, eine echte Neuinstallation, ein Servo an der LichtMaschine.
+
+**Neue Punkte für die Checkliste:** 887 und 888, schon eingetragen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `_web/forms/servo_anim.py` | 1.12 | `html_id` für Grafik und Fenster |
+| `_web/forms/led_color_anim.py` | 1.06 | `html_id` für Grafik, Farbfeld und Fenster |
+| `mlpyproggen/DefaultConstants.py` | 1.03 | Vorgabe `ShowProgramGenerator` 0 |
+| `test_servo_anim_dm.py` | 1.01 | Vorgabe, Kennungen |
+| `install/BETATEST_Checkliste.md` | 5.29 | Punkte 887 und 888 |
+| `webmobaledlib.py` | 7.40 | VERSION, REQUIRED_FILES |
+
 ## 7.39 (2027-01-01): Servo Animation ohne Servo DM
 
 **Anlass.** Harold: Direct-Mode-Servos werden nicht mehr offiziell unterstützt. Der Servotyp „Servo DM“ soll in der Servo Animation nur erscheinen, wenn „DM Servo Einstellungen anzeigen“ (`ShowProgramGenerator`) eingeschaltet ist. Dazu ein neuer Text oben im Fenster.
 
 **Umsetzung.** Gilt für `ServoAnim` und `ServoAnim2B`. Ohne die Option fehlt Servo DM in der Liste, und eine neue Animation beginnt mit Servo1 (vorher war Servo DM vorgewählt). Benutzt die Zeile Servo DM schon, bleibt der Typ gewählt und in der Liste, sonst würde er beim Öffnen unbemerkt wechseln. Mit der Option ist alles wie bisher.
 
-**Aufgefallen, nicht geändert.**
+**Aufgefallen, behoben mit 7.40.**
 - Die Vorgabe von `ShowProgramGenerator` in `DefaultConstants.py` ist 1: Bei einer neuen Installation ist die Option eingeschaltet. Das Wiki (`wz_dmservo`) sagt das Gegenteil.
 - Mit NiceGUI 4 (Python ab 3.11) bleibt die Grafik „Kurvenverlauf“ leer: `servo_anim.py` und `led_color_anim.py` suchen das Element als `c<Nummer>`, NiceGUI 4 nennt es `ng-<Nummer>`. Mit NiceGUI 3.19 erscheint die Kurve.
 

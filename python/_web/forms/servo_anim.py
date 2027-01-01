@@ -1,12 +1,13 @@
-# Datei-Version: 1.11 (2027-01-01) - servo_anim.py
+# Datei-Version: 1.12 (2027-01-01) - servo_anim.py
 # ----------------------------------------------------------------------------------------------
 # Name:           servo_anim.py
 # Path:           _web/forms/servo_anim.py
-# Version:        1.11
+# Version:        1.12
 # Last Update:    2027-01-01
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.12  2027-01-01  Version 7.40: Kurve und verschiebbares Fenster auch mit NiceGUI 4 (html_id statt c<Nummer>). Zeilen mit '# v1.12'
 #   1.11  2027-01-01  Version 7.39: Servotyp 'Servo DM' nur noch mit der Option 'DM Servo Einstellungen anzeigen' oder wenn die Zeile ihn schon benutzt, sonst Vorgabe Servo1; neuer Text oben. Zeilen mit '# v1.11'
 #   1.10  2026-12-24  Umzug von _web/web_form_servoanim.py: Texte und Listen stehen hier, das Tk-Formular Userform_ServoAnim.py entfällt (Version 6.65, Issue 241, Schritt C)
 #   1.09  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt
@@ -246,7 +247,8 @@ async def _servoanim_async(spec: dict):
                 with ui.column().style("flex: 2 1 460px; min-width: 300px; gap: 6px"):  # v1.01
                     ui.label(T("Frame2")).classes("text-subtitle2")
                     graph = ui.element("div").style("width: 100%")
-                    graph_id = "c%d" % graph.id                                         # die Seite gibt dem Element die Kennung c<Nummer>
+                    # graph_id = "c%d" % graph.id  # v1.12 (entfallen)
+                    graph_id = graph.html_id                                            # Kennung in der Seite: NiceGUI 3 c<Nummer>, NiceGUI 4 ng-<Nummer>  # v1.12
                     with ui.row().classes("items-center").style("gap: 12px"):
                         ui.label(T("Kurve_Zeit_Label", "Zeit:")).classes("text-caption")
                         time_lbl = ui.label("0").classes("text-body2").style("min-width: 52px")
@@ -454,7 +456,8 @@ async def _servoanim_async(spec: dict):
             recalc()
 
             def window_setup():                                                          # Fenster verschiebbar und in der Groesse aenderbar; Groesse und Lage werden gemerkt  # v1.01
-                client.run_javascript("mllWindow.setup('c%d', 'c%d', 'mll_servo_win')" % (card.id, header.id))  # v1.01
+                # client.run_javascript("mllWindow.setup('c%d', 'c%d', 'mll_servo_win')" % (card.id, header.id))  # v1.12 (entfallen)
+                client.run_javascript("mllWindow.setup('%s', '%s', 'mll_servo_win')" % (card.html_id, header.html_id))  # v1.12
                 draw()                                                                   # die Grafik noch einmal, falls das Fenster beim ersten Zeichnen noch nicht im Browser stand  # v1.01
             ui.timer(0.3, window_setup, once=True)  # v1.01
             ui.timer(1.0, window_setup, once=True)  # v1.01

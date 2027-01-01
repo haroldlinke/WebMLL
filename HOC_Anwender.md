@@ -1,9 +1,15 @@
-Datei-Version: 1.338 (2027-01-01) - HOC_Anwender.md
-Stand: Version 7.39
+Datei-Version: 1.339 (2027-01-01) - HOC_Anwender.md
+Stand: Version 7.40
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 7.40 (2027-01-01): Kurve in den Animationen
+
+Korrekturen:
+- Servo Animation und LED Farb-Animation: Die Grafik „Kurvenverlauf“ blieb mit Python ab 3.11 leer, und das Fenster ließ sich nicht verschieben. Beides geht wieder.
+- Neue Installationen: „DM Servo Einstellungen anzeigen“ ist ab Werk ausgeschaltet. Vorhandene Einstellungen bleiben, wie sie sind.
 
 ## Version 7.39 (2027-01-01): Servo Animation ohne Servo DM
 

@@ -1,12 +1,13 @@
-# Datei-Version: 1.05 (2026-12-24) - led_color_anim.py
+# Datei-Version: 1.06 (2027-01-01) - led_color_anim.py
 # ----------------------------------------------------------------------------------------------
 # Name:           led_color_anim.py
 # Path:           _web/forms/led_color_anim.py
-# Version:        1.05
-# Last Update:    2026-12-24
+# Version:        1.06
+# Last Update:    2027-01-01
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.06  2027-01-01  Version 7.40: Kurven, Farbfeld und verschiebbares Fenster auch mit NiceGUI 4 (html_id statt c<Nummer>). Zeilen mit '# v1.06'
 #   1.05  2026-12-24  Umzug von _web/web_form_ledcoloranim.py: Texte und Listen stehen hier, das Tk-Formular Userform_LEDColorAnim.py entfällt (Version 6.65, Issue 241, Schritt C)
 #   1.04  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt
 #   1.03  2026-11-30  Schreibweise LichtMaschine statt Lichtmaschine in allen Texten und Ausgaben (webmobaledlib 5.74). Zeilen mit '# v5.74'
@@ -154,7 +155,8 @@ async def _ledcoloranim_async(spec: dict):
                 with ui.column().style("flex: 2 1 460px; min-width: 300px; gap: 6px"):
                     ui.label(T("Frame2")).classes("text-subtitle2")
                     graph = ui.element("div").style("width: 100%")
-                    graph_id = "c%d" % graph.id                                         # die Seite gibt dem Element die Kennung c<Nummer>
+                    # graph_id = "c%d" % graph.id  # v1.06 (entfallen)
+                    graph_id = graph.html_id                                            # Kennung in der Seite: NiceGUI 3 c<Nummer>, NiceGUI 4 ng-<Nummer>  # v1.06
                     with ui.row().classes("items-center").style("gap: 12px"):
                         ui.label(T("Kurve_Zeit_Label", "Zeit:")).classes("text-caption")
                         time_lbl = ui.label("0").classes("text-body2").style("min-width: 52px")
@@ -163,7 +165,8 @@ async def _ledcoloranim_async(spec: dict):
                         ui.label(T("Active_Curve_Label", "Aktiv:")).classes("text-caption")
                         w["Active"] = ui.select(option_list("Active_Curve_ListBox"), value=model.active, on_change=lambda e: changed("Active")).props("dense outlined").style("min-width: 110px")
                         swatch = ui.element("div").style("width: 28px; height: 28px; border: 1px solid #90a4ae; border-radius: 4px; background: #000")
-                        swatch_id = "c%d" % swatch.id
+                        # swatch_id = "c%d" % swatch.id  # v1.06 (entfallen)
+                        swatch_id = swatch.html_id  # v1.06
                     with ui.row().classes("items-center").style("gap: 8px") as point_row:
                         ui.label(tr("Ausgewählter Punkt")).classes("text-caption")
                         pt_time = ui.number(tr("Zeit (ms)"), value=0, format="%d", step=20, on_change=lambda e: point_edited()).props("dense outlined").style("width: 110px")
@@ -388,7 +391,8 @@ async def _ledcoloranim_async(spec: dict):
             recalc()
 
             def window_setup():                                                          # Fenster verschiebbar und in der Groesse aenderbar; Groesse und Lage werden gemerkt
-                client.run_javascript("mllWindow.setup('c%d', 'c%d', 'mll_servo_win')" % (card.id, header.id))
+                # client.run_javascript("mllWindow.setup('c%d', 'c%d', 'mll_servo_win')" % (card.id, header.id))  # v1.06 (entfallen)
+                client.run_javascript("mllWindow.setup('%s', '%s', 'mll_servo_win')" % (card.html_id, header.html_id))  # v1.06
                 draw()                                                                   # die Grafik noch einmal, falls das Fenster beim ersten Zeichnen noch nicht im Browser stand
             ui.timer(0.3, window_setup, once=True)
             ui.timer(1.0, window_setup, once=True)
