@@ -1,5 +1,5 @@
-Datei-Version: 1.354 (2027-01-02) - HOC_intern.md
-Stand: Version 7.43
+Datei-Version: 1.355 (2027-01-02) - HOC_intern.md
+Stand: Version 7.44
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,25 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 7.44 (2027-01-02): Vermischte FastLED im Build-Ordner
+
+**Anlass.** Harold: Hochladen auf den ESP32 über USB scheitert mit Kompilerfehlern aus FastLED. In `.pio/libdeps/esp32/FastLED` lagen die Dateien von 3.9.13 und 3838 Dateien von 3.10.10, wahrscheinlich durch einen darüberkopierten Programmordner samt `.pio`. PlatformIO prüft nur die Versionsangabe. „PlatformIO-Zwischenspeicher löschen“ hat es behoben (Harold). Er wünscht eine Prüfung im Programm.
+
+**Umsetzung.** `remove_mixed_fastled` in `headless_pio.py` zählt vor dem Übersetzen die Dateien in `src` der FastLED 3.9.13 (395, ohne Dateien mit Punkt am Anfang). Weicht die Zahl ab, wird die Kopie gelöscht, und PlatformIO lädt sie neu. Aufruf in M08 (USB, alle Platinen) und in `build_platformio_project` (WLAN). Andere Versionen und andere Bibliotheken bleiben ungeprüft. Lässt sich die Kopie nicht löschen, steht das im Protokoll.
+
+**Prüfung.** Neue Tests in `test_headless_pio.py`. Die Zahl 395 stammt von der frisch geladenen Kopie auf Harolds PC (Windows). Der ESP32-Build mit der Firmware aus 7.42 ist dort über USB gelungen. **Nicht geprüft:** der Ablauf mit echtem PlatformIO und vermischter Kopie, im Container ist das Paket nicht erreichbar.
+
+**Neuer Punkt für die Checkliste:** 893, schon eingetragen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `headless/headless_pio.py` | 1.03 | `remove_mixed_fastled`, `FASTLED_VERSION`, `FASTLED_SRC_FILES` |
+| `headless/headless_esp32_ota.py` | 1.38 | Aufruf vor dem Übersetzen für WLAN |
+| `proggen/M08_ARDUINO.py` | 1.96 | Aufruf vor dem Übersetzen |
+| `test_headless_pio.py` | 1.01 | Klasse `MixedFastLEDTests` |
+| `install/BETATEST_Checkliste.md` | 5.33 | Punkt 893 |
+| `webmobaledlib.py` | 7.44 | VERSION, REQUIRED_FILES |
 
 ## 7.43 (2027-01-02): DM Servos einmalig ausgeschaltet
 

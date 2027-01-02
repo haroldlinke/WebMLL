@@ -1,12 +1,13 @@
-# Datei-Version: 7.43 (2027-01-02) - webmobaledlib.py
+# Datei-Version: 7.44 (2027-01-02) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        7.43
+# Version:        7.44
 # Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   7.44  2027-01-02  Version 7.44: Vor dem Übersetzen eine vermischte FastLED im Build-Ordner erkennen und neu laden lassen. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.44'
 #   7.43  2027-01-02  Version 7.43: DM Servo Einstellungen bei allen Anwendern einmalig ausschalten. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.43'
 #   7.42  2027-01-02  Version 7.42: Servo Einstellungen senden vor jeder Servo-Auswahl den Wert 0 (Pull Request 601, Issue 600), Tastermatrix am Pico mit mehr als 100 Kanälen (Pull Request 602). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.42'
 #   7.41  2027-01-02  Version 7.41: 'Write timeout' beim Übertragen der Konfiguration, wenn die Z21-Rückmeldung läuft. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.41'
@@ -36,7 +37,6 @@
 #   7.17  2026-12-30  Version 7.17: Leicht zu behebende Issues aus dem Code-Review vom 29.12. (506 bis 539). Druckansicht begrenzt die Zeilenbereiche. Zeilen mit '# v7.17'
 #   7.16  2026-12-30  Version 7.16: Pull Requests 502 bis 505, 540 bis 551 und 553 (Jueff). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.16'
 #   7.15  2026-12-30  Version 7.15: Update Testversion nimmt auch Änderungs-ZIPs an. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.15'
-#   7.14  2026-12-29  Version 7.14: LichtMaschine Pro an USB unter Linux (Raspberry Pi) verbinden. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.14'
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -278,7 +278,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "headless/headless_certs.py": "1.00",  # v7.25
     "headless/headless_controller.py": "1.03",
     "headless/headless_dyn_config.py": "1.24",  # v7.41
-    "headless/headless_esp32_ota.py": "1.37",  # v7.25
+    "headless/headless_esp32_ota.py": "1.38",  # v7.44
     "headless/headless_extensions.py": "1.07",  # v7.17
     "headless/headless_firmware_dl.py": "1.01",
     "headless/headless_firmware_identity.py": "1.05",  # v7.16
@@ -297,7 +297,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "headless/headless_pattgen.py": "1.29",  # v7.20
     "headless/headless_pico.py": "1.14",  # v7.16
     "headless/headless_pico_reset.py": "1.01",  # v7.16
-    "headless/headless_pio.py": "1.02",  # v7.26
+    "headless/headless_pio.py": "1.03",  # v7.44
     "headless/headless_pio_cache.py": "1.04",  # v7.16
     "headless/headless_port_events.py": "1.00",
     "headless/headless_ports.py": "1.06",  # v7.38
@@ -364,7 +364,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "proggen/M06_Write_Header_SW.py": "1.27",  # v7.29
     "proggen/M07_COM_Port.py": "1.38",  # v7.38
     "proggen/M07_COM_Port_New.py": "1.61",  # v7.16
-    "proggen/M08_ARDUINO.py": "1.95",  # v7.38
+    "proggen/M08_ARDUINO.py": "1.96",  # v7.44
     "proggen/M08_Fast_ARDUINO.py": "1.02",
     "proggen/M08_Install_FastBootLoader.py": "1.06",
     "proggen/M09_Language.py": "1.11",
@@ -1023,7 +1023,8 @@ def shapes_report(ws) -> str:  # v1.51
 # VERSION = "7.40 (2027-01-01)"  # v7.40  # v7.41 (entfallen)
 # VERSION = "7.41 (2027-01-02)"  # v7.41  # v7.42 (entfallen)
 # VERSION = "7.42 (2027-01-02)"  # v7.42  # v7.43 (entfallen)
-VERSION = "7.43 (2027-01-02)"  # v7.43
+# VERSION = "7.43 (2027-01-02)"  # v7.43  # v7.44 (entfallen)
+VERSION = "7.44 (2027-01-02)"  # v7.44
 # VERSION = "7.34 (2026-12-31)"  # v7.34
 # VERSION = "7.33 (2026-12-31)"  # v7.33
 # VERSION = "7.32 (2026-12-31)"  # v7.32

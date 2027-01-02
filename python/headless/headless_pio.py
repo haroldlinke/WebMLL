@@ -1,12 +1,13 @@
-# Datei-Version: 1.02 (2026-12-30) - headless_pio.py
+# Datei-Version: 1.03 (2027-01-02) - headless_pio.py
 # ----------------------------------------------------------------------------------------------
 # Name:           headless_pio.py
 # Path:           headless/headless_pio.py
-# Version:        1.02
-# Last Update:    2026-12-30
+# Version:        1.03
+# Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.03  2027-01-02  remove_mixed_fastled löscht eine FastLED-Kopie im Build-Ordner, in der Dateien zweier Versionen liegen. Zeilen mit '# v1.03'
 #   1.02  2026-12-30  Issue 538: Stände der Plattformen und der Bibliothek EspSoftwareSerial an einer Stelle. Zeilen mit '# v1.02'
 #   1.01  2026-12-30  Issue 512: refresh_library_copy vergleicht die kopierte Bibliothek MobaLedLib mit allen Unterordnern (aus M08_ARDUINO.py 1.90), auch für das Projekt der WLAN-Firmware. Zeilen mit '# v1.01'
 #   1.00  2026-12-28  Neu (Issue 65, Schritt 2): eine Stelle für pio, Umgebung, Arbeitsbereich, Build-Ordner und Werkzeuge. Zusammengelegt aus M08_ARDUINO.py 1.76
@@ -23,6 +24,8 @@
 Hier steht nur Python-Standardbibliothek, damit auch der Zugzielanzeiger das Modul ohne den Programm Generator benutzen kann.
 """
 import filecmp  # v1.01
+import json  # v1.03
+import logging  # v1.03
 import os
 import shutil
 import sys
@@ -35,6 +38,8 @@ FRAMEWORK_ESP32 = "framework-arduinoespressif32"
 PLATFORM_AVR = "atmelavr@5.3.0"  # v1.02
 PLATFORM_PICO = "https://github.com/maxgerhardt/platform-raspberrypi.git#b106a2793bfc7d17ad6914f17bc8c8e2ddafb723"      # Version 1.20.0, nennt auch das Framework arduino-pico mit festem Commit  # v1.02
 SOFTWARESERIAL_LIB = "EspSoftwareSerial@8.2.0"  # v1.02
+# Stand von FastLED, den platformio.ini für alle Platinen nennt, und die Zahl der Dateien in dessen Ordner src. Beim Anheben beide ändern.  # v1.03
+FASTLED_VERSION, FASTLED_SRC_FILES = "3.9.13", 395  # v1.03
 WORKSPACE_KEYS = ("PLATFORMIO_WORKSPACE_DIR", "PLATFORMIO_BUILD_DIR", "PLATFORMIO_LIBDEPS_DIR")
 
 
@@ -145,3 +150,32 @@ def refresh_library_copy(project):  # v1.01
         shutil.rmtree(copy, ignore_errors=True)  # v1.01
         removed.append(str(copy))  # v1.01
     return removed  # v1.01
+
+
+def _libdeps_dir(project):  # v1.03
+    """Ordner, in den PlatformIO die Bibliotheken eines Projekts lädt"""  # v1.03
+    workspace = Path(os.environ.get("PLATFORMIO_WORKSPACE_DIR") or Path(project) / ".pio").expanduser()  # v1.03
+    return Path(os.environ.get("PLATFORMIO_LIBDEPS_DIR") or workspace / "libdeps").expanduser()  # v1.03
+
+
+def remove_mixed_fastled(project):  # v1.03
+    """PlatformIO prüft von einer geladenen Bibliothek nur die Versionsangabe. Wird ein anderer Programmordner samt .pio darüberkopiert, liegen Dateien zweier
+    Versionen von FastLED nebeneinander, und das Übersetzen scheitert mit hunderten Fehlern. Eine Kopie mit der falschen Zahl von Dateien wird gelöscht,
+    PlatformIO lädt sie neu. Andere Versionen und Verknüpfungen bleiben. Rückgabe: die gelöschten Ordner."""  # v1.03
+    removed = []  # v1.03
+    for copy in _libdeps_dir(project).glob("*/FastLED*"):  # v1.03
+        try:  # v1.03
+            if copy.is_symlink() or json.loads((copy / "library.json").read_text(encoding="utf-8"))["version"] != FASTLED_VERSION:  # v1.03
+                continue  # v1.03
+        except (OSError, ValueError, KeyError, TypeError):  # v1.03
+            continue  # v1.03
+        found = sum(1 for path in (copy / "src").rglob("*") if path.is_file() and not path.name.startswith("."))  # v1.03: ohne .DS_Store
+        if found == FASTLED_SRC_FILES:  # v1.03
+            continue  # v1.03
+        shutil.rmtree(copy, ignore_errors=True)  # v1.03
+        if copy.exists():  # v1.03
+            logging.getLogger(__name__).warning("PlatformIO: FastLED im Build-Ordner ist vermischt oder unvollständig (%d statt %d Dateien) und ließ sich nicht löschen: %s", found, FASTLED_SRC_FILES, copy)  # v1.03
+            continue  # v1.03
+        logging.getLogger(__name__).warning("PlatformIO: FastLED im Build-Ordner war vermischt oder unvollständig (%d statt %d Dateien), gelöscht und neu laden: %s", found, FASTLED_SRC_FILES, copy)  # v1.03
+        removed.append(str(copy))  # v1.03
+    return removed  # v1.03
