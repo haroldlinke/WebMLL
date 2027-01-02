@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 5.29 (2027-01-01), gilt für Version 7.40*
+*Datei-Version: 5.30 (2027-01-02), gilt für Version 7.41*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -994,3 +994,4 @@ Rückmeldungen an den Entwickler (Kontakt siehe GitHub-Seite des Projekts: <http
 886. **Servo Animation mit Servo DM (7.39, zu prüfen):** Die Option einschalten, speichern und eine neue Servo Animation öffnen: **Servo DM** steht wieder in der Liste.
 887. **Kurve in den Animationen (7.40, zu prüfen):** **Servo Animation** und **LED Farb-Animation** öffnen: Die Grafik **Kurvenverlauf** ist sofort zu sehen, beim Kurventyp **Individuell** lassen sich die Punkte ziehen, und das Fenster lässt sich am Titel verschieben.
 888. **Vorgabe der DM Servos (7.40, zu prüfen):** Neue Installation mit leerem Datenordner: **DM Servo Einstellungen anzeigen** ist aus, der Reiter fehlt. Nach dem Update einer vorhandenen Installation steht die Option wie vorher.
+889. **Übertragen mit Z21-Rückmeldung (7.41, zu prüfen):** Windows, ESP32 oder Pico an USB: Den **Z21 Simulator** starten und ein Steuerprogramm mit Rückmeldung (R-Bus) verbinden. In der Tabelle etwas ändern und **Setup übertragen**: Die Konfiguration wird ohne „Write timeout“ übertragen, danach kommen die Rückmeldungen wieder an.

@@ -1,12 +1,13 @@
-# Datei-Version: 1.09 (2026-12-30) - web_z21.py
+# Datei-Version: 1.10 (2027-01-02) - web_z21.py
 # ----------------------------------------------------------------------------------------------
 # Name:           web_z21.py
 # Path:           _web/web_z21.py
-# Version:        1.09
-# Last Update:    2026-12-30
+# Version:        1.10
+# Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.10  2027-01-02  Die Abfrage ?* pausiert, solange die Konfiguration über dieselbe Verbindung übertragen wird ('Write timeout'). Zeilen mit '# v1.10'
 #   1.09  2026-12-30  Issue 530: Auch eine Rückmeldung mit neun Modulen wird aufgefüllt. Zeilen mit '# v1.09'
 #   1.08  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt
 #   1.07  2026-11-30  Schreibweise LichtMaschine statt Lichtmaschine in allen Texten und Ausgaben (webmobaledlib 5.74). Zeilen mit '# v5.74'
@@ -466,7 +467,10 @@ class Z21Simulator:
     def _poll_loop(self, stop_event):  # v1.01
         """Solange ein Client die Rueckmeldung will (Flag R-Bus) den Arduino regelmaessig nach dem Stand fragen (wie der Zeitgeber der Seite Serial Monitor im Original)"""  # v1.01
         while not stop_event.wait(self.rmbus_interval()):  # v1.01
-            if self.core.client_RMBUS_GETDATA_dict and self._connected():  # v1.01
+            # if self.core.client_RMBUS_GETDATA_dict and self._connected():  # v1.01  # v1.10 (entfallen)
+            if getattr(self.ctrl, "cfg_lines", None) is not None:  # v1.10: gerade wird die Konfiguration übertragen (SharedLink)
+                continue  # v1.10
+            if self.core.client_RMBUS_GETDATA_dict and self._connected():  # v1.01, v1.10
                 self.ctrl.send_to_ARDUINO("?*\n")  # v1.01
                 self.poll_count += 1  # v1.01
 

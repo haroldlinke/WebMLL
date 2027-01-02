@@ -1,5 +1,5 @@
-Datei-Version: 1.351 (2027-01-01) - HOC_intern.md
-Stand: Version 7.40
+Datei-Version: 1.352 (2027-01-02) - HOC_intern.md
+Stand: Version 7.41
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,30 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 7.41 (2027-01-02): „Write timeout“ beim Übertragen mit laufender Z21-Rückmeldung
+
+**Anlass.** Tester (Stand 7.36, Windows 11, LichtMaschine Pro an COM20): Die Konfiguration ließ sich über USB nicht übertragen, in allen vier Versuchen kam sofort „Write timeout“.
+
+**Ursache.** Ein Steuerprogramm hatte am Z21 Simulator die Rückmeldung (R-Bus) angemeldet. Dann schickt `_poll_loop` rund alle 100 ms `?*` über den Sendethread. Zugleich schrieb `SharedLink` die Konfiguration direkt auf denselben Anschluss, ohne die Schreibsperre `_write_lock`. pyserial benutzt unter Windows für alle Schreibvorgänge ein gemeinsames Overlapped-Objekt: Bei zwei Schreibern stimmt die Zahl der geschriebenen Bytes nicht, und es meldet „Write timeout“, ohne dass Zeit vergangen ist.
+
+**Schreibsperre.** `SharedLink.send` schreibt jetzt unter `_write_lock`. Das schützt auch vor anderen Nachrichten (Testtasten, DCC-Keyboard). Ist die Sperre 3 s lang nicht frei, bricht die Übertragung mit einer Meldung ab.
+
+**Z21-Abfrage.** `?*` pausiert, solange die Konfiguration über die offene Verbindung übertragen wird (`cfg_lines` ist gesetzt). Beim Kompilieren läuft sie weiter.
+
+**Nicht geändert.** Die Wahl USB oder WLAN je Blatt bleibt (Harold, 2027-01-02: nur den Fehler beheben).
+
+**Prüfung.** Der neue Test benutzt den echten Sendethread und einen Ersatzanschluss, der zwei gleichzeitige Schreiber wie pyserial unter Windows ablehnt: ohne die Korrektur scheitert er, mit ihr besteht er. Im Container (Linux) alle Testdateien bestanden außer `test_dyn_config_ext.py`, der dort ohne diese Änderung genauso scheitert; `test_sprachcode.py` besteht dort nur mit der Umgebung des Containers. **Nicht geprüft:** echter Anschluss unter Windows mit einem Steuerprogramm, `test_firmware_build.py` (läuft beim Release).
+
+**Neuer Punkt für die Checkliste:** 889, schon eingetragen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `headless/headless_dyn_config.py` | 1.24 | `SharedLink.send` unter der Schreibsperre |
+| `_web/web_z21.py` | 1.10 | Abfrage pausiert während der Übertragung |
+| `test_write_timeout_z21.py` | 1.00 | neu |
+| `install/BETATEST_Checkliste.md` | 5.30 | Punkt 889 |
+| `webmobaledlib.py` | 7.41 | VERSION, REQUIRED_FILES |
 
 ## 7.40 (2027-01-01): Kurve in den Animationen, Vorgabe der DM Servos
 
