@@ -1,12 +1,13 @@
-# Datei-Version: 1.38 (2027-01-02) - headless_esp32_ota.py
+# Datei-Version: 1.39 (2027-01-02) - headless_esp32_ota.py
 # ----------------------------------------------------------------------------------------------
 # Name:           headless_esp32_ota.py
 # Path:           headless/headless_esp32_ota.py
-# Version:        1.38
+# Version:        1.39
 # Last Update:    2027-01-02
 # Author:         Harold Linke (Beitrag des Fork-Entwicklers, uebernommen in 3.37), Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.39  2027-01-02  Issue 603: gemeinsame Wahl USB/WLAN nach erfolgreichem Verbindungswechsel im Blatt merken. Zeilen mit # v1.39.
 #   1.38  2027-01-02  Vor dem Übersetzen der WLAN-Firmware eine vermischte FastLED-Kopie löschen. Zeilen mit '# v1.38'
 #   1.37  2026-12-30  Issue 498: nach einem gescheiterten Download zweiter Versuch mit den Zertifikaten von Windows. Zeilen mit '# v1.37'
 #   1.36  2026-12-30  Issue 512: Eine veraltete Kopie der Bibliothek im Build-Ordner der WLAN-Firmware wird erneuert. Zeilen mit '# v1.36'
@@ -723,6 +724,17 @@ def transport_of(settings):  # v1.33
     if not (settings["wifi"] and settings["ota"]):
         return "usb"
     return settings["transport"] if settings["transport"] in ("usb", "wlan") else ""
+
+
+def remember_transport(transport, sheet=None):  # v1.39
+    """Gemeinsame Wahl für Verbindung und Upload merken; Zugangsdaten unverändert lassen."""  # v1.39
+    if transport not in ("usb", "wlan"):  # v1.39
+        raise ValueError("USB oder WLAN erforderlich.")  # v1.39
+    sheet = sheet or _sheet()  # v1.39
+    if sheet is not None:  # v1.39
+        own = getattr(sheet, "esp32_wlan", None)  # v1.39
+        values = dict(own) if isinstance(own, dict) else {k: v for k, v in load_settings(sheet).items() if k != "password"}  # v1.39
+        sheet.esp32_wlan = values | {"transport": transport}  # v1.39
 
 
 def known_device(sheet=None):  # v1.32
