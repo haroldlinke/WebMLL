@@ -776,3 +776,4 @@ python/test_farbpalette_fastled.py
 python/libraries/MobaLedLib/src/Test_Buttons.cpp
 python/test_codeql_737.py
 python/test_servo_anim_dm.py
+python/test_write_timeout_z21.py

@@ -1,12 +1,13 @@
-# Datei-Version: 1.23 (2026-12-30) - headless_dyn_config.py
+# Datei-Version: 1.24 (2027-01-02) - headless_dyn_config.py
 # ----------------------------------------------------------------------------------------------
 # Name:           headless_dyn_config.py
 # Path:           headless/headless_dyn_config.py
-# Version:        1.23
-# Last Update:    2026-12-30
+# Version:        1.24
+# Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.24  2027-01-02  SharedLink schreibt unter der Schreibsperre des Controllers (_write_lock): zugleich gesendete Nachrichten (Z21-Abfrage ?*) brachen die Übertragung unter Windows mit 'Write timeout' ab. Zeilen mit '# v1.24'
 #   1.23  2026-12-30  Zeitstempel der Startmeldung: apply_start_stamp merkt sich zu jeder Kopfdatei (ohne Zeitstempel) ihren Zeitstempel (startmeldung.json im Ordner dyn, die letzten 50) und setzt ihn auch in '// File creation'. Solange die Kopfdatei sonst gleich ist, bleibt sie byte-gleich, auch nach einem Blattwechsel. Aufruf in M06 beim Speichern jeder Kopfdatei. stable_blob_crc entfällt. Zeilen mit '# v1.23'
 #   1.22  2026-12-30  Arduino15-Ordner aus headless_pio_cache.arduino15_dirs. Zeilen mit '# v1.22'
 #   1.21  2026-12-28  Mainboard_LED mit Pin-Alias: die Tabelle .mllmb enthält zusätzlich die GPIOs aus MLL_MB_PINS (LED-Nummer 1, ohne Bedeutung), zu viele Einträge haben eine eigene Meldung. Zeilen mit '# v1.21'
@@ -579,6 +580,22 @@ class SharedLink(Link):  # v1.07
         self.buf = b""
         self.lines = _queue.Queue()
         ctrl.cfg_lines = self.lines
+
+    WRITE_LOCK_TIMEOUT = 3.0  # v1.24: wie write_timeout in Link
+
+    def send(self, text):  # v1.24
+        """Unter derselben Sperre wie der Sendethread: schreiben zwei Threads zugleich auf den Anschluss, vermischen sich die Zeilen,
+        und pyserial meldet unter Windows sofort 'Write timeout' (gemeinsames Overlapped-Objekt)."""  # v1.24
+        lock = getattr(self.ctrl, "_write_lock", None)  # v1.24
+        if lock is None:  # v1.24
+            super().send(text)  # v1.24
+            return  # v1.24
+        if not lock.acquire(timeout=self.WRITE_LOCK_TIMEOUT):  # v1.24
+            raise DynConfigError("Schnittstelle: der Anschluss ist belegt")  # v1.24
+        try:  # v1.24
+            super().send(text)  # v1.24
+        finally:  # v1.24
+            lock.release()  # v1.24
 
     def close(self):                                       # die Verbindung bleibt offen
         if getattr(self.ctrl, "cfg_lines", None) is self.lines:

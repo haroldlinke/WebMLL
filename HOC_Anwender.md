@@ -1,9 +1,14 @@
-Datei-Version: 1.339 (2027-01-01) - HOC_Anwender.md
-Stand: Version 7.40
+Datei-Version: 1.340 (2027-01-02) - HOC_Anwender.md
+Stand: Version 7.41
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 7.41 (2027-01-02): Übertragen mit laufendem Z21 Simulator
+
+Korrekturen:
+- Die Konfiguration lässt sich über USB auch übertragen, während ein Steuerprogramm über den Z21 Simulator Rückmeldungen abfragt. Bisher kam unter Windows „Write timeout“.
 
 ## Version 7.40 (2027-01-01): Kurve in den Animationen
 
