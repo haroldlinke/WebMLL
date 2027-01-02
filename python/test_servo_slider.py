@@ -1,12 +1,14 @@
-# Datei-Version: 1.09 (2026-12-28) - test_servo_slider.py
+# Datei-Version: 1.11 (2027-01-02) - test_servo_slider.py
 # ----------------------------------------------------------------------------------------------
 # Name:           test_servo_slider.py
 # Path:           test_servo_slider.py
-# Version:        1.09
-# Last Update:    2026-12-28
+# Version:        1.11
+# Last Update:    2027-01-02
 # Author:         Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.11  2027-01-02  Version 7.42: Abstand zwischen Servo-Auswahl und nächstem Befehl beim Konfigurieren und Zurücksetzen (web_servotest 2.24). Zeilen mit '# v1.11'
+#   1.10  2027-01-01  Issue 600: vor der Servo-Auswahl geht Wert 0 mit Pause hinaus (web_servotest 2.23); Tests fuer die Reihenfolge, Zaehlungen angepasst. Zeilen mit '# v1.10'
 #   1.09  2026-12-28  Texte aus csv/Languages.csv (Version 6.93: Web_Languages.csv ist dort enthalten). Zeilen mit '# v1.09'
 #   1.08  2026-12-15  Byte für Byte oder ganze Zeile folgt dem Plattform-Parameter ServoBytewise (serial_transport 1.01, web_serial 1.42): die Tests setzen dazu die Sendepolicy (_send_policy). Zeilen mit '# v1.08'
 #   1.00  2026-11-28  Neu: Regler der Seite Servo Einstellungen sendet nur die neueste Position, mit der normalen Pause, ohne Stau (web_servotest 2.12)
@@ -123,8 +125,51 @@ class SliderTests(unittest.TestCase):
     def test_select_and_config_keep_servo_pause(self):
         self.m.send_select_current_module()
         self.m.send_value_to_current(S1.SRV_MIN_MAX)
-        self.assertEqual(len(self.ctrl.servo), 2)
+        self.assertEqual(len(self.ctrl.servo), 3)                  # v1.10: 0, Auswahl, 240
         self.assertEqual(self.ctrl.normal, [])
+
+    def test_select_follows_0(self):  # v1.10
+        """Issue 600: die Firmware nimmt die Auswahl nur direkt nach dem Wert 0 an; 0 mit Pause, auch wenn der Regler am Ende steht"""  # v1.10
+        for module, value in S1.SRV_SEL_LED.items():  # v1.10
+            self.ctrl.servo.clear()  # v1.10
+            self.ctrl.servo_pauses.clear()  # v1.10
+            self.m.module = module  # v1.10
+            self.m.position = S1.SERVO_SCALE_MAX  # v1.10
+            self.m.send_select_current_module()  # v1.10
+            zero = [0, 0, 0]  # v1.10
+            select = [0, 0, 0]  # v1.10
+            select[module] = value  # v1.10
+            led = "#L{:X} ".format(self.m.get_current_address())  # v1.10
+            expected = [led + " ".join("{:X}".format(v) for v in zero) + " 1\n",  # v1.10
+                        led + " ".join("{:X}".format(v) for v in select) + " 1\n"]  # v1.10
+            self.assertEqual(self.ctrl.servo, expected)  # v1.10
+            self.assertEqual(self.ctrl.servo_pauses, [S1.SRV_WAIT_TIME_CMD, 0.0])  # v1.10: Pause nach der 0, damit sie bei der LED ankommt
+
+    def test_commands_keep_distance_after_select(self):  # v1.11
+        """Die Pause nach der 0 liegt im Sendethread. Trotzdem bleibt zwischen Auswahl und 240 der volle Abstand, sonst überspringt die LED die Auswahl."""  # v1.11
+        import asyncio  # v1.11
+        for name in ("set_min", "reset_servo"):  # v1.11
+            clock = [0.0]  # v1.11
+            free = [0.0]  # v1.11: ab dann ist der Sendethread wieder frei
+            sent = []  # v1.11: (Zeit, Wert)
+            ctrl = FakeCtrl()  # v1.11
+
+            def send(message, extra_pause=0.0, clock=clock, free=free, sent=sent):  # v1.11
+                start = max(clock[0], free[0])  # v1.11
+                sent.append((start, int(message.split()[1], 16)))  # v1.11
+                free[0] = start + extra_pause  # v1.11
+
+            async def sleep(seconds, clock=clock):  # v1.11
+                clock[0] += seconds  # v1.11
+
+            ctrl.send_to_ARDUINO_servo = send  # v1.11
+            ctrl.tx_idle = lambda clock=clock, free=free: clock[0] >= free[0]  # v1.11
+            model = S1.ServoModel(ctrl, sleep=sleep, now=lambda clock=clock: clock[0])  # v1.11
+            model.module = 0  # v1.11
+            self.assertTrue(asyncio.run(getattr(model, name)()))  # v1.11
+            self.assertEqual([value for _, value in sent[:3]], [0, S1.SRV_SEL_LED[0], S1.SRV_MIN_MAX], name)  # v1.11
+            for before, after in zip(sent[:4], sent[1:4]):  # v1.11
+                self.assertGreaterEqual(after[0] - before[0], S1.SRV_WAIT_TIME_CMD - 0.001, (name, before, after))  # v1.11
 
     def test_leave_drops_pending(self):
         self.ctrl.busy = True
@@ -309,7 +354,8 @@ class ExcelDialogTests(unittest.TestCase):  # 1.05
 
     def test_address_change_sets_previous_servo_to_zero_with_pause(self):
         self.m.address_changed(3)                                 # erster Aufruf: keine vorige LED Nummer
-        self.assertEqual(self.ctrl.servo_pauses[:1], [0.0])
+        self.assertEqual(self.ctrl.servo[:2], ["#L3 0 0 0 1\n", "#L3 E1 0 0 1\n"])   # v1.10: nur 0 und Auswahl an die neue LED
+        self.assertEqual(self.ctrl.servo_pauses[:2], [S1.SRV_WAIT_TIME_CMD, 0.0])   # v1.10: Pause nach der 0 vor der Auswahl
         self.ctrl.servo.clear()
         self.ctrl.servo_pauses.clear()
         self.m.address_changed(5)

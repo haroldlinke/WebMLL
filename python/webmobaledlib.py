@@ -1,12 +1,13 @@
-# Datei-Version: 7.41 (2027-01-02) - webmobaledlib.py
+# Datei-Version: 7.42 (2027-01-02) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        7.41
+# Version:        7.42
 # Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   7.42  2027-01-02  Version 7.42: Servo Einstellungen senden vor jeder Servo-Auswahl den Wert 0 (Pull Request 601, Issue 600), Tastermatrix am Pico mit mehr als 100 Kanälen (Pull Request 602). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.42'
 #   7.41  2027-01-02  Version 7.41: 'Write timeout' beim Übertragen der Konfiguration, wenn die Z21-Rückmeldung läuft. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.41'
 #   7.40  2027-01-01  Version 7.40: Kurve in Servo Animation und LED Farb-Animation auch mit NiceGUI 4, DM Servo Einstellungen bei neuen Installationen aus. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.40'
 #   7.39  2027-01-01  Version 7.39: Servo Animation: Servotyp 'Servo DM' nur noch mit der Option 'DM Servo Einstellungen anzeigen'. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.39'
@@ -36,7 +37,6 @@
 #   7.15  2026-12-30  Version 7.15: Update Testversion nimmt auch Änderungs-ZIPs an. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.15'
 #   7.14  2026-12-29  Version 7.14: LichtMaschine Pro an USB unter Linux (Raspberry Pi) verbinden. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.14'
 #   7.13  2026-12-29  Version 7.13: Issues 330, 479, 480, 487 und 490. WLAN des ESP32 lesen, Partitionstabelle mit übertragen, fehlende Rechte am Anschluss melden, Störbytes beim Empfang. Zeilen mit '# v7.13'
-#   7.12  2026-12-29  Version 7.12: Version des rechten Arduino (Pull Request 492). Version des rechten Arduino abfragen und aktualisieren. Zeilen mit '# v7.12'
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -244,7 +244,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "_web/web_platform_params.py": "1.00",
     "_web/web_serial.py": "1.68",  # v7.24
     "_web/web_serial_page.py": "1.11",  # v7.24
-    "_web/web_servotest.py": "2.22",
+    "_web/web_servotest.py": "2.24",  # v7.42
     "_web/web_servotest2.py": "1.08",
     "_web/web_settings_transfer.py": "1.03",  # v7.17
     "_web/web_shared_jobs.py": "1.01",  # v7.24
@@ -1021,7 +1021,8 @@ def shapes_report(ws) -> str:  # v1.51
 # VERSION = "7.38 (2027-01-01)"  # v7.38  # v7.39 (entfallen)
 # VERSION = "7.39 (2027-01-01)"  # v7.39  # v7.40 (entfallen)
 # VERSION = "7.40 (2027-01-01)"  # v7.40  # v7.41 (entfallen)
-VERSION = "7.41 (2027-01-02)"  # v7.41
+# VERSION = "7.41 (2027-01-02)"  # v7.41  # v7.42 (entfallen)
+VERSION = "7.42 (2027-01-02)"  # v7.42
 # VERSION = "7.34 (2026-12-31)"  # v7.34
 # VERSION = "7.33 (2026-12-31)"  # v7.33
 # VERSION = "7.32 (2026-12-31)"  # v7.32

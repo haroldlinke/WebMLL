@@ -1,9 +1,9 @@
-# Datei-Version: 2.22 (2026-12-24) - web_servotest.py
+# Datei-Version: 2.24 (2027-01-02) - web_servotest.py
 # ----------------------------------------------------------------------------------------------
 # Name:           web_servotest.py
 # Path:           _web/web_servotest.py
-# Version:        2.22
-# Last Update:    2026-12-24
+# Version:        2.24
+# Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
@@ -31,6 +31,8 @@
 #   2.20  2026-11-30  Version 5.85: Pfeiltasten beim Einstellen der Geschwindigkeit: Hilfetexte stark verlangsamen (<<), verlangsamen (<), beschleunigen (>), stark beschleunigen (>>), bei Minimal- und Maximalposition Position stark verringern, verringern, erhoehen, stark erhoehen (statt Wert und Schrittweite), jeweils mit der Information zum Halten; die Texte wechseln mit dem Schritt (arrow_tip, SPEED_TIPS); Uebersetzungen in Web_Languages.csv
 #   2.21  2026-12-15  Pause nach dem Wert 0 an die vorige LED beim Wechsel der LED Nummer aus dem Plattform-Parameter ServoLedChangePauseMs (Platform_Parameters.csv, serial_transport 1.01), Rückfall SRV_WAIT_TIME_CMD. Zeilen mit '# v2.21'
 #   2.22  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt
+#   2.23  2027-01-01  Issue 600 (Heartbeat startet das Einrichten der Servo-Module): vor jeder Servo-Auswahl zuerst Wert 0 mit Pause (ServoLedChangePauseMs), MLLServoConfigurator ab 1.4.0 nimmt die Auswahl nur direkt nach dem Wert 0 an. Zeilen mit '# v2.23'
+#   2.24  2027-01-02  Version 7.42: Konfigurieren und Zurücksetzen warten, bis die Servo-Auswahl gesendet ist, erst dann folgt die Pause vor dem nächsten Befehl. Sonst ginge 240 wegen der Pause nach der 0 (2.23) unmittelbar hinter der Auswahl hinaus. Zeilen mit '# v2.24'
 # ----------------------------------------------------------------------------------------------
 """Web-Version der Seite "Servo Test 1" nach dem Excel-Dialog "Servo Test und Einstellung" (UserForm der Excel-Fassung, Stand Oktober 2026).
 
@@ -99,6 +101,7 @@ HOLD_STAGES = ((0.4, 1), (1.5, 2), (3.0, 5))  # v2.15: ab 0,4 s 20 je Sekunde, a
 TICK = 0.1                            # Zeitgeber (StartTimer Me, 100)
 
 SRV_WAIT_TIME_CMD = 0.2               # Pause zwischen den Befehlen (Sleep 200); Rückfall für ServoLedChangePauseMs (Platform_Parameters.csv)  # v2.21
+SELECT_WAIT_MAX, SELECT_WAIT_STEP = 3.0, 0.02   # Sekunden: höchstens so lange warten, bis die Servo-Auswahl gesendet ist, und Abstand der Abfragen  # v2.24
 SRV_POS_DEFAULT = 100                 # Ruhewert beim Konfigurieren
 SRV_WIGG_MIN, SRV_WIGG_MAX = 110, 120
 SRV_WIGG_TIME = 0.5                   # Sekunden zwischen den Wackel-Schritten
@@ -356,6 +359,9 @@ class ServoModel:
         return self.send_value(self.get_current_address(), self.module, value)
 
     def send_select_current_module(self):
+        """Servo waehlen (225, 230, 235). Vorher Wert 0 mit Pause: die Firmware (MLLServoConfigurator ab 1.4.0) nimmt die Auswahl nur direkt nach
+        dem Wert 0 an, damit eine Heartbeat-Rampe (sie erreicht 0 nie) das Einrichten nicht startet (Issue 600)."""  # v2.23
+        self.send_value(self.get_current_address(), self.module, 0, pause_after=srv_wait_time_cmd())  # v2.23
         return self.send_value_to_current(SRV_SEL_LED.get(self.module, SRV_SEL_LED[0]))
 
     def send_keep_alive(self):
@@ -580,6 +586,17 @@ class ServoModel:
         if epoch != self._epoch:                       # der Reiter oder die Seite wurde verlassen: nichts mehr senden  # v2.03
             raise _Aborted()  # v2.03
 
+    async def _pause_after_sent(self, epoch):  # v2.24
+        """Warten, bis die Warteschlange gesendet ist (höchstens SELECT_WAIT_MAX), dann die normale Pause. Nach der Servo-Auswahl nötig: vor ihr liegt im
+        Sendethread die Pause nach dem Wert 0, der nächste Befehl folgte sonst ohne Abstand und die LED könnte die Auswahl überspringen."""  # v2.24
+        for _ in range(round(SELECT_WAIT_MAX / SELECT_WAIT_STEP)):  # v2.24
+            if self.tx_idle():  # v2.24
+                break  # v2.24
+            await self.sleep(SELECT_WAIT_STEP)  # v2.24
+            if epoch != self._epoch:  # v2.24
+                raise _Aborted()  # v2.24
+        await self._pause(epoch)  # v2.24
+
     async def _send_pause(self, value, epoch):  # v2.03
         self.send_value_to_current(value)
         await self._pause(epoch)  # v2.03
@@ -607,7 +624,8 @@ class ServoModel:
             self.min_max_active = True                  # EnableControl_Buttons True
             self.clear_queue()                          # v2.16: alte Positionen und Wackeln verwerfen
             self.send_select_current_module()
-            await self._pause(epoch)  # v2.03
+            await self._pause_after_sent(epoch)  # v2.24
+            # await self._pause(epoch)  # v2.03  # v2.24 (entfallen)
             await self._send_pause(SRV_MIN_MAX, epoch)  # v2.03
             await self._send_pause(SRV_SPECIAL, epoch)  # v2.03
             self.min_max_value = SRV_POS_DEFAULT
@@ -686,7 +704,8 @@ class ServoModel:
         try:
             self.stop_wig()
             self.send_select_current_module()
-            await self._pause(epoch)  # v2.03
+            await self._pause_after_sent(epoch)  # v2.24
+            # await self._pause(epoch)  # v2.03  # v2.24 (entfallen)
             await self._send_pause(SRV_MIN_MAX, epoch)  # v2.03
             await self._send_pause(SRV_DEFAULT_MIN_POS, epoch)  # v2.03
             await self._send_pause(SRV_DEFAULT_MAX_POS, epoch)  # v2.03

@@ -1,5 +1,5 @@
-Datei-Version: 1.352 (2027-01-02) - HOC_intern.md
-Stand: Version 7.41
+Datei-Version: 1.353 (2027-01-02) - HOC_intern.md
+Stand: Version 7.42
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,28 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 7.42 (2027-01-02): Servo-Auswahl nach dem Wert 0, Tastermatrix am Pico (Pull Requests 601 und 602)
+
+**Anlass.** Harold: Die Pull Requests 601 und 602 von Jürgen Winkler müssen auch noch mit.
+
+**Pull Request 601 (Issue 600).** Servo-Module reagieren auf ein Heartbeat-Signal, das wegen einer Fehlkonfiguration oder einer ausgelassenen WS2812 bei ihnen ankommt. Eine steigende Rampe durchläuft Servo wählen, Grenzwerte einstellen (voller Bereich 500 bis 2500 µs, Zerstörungsgefahr), Geschwindigkeit und OK. Der Hauptschutz liegt in der Firmware des Servo-Moduls: MLLServoConfigurator 1.4.0 nimmt die Auswahl (225, 230, 235) nur direkt nach dem Wert 0 an und 240 nur direkt nach der Auswahl. Studio sendet deshalb vor jeder Servo-Auswahl den Wert 0 mit Pause (`ServoLedChangePauseMs`). Für ältere Firmware ist die 0 harmlos.
+
+**Abweichung zu 601.** Die Pause nach der 0 liegt im Sendethread, die Pause nach der Auswahl zählte aber ab dem Eintragen in die Warteschlange. Beim Konfigurieren und Zurücksetzen gingen Auswahl und 240 dadurch ohne Abstand hinaus, die LED hätte die Auswahl überspringen können. Beide Abläufe warten jetzt mit `_pause_after_sent`, bis die Auswahl gesendet ist, erst dann folgt die Pause. Ein neuer Test mit nachgebildetem Sendethread scheitert mit der Fassung aus 601 und besteht mit dieser.
+
+**Pull Request 602.** Pico mit 4017-Tastermatrix: Bei mehr als 100 Zählerkanälen war die Timerperiode 0 ms, das SDK macht daraus 1 µs. Jetzt gilt mindestens 1 ms. Zeilenmarken auf v7.42 geändert.
+
+**Prüfung.** Im Container (Linux) alle 243 Testdateien bestanden, `test_sprachcode.py` dort nur mit der Umgebung des Containers, weil die deutsche Sprachumgebung fehlt. **Nicht geprüft:** echtes Servo-Modul, echte Tastermatrix am Pico, Übersetzen für den Pico (`test_firmware_build.py` läuft beim Release).
+
+**Neue Punkte für die Checkliste:** 890 und 891, schon eingetragen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `_web/web_servotest.py` | 2.24 | Wert 0 vor der Servo-Auswahl (2.23), Abstand nach der Auswahl (2.24) |
+| `libraries/MobaLedLib/src/Keys_4017.h` | Pico-Timer 1.00 | Timerperiode auf dem Pico mindestens 1 ms |
+| `test_servo_slider.py` | 1.11 | Reihenfolge 0, Pause, Auswahl (1.10), Abstand bis zum nächsten Befehl (1.11) |
+| `install/BETATEST_Checkliste.md` | 5.31 | Punkte 890 und 891 |
+| `webmobaledlib.py` | 7.42 | VERSION, REQUIRED_FILES |
 
 ## 7.41 (2027-01-02): „Write timeout“ beim Übertragen mit laufender Z21-Rückmeldung
 
