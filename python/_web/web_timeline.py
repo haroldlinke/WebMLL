@@ -1,11 +1,12 @@
-# Datei-Version: 1.22 (2026-12-30) - web_timeline.py
+# Datei-Version: 1.23 (2027-01-02) - web_timeline.py
 # Name: web_timeline.py
 # Path: _web/web_timeline.py
-# Version: 1.22
-# Last Update:    2026-12-30
+# Version: 1.23
+# Last Update: 2027-01-02
 # Author: moosbewohner, Harold Linke
 # Licence: LGPL V2.1
 # History of Change:
+#   1.23 2027-01-02 Issue 539-10.7: Multiplexer erhält das originale berechnete Blattmakro statt einer zweiten Kodierung.
 #   1.22 2026-12-30 Eigene Bild-, Beschreibungs- und Layoutfunktionen mit dem aktuellen Export-Hinweis aus main zusammenführen.
 #   1.21  2026-12-30  Issue 519: Hinweis zur Kanalzahl nach dem Export. Zeilen mit '# v1.21'
 #   1.22 2026-12-30 Foto-Symbol unter Bezeichnung; je Spalte Bild einfügen und nachfolgende Bilder gemeinsam verschieben.
@@ -35,7 +36,6 @@
 #   1.04 2026-12-04 moosbewohner: Neue Bilder rechts anfügen; Kontextmenü zum Löschen und Ersetzen.
 #   1.03 2026-12-04 moosbewohner: Gelieferte Timeline-Symbole als unveränderte Bilddatei, linker/rechter Ausschnitt.
 #   1.02 2026-12-04 moosbewohner: Test-Werkzeugleiste mit sechs Timeline-Aktionen und ursprünglicher Bedienung.
-#   1.01 2026-12-04 moosbewohner: Bilder wie bisher unter Spalten 2, 4, 6 usw. verankert; gemeinsamer horizontaler Bildlauf.
 from copy import deepcopy  # v1.00
 from functools import partial  # v1.04
 from pathlib import Path  # v1.02
@@ -624,7 +624,17 @@ class TimelineView(TimelineModulesMixin,TimelineTabsMixin,web_pattgen.PatternVie
                                 step.goto = ""  # v1.15
                         compiler = object.__new__(TimelineEditor)  # v1.15
                         compiler.pattern, compiler.result_provider = model, None  # v1.15
-                        code = compiler.result_text()  # v1.15
+                        if compiler.goto_errors() or compiler.duration_issues():  # v1.23
+                            code=compiler.result_text()  # v1.23
+                        else:  # v1.23
+                            from ExcelAPI import XLA_Application as X02  # v1.23
+                            from ExcelAPI.P01_Worksheetcalc import Calc_Worksheet  # v1.23
+                            self.page.use(ws)  # v1.23
+                            enabled=X02.Application.EnableEvents  # v1.23
+                            X02.Application.EnableEvents=False  # v1.23
+                            try:Calc_Worksheet(ws,cell=X02.CRange(10,5,ws=ws))  # v1.23
+                            finally:X02.Application.EnableEvents=enabled  # v1.23
+                            code=str(ws.Cells(20,5).Value)  # v1.23
                     finally:  # v1.15
                         self.page.use(self.ws)  # v1.15
                     yield name, name == self.ws.Name, code  # v1.15
