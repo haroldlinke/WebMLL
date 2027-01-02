@@ -288,11 +288,12 @@ class Connection:
                 WD.clear_bridge(bridge)  # v1.07
             self.after_connect()  # v4.26
 
-    def update_connect_menu(self, item):  # v1.10
+    def update_connect_menu(self, item, label):  # v1.10
         """Nur den anderen Weg anbieten; ohne Verbindung zählt die gemerkte Wahl des Blatts."""  # v1.10
         current = bool(getattr(self.page.ctrl, "ARDUINO_IP", False)) if self.page.ctrl.is_connection_open() else headless_esp32_ota.transport_of(headless_esp32_ota.load_settings()) == "wlan"  # v1.10
-        item.connection_transport = "usb" if current or not self.wlan_board() else "wlan"  # v1.10
-        item.set_text(tr("Über USB verbinden") if item.connection_transport == "usb" else tr("Über WLAN verbinden"))  # v1.10
+        transport = "usb" if current or not self.wlan_board() else "wlan"  # v1.10
+        label.set_text(tr("Über USB verbinden") if transport == "usb" else tr("Über WLAN verbinden"))  # v1.10
+        item.connection_transport = transport  # v1.10
 
     async def connect_arduino(self, transport=None):  # v1.10
         """Ohne Auswahl die gemerkte Verbindungsart nutzen; das Kopfmenü kann sie wechseln."""  # v1.10

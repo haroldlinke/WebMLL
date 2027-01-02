@@ -24,6 +24,7 @@ os.environ['MLL_DATA_DIR'] = _DATA.name  # v1.00
 os.environ['MLL_HEADLESS'] = '1'  # v1.00
 from _web.main import connection as CON  # v1.00
 from headless import headless_esp32_ota as OTA  # v1.00
+from nicegui import Client, ui  # v1.00
 
 
 class ConnectionChoiceTests(unittest.TestCase):  # v1.00
@@ -87,16 +88,24 @@ class ConnectionChoiceTests(unittest.TestCase):  # v1.00
             self.assertEqual(self.events[-1], transport)  # v1.00
 
     def test_menu_offers_only_the_other_transport(self):  # v1.00
-        item = SimpleNamespace(set_text=Mock())  # v1.00
-        for connected, ip, saved, wanted in ((True, False, 'wlan', 'wlan'), (True, True, 'usb', 'usb'), (False, False, 'usb', 'wlan'), (False, False, 'wlan', 'usb')):  # v1.00
-            self.open, self.ctrl.ARDUINO_IP = connected, ip  # v1.00
-            self.sheet.esp32_wlan['transport'] = saved  # v1.00
-            self.con.update_connect_menu(item)  # v1.00
-            self.assertEqual(item.connection_transport, wanted)  # v1.00
-            self.assertIn('USB' if wanted == 'usb' else 'WLAN', item.set_text.call_args.args[0])  # v1.00
-        self.con.wlan_board = lambda: False  # v1.00
-        self.con.update_connect_menu(item)  # v1.00
-        self.assertEqual(item.connection_transport, 'usb')  # v1.00
+        client = Client(ui.page('/connection-menu-test'))  # v1.00
+        self.addCleanup(client.delete)  # v1.00
+        with client:  # v1.00
+            with ui.menu() as menu:  # v1.00
+                with ui.menu_item() as item:  # v1.00
+                    label = ui.item_section('Über WLAN verbinden')  # v1.00
+            try:  # v1.00
+                for connected, ip, saved, wanted in ((True, False, 'wlan', 'wlan'), (True, True, 'usb', 'usb'), (False, False, 'usb', 'wlan'), (False, False, 'wlan', 'usb')):  # v1.00
+                    self.open, self.ctrl.ARDUINO_IP = connected, ip  # v1.00
+                    self.sheet.esp32_wlan['transport'] = saved  # v1.00
+                    self.con.update_connect_menu(item, label)  # v1.00
+                    self.assertEqual(item.connection_transport, wanted)  # v1.00
+                    self.assertEqual(label.text, 'Über USB verbinden' if wanted == 'usb' else 'Über WLAN verbinden')  # v1.00
+                self.con.wlan_board = lambda: False  # v1.00
+                self.con.update_connect_menu(item, label)  # v1.00
+                self.assertEqual(item.connection_transport, 'usb')  # v1.00
+            finally:  # v1.00
+                menu.delete()  # v1.00
 
     def test_failed_connection_keeps_previous_choice(self):  # v1.00
         self.success = False  # v1.00
