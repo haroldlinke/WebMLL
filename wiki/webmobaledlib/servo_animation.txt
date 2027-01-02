@@ -1,5 +1,5 @@
 ====== MobaLedLib Studio – Servo Animation ======
-//Seitenstand 1.09 (2026-11-30), gilt für Version 5.74//
+//Seitenstand 1.10 (2027-01-01), gilt für Version 7.39//
 
 Mit der **Servo Animation** bestimmst du, **wie sich ein Servo bewegt**: wie schnell, mit welcher Beschleunigung, mit Pausen und mit eigenen Zwischenstellungen. So lässt du ein Tor sanft aufgehen, eine Schranke langsam senken oder einen Baum mit ein paar Rucklern umstürzen. Du **zeichnest den Bewegungsablauf als Kurve**, und das Programm macht daraus die Einträge für die LichtMaschine.
 
@@ -9,7 +9,7 @@ Zum Ausprobieren steuert das Programm den Servo **direkt** an (**Direktmodus**, 
 
 ===== Das brauchst du =====
 
-  * Einen **Servo**, entweder an der **Servoplatine** der MobaLedLib (Servo 1, 2 oder 3) oder als **Direct-Mode-Servo** (mit ATtiny, „Servo DM“).
+  * Einen **Servo** an der **Servoplatine 510 oder 512** der MobaLedLib (Servo 1, 2 oder 3).
   * MobaLedLib Studio mit einer **Tabellenzeile** für den Servo (siehe [[anleitungen:mobaledlibstudio:pg_tabelle|Die Tabelle bedienen]]).
   * Zum **Ausprobieren** eine **verbundene LichtMaschine** ([[anleitungen:mobaledlibstudio:pg_arduino|Verbinden und Übertragen]]). Ohne LichtMaschine kannst du die Animation trotzdem planen.
 
@@ -28,7 +28,7 @@ Das **Fenster** lässt sich **verschieben** (am Titel ziehen) und in der **Grö�
 ^ Einstellung ^ Bedeutung ^
 | **Servo Adresse** | Die Adresse des Servos (Nummer der LED), nur **für den Test** an der LichtMaschine. |
 | **Anschluss-Kanal** | Der Kanal, an dem der Servo angeschlossen ist. |
-| **Servotyp** | **Servo DM**: Servo mit Direct Mode. **Servo1 (Rot)**, **Servo2 (Grün)**, **Servo3 (Blau)**: Servo mit WS2811 am roten, grünen oder blauen Anschluss. |
+| **Servotyp** | **Servo1 (Rot)**, **Servo2 (Grün)**, **Servo3 (Blau)**: Servo mit WS2811 am roten, grünen oder blauen Anschluss. **Servo DM** (Direct Mode, mit ATtiny) wird nicht mehr offiziell unterstützt und erscheint nur, wenn du in den [[anleitungen:mobaledlibstudio:wz_programm_einstellungen|Programm Einstellungen]] **DM Servo Einstellungen anzeigen** einschaltest oder die Zeile ihn schon benutzt. |
 | **Ausführung** | **Wiederholen**: Die EIN- und die AUS-Sequenz laufen immer wieder. **PingPong**: Die EIN-Sequenz läuft vorwärts und rückwärts (der AUS-Teil entfällt). **Ein/Aus**: Beim Einschalten läuft die EIN-Sequenz, beim Ausschalten die AUS-Sequenz, jeweils **einmal**. |
 | **EIN-Schaltparameter** | Der Ablauf beim **Einschalten**: **Startpause** (Wartezeit, bevor die Bewegung beginnt), **Dauer EIN** (so lange dauert die Bewegung), **Endepause** (Wartezeit am Ende). Alles in Millisekunden (1000 ms = 1 Sekunde). |
 | **AUS-Schaltparameter** | Dasselbe für das **Ausschalten** (**Startpause**, **Dauer AUS**, **Endepause**). |

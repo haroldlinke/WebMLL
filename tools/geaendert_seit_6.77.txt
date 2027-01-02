@@ -438,3 +438,7 @@ python/test_simulator_avr_werkzeuge.py
 python/test_farbpalette_fastled.py
 python/libraries/MobaLedLib/src/Test_Buttons.cpp
 python/test_codeql_737.py
+python/_web/forms/servo_anim.py
+python/test_servo_anim_dm.py
+wiki/webmobaledlib/servo_animation.txt
+python/_web/forms/led_color_anim.py

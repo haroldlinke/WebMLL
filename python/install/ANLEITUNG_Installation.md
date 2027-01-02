@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Installation und Betrieb
-*Datei-Version: 7.36 (2027-01-01), gilt für Version 7.36*
+*Datei-Version: 7.39 (2027-01-01), gilt für Version 7.39*
 Windows · macOS · Linux-Desktop · Raspberry Pi
 
 Der Programmgenerator läuft als Web-Oberfläche: Das Programm startet auf dem Rechner, an dem der Arduino per USB hängt, und
@@ -392,7 +392,7 @@ Mit dem **schnellen Bootloader** (Optiboot, Version 108.1) wird das Programm bei
 
 ### 2.9f Servo Animation (Makros ServoAnim und ServoAnim2B, 2.78)
 
-Die Makros **ServoAnim** und **ServoAnim2B** (Dialog **Servo Animation**, aus dem Makrobaum oder mit dem Knopf **Dialog Wizard** über die Zeile) öffnen einen Dialog, in dem der Ablauf eines Servos als Kurve bestimmt wird. Er unterstützt den Direkt-Mode-Servo (Servo DM) und die normalen MLL-Servos (Servo1 rot, Servo2 grün, Servo3 blau). Das Ergebnis ist ein Makro `PatternT…` mit einer Kommentarzeile `#ServoAnim(…)` mit den 16 Einstellungen; mit **OK** wird es in die Zeile eingetragen, ein vorhandenes Makro wird beim Öffnen wieder eingelesen und kann geändert werden (bei **Kurventyp Individuell** werden auch die **Punkte** der Kurve aus der Zeile `PatternT…` gelesen, so wie sie in der Tabelle stehen; seit 2.82, vorher war die Kurve beim Wiederöffnen leer).
+Die Makros **ServoAnim** und **ServoAnim2B** (Dialog **Servo Animation**, aus dem Makrobaum oder mit dem Knopf **Dialog Wizard** über die Zeile) öffnen einen Dialog, in dem der Ablauf eines Servos als Kurve bestimmt wird. Er unterstützt die MLL-Servos an den Platinen 510 und 512 (Servo1 rot, Servo2 grün, Servo3 blau). Den Direct-Mode-Servo (Servo DM) zeigt die Auswahl seit 7.39 nur, wenn in den Programm Einstellungen **DM Servo Einstellungen anzeigen** eingeschaltet ist oder die Zeile ihn schon benutzt. Das Ergebnis ist ein Makro `PatternT…` mit einer Kommentarzeile `#ServoAnim(…)` mit den 16 Einstellungen; mit **OK** wird es in die Zeile eingetragen, ein vorhandenes Makro wird beim Öffnen wieder eingelesen und kann geändert werden (bei **Kurventyp Individuell** werden auch die **Punkte** der Kurve aus der Zeile `PatternT…` gelesen, so wie sie in der Tabelle stehen; seit 2.82, vorher war die Kurve beim Wiederöffnen leer).
 
 **Einstellungen:** Servo-Adresse und Anschluss-Kanal; Servotyp; **Ausführung** (Wiederholen, PingPong, Ein/Aus; bei PingPong entfällt der Ausschaltteil); **EIN-** und **AUS-schalt Parameter** (Startpause, Dauer, Endepause in ms); **Kurventyp** (Linear, Beschleunigung, Individuell) mit Anfangswert (0 bis 255) und Endwert (1 bis 254); „ARDUINO Überblendung AUS“; **Zeitstufen** (Automatisch, Fester Wert mit Stufenabstand, Individuell). Rechts zeigt die **Grafik „Kurvenverlauf“** die berechnete Kurve (waagerecht die Zeit in ms, senkrecht der Wert), die gestrichelte Linie ist das Ende der Einschaltzeit. Jede Änderung zeichnet die Grafik sofort neu; **Update Grafik** rechnet noch einmal und beendet einen laufenden Test.
 

@@ -1,12 +1,13 @@
-# Datei-Version: 1.02 (2026-12-27) - DefaultConstants.py
+# Datei-Version: 1.03 (2027-01-01) - DefaultConstants.py
 # ----------------------------------------------------------------------------------------------
 # Name:           DefaultConstants.py
 # Path:           mlpyproggen/DefaultConstants.py
-# Version:        1.02
-# Last Update:    2026-12-27
+# Version:        1.03
+# Last Update:    2027-01-01
 # Author:         Harold Linke
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.03  2027-01-01  Version 7.40: ShowProgramGenerator (DM Servo Einstellungen anzeigen) bei neuen Installationen aus. Zeilen mit '# v1.03'
 #   1.02  2026-12-27  Issue 332: IPUploadTimeout (WLAN-Pico) entfernt
 #   1.00  2026-10-12  Stand der Umstellung (nicht erfasst)
 #   1.01  2026-10-26  Neue Einstellung SaveExcelCharset (Standard 1): Dateien fuer das Excel-Programm im Windows-Zeichensatz speichern
@@ -649,7 +650,8 @@ DEFAULT_CONFIG = {
                     "FontLarge" : 14,
                     "FontSmall" : 8,
                     "RMbusTimer": "0",
-                    "ShowProgramGenerator": 1,
+                    # "ShowProgramGenerator": 1,  # v1.03 (entfallen)
+                    "ShowProgramGenerator": 0,  # DM Servo Einstellungen anzeigen: gilt nur ohne gespeicherte Einstellungen  # v1.03
                     "ShowPatternGenerator": 0,
                     "ShowZ21Simulator": 0,
                     "SaveExcelCharset": 1,  # v1.01

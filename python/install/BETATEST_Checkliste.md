@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 5.27 (2027-01-01), gilt für Version 7.38*
+*Datei-Version: 5.29 (2027-01-01), gilt für Version 7.40*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -989,3 +989,8 @@ Rückmeldungen an den Entwickler (Kontakt siehe GitHub-Seite des Projekts: <http
 881. **Simulator ohne g++ (7.37, zu prüfen):** Windows (64 Bit) ohne g++: „Setup simulieren“. Der Simulator öffnet sich und zeigt das Setup.
 882. **CH340-Treiber unter Windows (7.38, zu prüfen):** Nur mit einem Nano-Nachbau und CH340-Treiber ab 3.8, der nicht funktioniert: Beim Verbinden, in der Geräteauswahl und beim Übertragen nennt die Meldung den Treiber und die Abhilfe, nicht ein anderes Programm.
 883. **Belegter Anschluss (7.38, zu prüfen):** Den Seriellen Monitor der Arduino IDE am Anschluss des Nano öffnen und dann übertragen: Es heißt weiterhin, dass ein anderes Programm den Anschluss benutzt.
+884. **Servo Animation ohne Servo DM (7.39, zu prüfen):** In den Programm Einstellungen **DM Servo Einstellungen anzeigen** ausschalten und eine neue **Servo Animation** öffnen: Der Servotyp steht auf **Servo1 (Rot)**, **Servo DM** fehlt in der Liste. Oben steht „Unterstützt die MLL-Servos Platine 510 und 512“.
+885. **Vorhandene Zeile mit Servo DM (7.39, zu prüfen):** Bei ausgeschalteter Option eine Zeile öffnen, die Servo DM benutzt: Der Servotyp steht weiter auf **Servo DM**, und nach OK ist die Zeile unverändert.
+886. **Servo Animation mit Servo DM (7.39, zu prüfen):** Die Option einschalten, speichern und eine neue Servo Animation öffnen: **Servo DM** steht wieder in der Liste.
+887. **Kurve in den Animationen (7.40, zu prüfen):** **Servo Animation** und **LED Farb-Animation** öffnen: Die Grafik **Kurvenverlauf** ist sofort zu sehen, beim Kurventyp **Individuell** lassen sich die Punkte ziehen, und das Fenster lässt sich am Titel verschieben.
+888. **Vorgabe der DM Servos (7.40, zu prüfen):** Neue Installation mit leerem Datenordner: **DM Servo Einstellungen anzeigen** ist aus, der Reiter fehlt. Nach dem Update einer vorhandenen Installation steht die Option wie vorher.

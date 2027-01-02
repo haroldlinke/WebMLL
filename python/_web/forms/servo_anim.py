@@ -1,12 +1,14 @@
-# Datei-Version: 1.10 (2026-12-24) - servo_anim.py
+# Datei-Version: 1.12 (2027-01-01) - servo_anim.py
 # ----------------------------------------------------------------------------------------------
 # Name:           servo_anim.py
 # Path:           _web/forms/servo_anim.py
-# Version:        1.10
-# Last Update:    2026-12-24
+# Version:        1.12
+# Last Update:    2027-01-01
 # Author:         Harold Linke, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.12  2027-01-01  Version 7.40: Kurve und verschiebbares Fenster auch mit NiceGUI 4 (html_id statt c<Nummer>). Zeilen mit '# v1.12'
+#   1.11  2027-01-01  Version 7.39: Servotyp 'Servo DM' nur noch mit der Option 'DM Servo Einstellungen anzeigen' oder wenn die Zeile ihn schon benutzt, sonst Vorgabe Servo1; neuer Text oben. Zeilen mit '# v1.11'
 #   1.10  2026-12-24  Umzug von _web/web_form_servoanim.py: Texte und Listen stehen hier, das Tk-Formular Userform_ServoAnim.py entfällt (Version 6.65, Issue 241, Schritt C)
 #   1.09  2026-12-24  Version 6.64 (Issue 241): auskommentierte alte Zeilen (vor 6.20 entfallen) entfernt
 #   1.08  2026-11-30  Schreibweise LichtMaschine statt Lichtmaschine in allen Texten und Ausgaben (webmobaledlib 5.74). Zeilen mit '# v5.74'
@@ -69,7 +71,8 @@ def js_text() -> str:
 # Beschriftungen und Listen (deutsche Schlüssel der Tabelle Languages)
 TITLE = "Servo Animation"
 TEXTS = {
-    "Label": ("Unterstützt den Direkt Mode Servo von Eckhard (Servo DM) und die Normalen MLL-Servos (Servo1, Servo2 und Servo3)\nDurch Eingabe der Ein- und "
+    # "Label": ("Unterstützt den Direkt Mode Servo von Eckhard (Servo DM) und die Normalen MLL-Servos (Servo1, Servo2 und Servo3)\nDurch Eingabe der Ein- und "  # v1.11 (entfallen)
+    "Label": ("Unterstützt die MLL-Servos Platine 510 und 512\nDurch Eingabe der Ein- und "  # v1.11
               "Ausschaltparameter wird der Zeitablauf bestimmt. Es stehen 3 Kurven-Modi zur Verfügung: Linear, Beschleunigung und Individuell. Die berechneten "
               "Kurven werden in der Grafik rechts angezeigt. Bei der Einstellung Individuell können die Kurvenwerte (Grüne Punkte) einzeln eingestellt werden. Wurde "
               "unter Servo-Adresse die Adresse des Servos angegeben, kann die Servostellung direkt überprüft werden.\nBeim Ausführen kann man wählen zwischen: "
@@ -118,6 +121,32 @@ LISTS = {
 }
 
 
+SERVO_DM, SERVO_1 = 0, 1                              # Servotyp: Nummer in LISTS["Anim_Type_ListBox"] und im Makro  # v1.11
+
+
+def show_dm_servo(controller) -> bool:  # v1.11
+    """Option "DM Servo Einstellungen anzeigen" (dieselbe wie für den Reiter). Ohne Eintrag oder bei einem Fehler: aus"""
+    from _web import web_tabs
+    try:
+        return web_tabs.is_enabled(controller.getConfigData(web_tabs.OPTIONAL_TABS["servo2"]))
+    except Exception:                                 # noqa: BLE001
+        return False
+
+
+def load_model(spec: dict):  # v1.11
+    """Das Modell zum Öffnen des Dialogs. Ohne die Option beginnt eine neue Animation mit Servo1; eine vorhandene Zeile behält ihren Servotyp."""
+    model = SM.ServoAnim(spec["macro"], spec["nbut"])
+    if not spec["show_dm"]:
+        model.p["ServoType"] = SERVO_1
+    model.load_macro(spec["config"])
+    return model
+
+
+def hidden_servo_types(spec: dict, model) -> tuple:  # v1.11
+    """Servotypen, die in der Auswahl fehlen: Servo DM ohne die Option, außer die Zeile benutzt ihn schon (sonst würde der Typ unbemerkt wechseln)"""
+    return () if spec["show_dm"] or model.p["ServoType"] == SERVO_DM else (SERVO_DM,)
+
+
 def _translate(text):
     try:
         import proggen.M09_Language as M09
@@ -147,8 +176,10 @@ async def _servoanim_async(spec: dict):
     from nicegui import ui
     client = wd._bridge["client"]
     texts, lists = spec["texts"], spec["lists"]
-    model = SM.ServoAnim(spec["macro"], spec["nbut"])
-    model.load_macro(spec["config"])
+    # model = SM.ServoAnim(spec["macro"], spec["nbut"])  # v1.11 (entfallen)
+    # model.load_macro(spec["config"])  # v1.11 (entfallen)
+    model = load_model(spec)  # v1.11
+    hidden = {"Anim_Type_ListBox": hidden_servo_types(spec, model)}  # v1.11
     model.initial_curve()
     st = {"sel": -1, "busy": False, "direct": False, "t": 0}
     w: dict = {}
@@ -158,7 +189,8 @@ async def _servoanim_async(spec: dict):
         return "\n".join(_translate(line) for line in text.split("\n")) if text else default                # mehrzeilige Texte zeilenweise (die Absaetze der Beschreibung)
 
     def option_list(name):
-        return {i: _translate(v) for i, v in enumerate(lists.get(name, []))}
+        # return {i: _translate(v) for i, v in enumerate(lists.get(name, []))}  # v1.11 (entfallen)
+        return {i: _translate(v) for i, v in enumerate(lists.get(name, [])) if i not in hidden.get(name, ())}  # v1.11
 
     with client:
         client.run_javascript(js_text())
@@ -215,7 +247,8 @@ async def _servoanim_async(spec: dict):
                 with ui.column().style("flex: 2 1 460px; min-width: 300px; gap: 6px"):  # v1.01
                     ui.label(T("Frame2")).classes("text-subtitle2")
                     graph = ui.element("div").style("width: 100%")
-                    graph_id = "c%d" % graph.id                                         # die Seite gibt dem Element die Kennung c<Nummer>
+                    # graph_id = "c%d" % graph.id  # v1.12 (entfallen)
+                    graph_id = graph.html_id                                            # Kennung in der Seite: NiceGUI 3 c<Nummer>, NiceGUI 4 ng-<Nummer>  # v1.12
                     with ui.row().classes("items-center").style("gap: 12px"):
                         ui.label(T("Kurve_Zeit_Label", "Zeit:")).classes("text-caption")
                         time_lbl = ui.label("0").classes("text-body2").style("min-width: 52px")
@@ -423,7 +456,8 @@ async def _servoanim_async(spec: dict):
             recalc()
 
             def window_setup():                                                          # Fenster verschiebbar und in der Groesse aenderbar; Groesse und Lage werden gemerkt  # v1.01
-                client.run_javascript("mllWindow.setup('c%d', 'c%d', 'mll_servo_win')" % (card.id, header.id))  # v1.01
+                # client.run_javascript("mllWindow.setup('c%d', 'c%d', 'mll_servo_win')" % (card.id, header.id))  # v1.12 (entfallen)
+                client.run_javascript("mllWindow.setup('%s', '%s', 'mll_servo_win')" % (card.html_id, header.html_id))  # v1.12
                 draw()                                                                   # die Grafik noch einmal, falls das Fenster beim ersten Zeichnen noch nicht im Browser stand  # v1.01
             ui.timer(0.3, window_setup, once=True)  # v1.01
             ui.timer(1.0, window_setup, once=True)  # v1.01
@@ -447,6 +481,7 @@ class UserForm_ServoAnim:
         self.MacroName, self.use_NButtons = MacroName, use_NButtons
         cfg = ConfigLine.Value if hasattr(ConfigLine, "Value") else ConfigLine
         spec = {"macro": MacroName, "nbut": bool(use_NButtons), "config": "" if cfg is None else str(cfg), "texts": TEXTS, "lists": LISTS, "title": TITLE}
+        spec["show_dm"] = show_dm_servo(self.controller)  # v1.11
         self.IsActive = True
         action, macro = wd.call_in_loop(_servoanim_async, spec, default=(None, ""))
         self.Userform_Res = macro if action == "ok" else ""
