@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2027-01-02) - test_timeline_undo_edits.py
+# Datei-Version: 1.01 (2027-01-02) - test_timeline_undo_edits.py
 # Name: test_timeline_undo_edits.py
 # Path: test_timeline_undo_edits.py
-# Version: 1.00
+# Version: 1.01
 # Last Update: 2027-01-02
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01  2027-01-02  Goto mit Sprungziel: je Änderung genau ein Schritt zurück.
 #   1.00 2027-01-02 Getippte Werte, Redo und konsistente Einstellkarten nach Rückgängig prüfen.
 import asyncio  # v1.00
 import math  # v1.00
@@ -23,7 +24,7 @@ atexit.register(_DATA.cleanup)  # v1.00
 os.environ['MLL_DATA_DIR']=_DATA.name  # v1.00
 os.environ['MLL_HEADLESS']='1'  # v1.00
 from nicegui import Client,ui  # v1.00
-from _web.timeline_editor import TimelineEditor,Pattern,Step,Channel  # v1.00
+from _web.timeline_editor import GotoActivation,TimelineEditor,Pattern,Step,Channel  # v1.00
 from _web.web_timeline import TimelineView  # v1.00
 from _web.timeline_bridge import read_pattern,write_pattern  # v1.00
 from headless import headless_zugziel as data  # v1.00
@@ -81,5 +82,15 @@ class UndoRegressionTests(unittest.IsolatedAsyncioTestCase):  # v1.00
             e.changed(lambda event:e.set_step(0,0,'0'))(None)  # v1.00
             self.assertFalse(e.set_duration_input(0,'nonsense'))  # v1.00
         await drain();self.assertEqual(len(e.editor_history.undo_stack),before)  # v1.00
+
+    async def test_goto_targets_need_one_undo_per_edit(self):  # v1.01
+        steps=[Step(duration='100 ms',goto='S',values=['0']),Step(goto='SP',values=['0']),Step(goto='G1',values=['0'])]
+        with self.client:
+            e=TimelineEditor(Pattern(name='GOTO',channels=1,goto_mode=GotoActivation.BUTTONS,steps=steps),on_change=Mock())
+        await drain()
+        with self.client:e.insert_column(1)
+        await drain();self.assertEqual(len(e.editor_history.undo_stack),1)
+        with self.client:e.undo_edit()
+        await drain();self.assertEqual(len(e.pattern.steps),3)
 
 if __name__=='__main__':unittest.main()  # v1.00

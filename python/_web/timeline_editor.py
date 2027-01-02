@@ -1,11 +1,12 @@
-# Datei-Version: 1.18 (2027-01-02) - timeline_editor.py
+# Datei-Version: 1.19 (2027-01-02) - timeline_editor.py
 # Name: timeline_editor.py
 # Path: _web/timeline_editor.py
-# Version: 1.18
+# Version: 1.19
 # Last Update: 2027-01-02
 # Author: Michael (raily74), moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.19  2027-01-02  Goto: kein zusätzlicher Schritt beim Rückgängigmachen, wenn nur die Kennung eines Sprungziels neu ist. Zeilen mit '# v1.19'
 #   1.18 2027-01-02 Issues 537-8.4 und 530 R2-1.9: Jede echte Eingabe rückgängig machen; Einstellkarten beim Wiederherstellen synchron neu aufbauen.
 #   1.17  2026-12-31  Meldung, wenn ein Zellbereich zu groß ist. Zeilen mit '# v1.17'
 #   1.16 2026-12-30 Eigene Inhalts-, Zeit- und Tabellenfunktionen mit den Zeit- und Goto-Korrekturen aus main zusammenführen.
@@ -35,10 +36,9 @@
 #   1.09 2026-12-11 moosbewohner: Verkürzte erste LED-Gruppe bei Start Grün/Blau; gemischte Darstellung per Kontextmenü und Ausnahmesymbole.
 #   1.08 2026-12-10 moosbewohner: Codeanzeige nach dem Speichern einer Checkbox-/Feldänderung erneut aktualisieren.
 #   1.08 2026-12-10 moosbewohner: Rote Syntaxrahmen um gültige #-Platzhalter nur in der Codeanzeige entfernen. Enter schließt die Eingabe des Makronamens ab. Excel-Hinweis aus der sichtbaren Goto-Byte-Angabe entfernen. Michael (raily74), moosbewohner: Flash-Bedarf aus Beitrag 1.29 integrieren; Excel-Summe, Einzelanteile, separate Goto-Bytes, Warnung ab 2000 Bytes. 10 px Abstand zwischen Startpunkt-Checkboxen und Abschaltzeit; mehrzeilige Beschriftungen berücksichtigen. Einstellkarten und Eingabefelder kompakt begrenzen, einschließlich Goto. Nur Ergebniskopf kurz, aufgeklappter Code volle Breite und ein Kopierknopf. Zusätzliches Rohtextfeld Zähler-Flags ausblenden; Checkboxen und importierte Flags erhalten. Editor-Titel entfernen, kompakte Ergebniszeile mit Einstellungsumschalter daneben. Unterzeilen bündig zu 25-px-Datenzeilen, fortlaufende Kanalnummern neben LED-Nummer. Gemeinsame Sprungziele mit einer Pfeilspitze, kurze Rückläufe innen. Rote Sprunglinien mit Startpunkt, gerundeten Ecken und getrennten Höhen/Anschlüssen. v38-Aktivierungsbedienung, Zeitangaben und Übergabevorschau integriert; Studio-Anbindung erhalten. Goto-Sprünge als gebogene SVG-Verbindungen zu ihren P-Zielen. Originale Goto-Dialoge und Spezialmodule über den Host erreichbar. LED-Nummer mit Unterkanälen 1/2/3 und gemeinsamem Farbmenü. Fortlaufende Zeilennummern ohne Farbkanalzusätze, LED Nr. und Trennlinien bleiben. Separate RGB-Vorschau mit Standardfarben und geordneter Ansichtsumschaltung. Gemeinsame RGB-Grafik innerhalb angezeigter LED-Dreiergruppen ausrichten. Goto-Flags/Timeout, kombinierte Markierungen und Fehlerprüfung. Goto-Nummerierung überschreibt nicht mehr die Ergebnis-Aktualisierung. Gruppierte RGB-Nummern als LED Nr. beschriften. Nummerierungsgruppen immer ab erster Zeile, Startkanal dreht nur R/G/B. LED-Nummer einmal je RGB-Gruppe, Farbkanäle und Gruppentrenner. Vorgegebene Menüfarben und schwarze Rahmen nur um Farbfelder. Vier direkte Bezeichnungsfarben mit Speicherung und Rückgängig.
-#   1.07 2026-12-06 moosbewohner: RGB/HSV-Umschaltung speichert und aktualisiert die Tabelle nacheinander.
 STEP_HEADER_COLORS = ('#FFE054', '#EF8733', '#EA3323', '#EA337F', '#EA33F7', '#7626F5', '#0000F5', '#377EF7', '#75FBFD', '#75FB8E', '#64D940', '#A1FC4E')  # v1.11
 
-from dataclasses import dataclass, field  # v1.00
+from dataclasses import dataclass, field, replace  # v1.00  # v1.19
 import asyncio  # v1.13
 import html  # v1.15
 import json  # v1.13
@@ -267,6 +267,14 @@ EDITOR_CSS += """
 @media(max-width:480px){.tl-goto-options .q-item{grid-template-columns:110px minmax(0,1fr);column-gap:8px}}
 """  # v1.13
 
+def same_pattern(first,second):  # v1.19
+    """Gleicher Inhalt? Die Kennung der Sprungziele zählt nicht, sie entsteht erst beim Sichern für Rückgängig."""
+    if first==second:return True
+    if len(first.steps)!=len(second.steps):return False
+    plain=[replace(pattern,steps=[replace(step,target_id=None) for step in pattern.steps]) for pattern in (first,second)]
+    return plain[0]==plain[1]
+
+
 class TimelineEditor(TimelineCellMenuMixin):  # v1.02
 
 #     def __init__(self, pattern=None, on_change=None, result_provider=None, picture_renderer=None):  # v1.08  # v1.08 (entfallen)
@@ -303,9 +311,9 @@ class TimelineEditor(TimelineCellMenuMixin):  # v1.02
         history=getattr(self,'editor_history',None)  # v1.18
         if history is None:return  # v1.18
         previous=getattr(self,'_history_snapshot',None)  # v1.18
-        changed=previous is not None and previous.pattern!=self.pattern  # v1.18
+        changed=previous is not None and not same_pattern(previous.pattern,self.pattern)  # v1.18  # v1.19
         if changed:  # v1.18
-            if not history.undo_stack or history.undo_stack[-1].pattern!=previous.pattern:history.checkpoint(previous)  # v1.18
+            if not history.undo_stack or not same_pattern(history.undo_stack[-1].pattern,previous.pattern):history.checkpoint(previous)  # v1.18  # v1.19
             else:history.redo_stack.clear()  # v1.18
         if previous is None or changed:self._history_snapshot=EditorSnapshot(pattern=deepcopy(self.pattern))  # v1.18: Historie darf keine Goto-IDs im Modell erzeugen.
         if changed:self.history_controls.refresh()  # v1.18

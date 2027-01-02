@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2027-01-02) - test_connection_transport_choice.py
+# Datei-Version: 1.01 (2027-01-02) - test_connection_transport_choice.py
 # Name:           test_connection_transport_choice.py
 # Path:           test_connection_transport_choice.py
-# Version:        1.00
+# Version:        1.01
 # Last Update:    2027-01-02
 # Author:         moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.01  2027-01-02  Das alte Passwort des Geräts überschreibt nicht das Passwort des Blatts, ein fehlendes wird gespeichert.
 #   1.00  2027-01-02  Issue 603: USB/WLAN wechseln, Abbruch, Upload-Sperre und gespeicherte Wahl prüfen.
 import atexit  # v1.00
 import asyncio  # v1.00
@@ -148,6 +149,22 @@ class ConnectionChoiceTests(unittest.TestCase):  # v1.00
         asyncio.run(self.con.connect_arduino('wlan'))  # v1.00
         self.assertEqual(self.events, [])  # v1.00
         self.assertEqual(self.sheet.esp32_wlan['transport'], 'usb')  # v1.00
+
+    def test_old_device_password_is_not_stored(self):  # v1.01
+        self.auth.side_effect = None
+        self.auth.return_value = 'altes-passwort'
+        self.ctrl.connect_esp32 = lambda host, password: (self.events.append(password), setattr(self, 'open', True))
+        with patch.object(OTA, 'save_settings') as save:
+            asyncio.run(self.con.connect_arduino('wlan'))
+        self.assertEqual(self.events, ['disconnect', 'altes-passwort'])
+        save.assert_not_called()
+
+    def test_missing_password_is_stored(self):  # v1.01
+        with patch.object(OTA, '_read_store', return_value={}), patch.object(OTA, 'save_settings') as save, \
+                patch.object(CON.web_esp32_ota, 'ask_password', AsyncMock(return_value='pw')):
+            asyncio.run(self.con.connect_arduino('wlan'))
+        self.assertEqual(save.call_args.args[0]['password'], 'pw')
+        self.assertEqual(self.events, ['disconnect', 'wlan'])
 
     def test_second_click_during_password_check_does_not_disconnect(self):  # v1.00
         async def auth(*args):  # v1.00

@@ -1,12 +1,13 @@
-# Datei-Version: 1.10 (2027-01-02) - connection.py
+# Datei-Version: 1.11 (2027-01-02) - connection.py
 # ----------------------------------------------------------------------------------------------
 # Name:           connection.py
 # Path:           _web/main/connection.py
-# Version:        1.10
+# Version:        1.11
 # Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.11  2027-01-02  Beim Verbinden über WLAN nur ein fehlendes OTA-Passwort speichern. Das abgefragte alte Passwort des Geräts überschreibt nicht mehr das Passwort des Blatts. Zeilen mit '# v1.11'
 #   1.10  2027-01-02  Issue 603: USB/WLAN direkt im Kopfmenü wechseln; letzte erfolgreiche Wahl wie bisher gemeinsam für Verbindung und Upload merken. Zeilen mit # v1.10.
 #   1.09  2026-12-27  Nach dem angebotenen Update des rechten Arduino wird gleich das Programm der LichtMaschine übertragen Den rechten Arduino prüft nur das bediente Browserfenster, mit dessen Blatt; 'ignoriert' wird nur nach dem Klick auf Ignorieren gespeichert.
 #   1.08  2026-12-26  Nach der ersten Verbindung mit dem Nano die Firmware des rechten Arduino prüfen und das Aktualisieren anbieten (check_right_arduino); Version in der Verbindungsanzeige. Nach einem Wechsel des Protokolls neu prüfen, bei CAN nicht; 'Ignorieren' wird sofort gespeichert. Zeilen mit '# v1.04'
@@ -317,6 +318,7 @@ class Connection:
         if transport not in ("usb", "wlan"):  # v1.10
             return  # v1.10
         host, password = "", settings["password"]  # v1.10
+        missing_password = ""  # v1.11
         if transport == "wlan":  # v1.10
             host = web_esp32_ota.target_address(settings)  # v1.10
             if not wlan or not (settings["wifi"] and settings["ota"] and host):  # v1.10
@@ -326,6 +328,7 @@ class Connection:
                 password = await web_esp32_ota.ask_password(allow_no_ota=False)  # v1.10
                 if not password:  # v1.10
                     return  # v1.10
+                missing_password = password  # v1.11
             if not self.wlan_connected_to(host):  # v1.10
                 password = await web_esp32_ota.device_password(host, password)  # v1.10
                 if password is None:  # v1.10
@@ -341,8 +344,10 @@ class Connection:
         def connect():  # v1.10
             if upload_running() or self.page.state["ws"] is not sheet:  # v1.10
                 return  # v1.10
-            if transport == "wlan" and password != settings["password"]:  # v1.10
-                headless_esp32_ota.save_settings(dict(headless_esp32_ota.load_settings(sheet), password=password), sheet)  # v1.10
+            # if transport == "wlan" and password != settings["password"]:  # v1.10  # v1.11 (entfallen)
+                # headless_esp32_ota.save_settings(dict(headless_esp32_ota.load_settings(sheet), password=password), sheet)  # v1.10  # v1.11 (entfallen)
+            if missing_password:  # v1.11: nicht das alte Passwort des Geräts (device_password), sonst geht ein neu eingetragenes verloren
+                headless_esp32_ota.save_settings(dict(headless_esp32_ota.load_settings(sheet), password=missing_password), sheet)  # v1.11
             if self.page.ctrl.is_connection_open():  # v1.10
                 self.page.ctrl.disconnect()  # v1.10
             if transport == "wlan":  # v1.10

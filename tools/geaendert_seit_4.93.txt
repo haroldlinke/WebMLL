@@ -778,3 +778,11 @@ python/test_codeql_737.py
 python/test_servo_anim_dm.py
 python/test_write_timeout_z21.py
 python/libraries/MobaLedLib/src/Keys_4017.h
+python/test_connection_transport_choice.py
+python/test_goto_export_cancel.py
+python/test_multiplexer_editor_properties.py
+python/test_multiplexer_storage_fixes.py
+python/test_timeline_excel_description.py
+python/test_timeline_mux_original.py
+python/test_timeline_undo_edits.py
+python/test_zugziel_import_credentials.py

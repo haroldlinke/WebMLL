@@ -1,12 +1,13 @@
-# Datei-Version: 7.44 (2027-01-02) - webmobaledlib.py
+# Datei-Version: 7.45 (2027-01-02) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        7.44
+# Version:        7.45
 # Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   7.45  2027-01-02  Version 7.45: Im Pfeilmenü der Verbindung zwischen USB und WLAN wechseln (Pull Request 607, Issue 603). Korrekturen in Timeline Editor, Multiplexer und Zugzielanzeiger (Pull Request 608). Zeilen mit '# v7.45'
 #   7.44  2027-01-02  Version 7.44: Vor dem Übersetzen eine vermischte FastLED im Build-Ordner erkennen und neu laden lassen. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.44'
 #   7.43  2027-01-02  Version 7.43: DM Servo Einstellungen bei allen Anwendern einmalig ausschalten. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.43'
 #   7.42  2027-01-02  Version 7.42: Servo Einstellungen senden vor jeder Servo-Auswahl den Wert 0 (Pull Request 601, Issue 600), Tastermatrix am Pico mit mehr als 100 Kanälen (Pull Request 602). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.42'
@@ -36,7 +37,6 @@
 #   7.18  2026-12-30  Version 7.18: MLL_BROWSER wirkt auch unter Windows (zum Beispiel für eine Edge-App). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.18'
 #   7.17  2026-12-30  Version 7.17: Leicht zu behebende Issues aus dem Code-Review vom 29.12. (506 bis 539). Druckansicht begrenzt die Zeilenbereiche. Zeilen mit '# v7.17'
 #   7.16  2026-12-30  Version 7.16: Pull Requests 502 bis 505, 540 bis 551 und 553 (Jueff). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.16'
-#   7.15  2026-12-30  Version 7.15: Update Testversion nimmt auch Änderungs-ZIPs an. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.15'
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -144,7 +144,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "_web/main/app_install.py": "1.00",  # v7.28
     "_web/main/columns.py": "1.00",
     "_web/main/commands.py": "1.02",
-    "_web/main/connection.py": "1.09",
+    "_web/main/connection.py": "1.11",  # v7.45
     "_web/main/dcc_buttons.py": "1.02",
     "_web/main/editing.py": "1.05",  # v7.31
     "_web/main/graphics.py": "1.03",
@@ -188,7 +188,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "_web/mll_js/space_key.js": "1.00",
     "_web/mll_servocurve.js": "1.03",
     "_web/mll_tabs.js": "1.00",
-    "_web/multiplexer_app.py": "1.02",
+    "_web/multiplexer_app.py": "1.03",  # v7.45
     "_web/timeline2/__init__.py": "1.00",
     "_web/timeline2/pattern_timeline_editor_gui_v37.py": "1.02",  # v7.17
     "_web/timeline2/timeline_columns_v36.py": "1.00",
@@ -199,7 +199,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "_web/timeline_cells.py": "1.03",
     "_web/timeline_color_dialog.py": "1.00",
     "_web/timeline_columns.py": "1.00",
-    "_web/timeline_editor.py": "1.17",  # v7.29
+    "_web/timeline_editor.py": "1.19",  # v7.45
     "_web/timeline_history.py": "1.00",
     "_web/timeline_modules.py": "1.00",
     "_web/timeline_pictures.py": "1.02",  # v7.29
@@ -258,14 +258,14 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "_web/web_startpage.py": "1.26",  # v7.33
     "_web/web_table_sync.py": "1.14",
     "_web/web_tabs.py": "1.54",
-    "_web/web_timeline.py": "1.22",  # v7.29
+    "_web/web_timeline.py": "1.23",  # v7.45
     "_web/web_timeline2.py": "1.02",
     "_web/web_toolbar.py": "1.06",
     "_web/web_update.py": "1.22",  # v7.17
     "_web/web_usb_list.py": "1.05",  # v7.17
     "_web/web_viewswitch.py": "1.03",
     "_web/web_z21.py": "1.10",  # v7.41
-    "_web/web_zugziel.py": "1.03",  # v7.17
+    "_web/web_zugziel.py": "1.04",  # v7.45
     "_web/web_zugziel_messages.py": "1.00",
     "_web/web_zugziel_tools.py": "1.01",
     "arbeitsbereich.py": "1.01",
@@ -278,7 +278,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "headless/headless_certs.py": "1.00",  # v7.25
     "headless/headless_controller.py": "1.03",
     "headless/headless_dyn_config.py": "1.24",  # v7.41
-    "headless/headless_esp32_ota.py": "1.38",  # v7.44
+    "headless/headless_esp32_ota.py": "1.39",  # v7.45
     "headless/headless_extensions.py": "1.07",  # v7.17
     "headless/headless_firmware_dl.py": "1.01",
     "headless/headless_firmware_identity.py": "1.05",  # v7.16
@@ -294,7 +294,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "headless/headless_multiplexer.py": "1.01",  # v7.23
     "headless/headless_page.py": "1.00",
     "headless/headless_pattern_test.py": "1.01",
-    "headless/headless_pattgen.py": "1.29",  # v7.20
+    "headless/headless_pattgen.py": "1.30",  # v7.45
     "headless/headless_pico.py": "1.14",  # v7.16
     "headless/headless_pico_reset.py": "1.01",  # v7.16
     "headless/headless_pio.py": "1.03",  # v7.44
@@ -331,7 +331,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "mlpyproggen/DefaultConstants.py": "1.03",  # v7.40
     "mlpyproggen/Pattern_Generator.py": "1.02",
     "mlpyproggen/Prog_Generator.py": "1.19",
-    "multiplexer_core.py": "1.01",
+    "multiplexer_core.py": "1.02",  # v7.45
     "multiplexer_parallel.py": "1.00",
     "pattern_timebase.py": "1.00",
     "pattgen/D00_Forms.py": "1.00",
@@ -341,7 +341,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "pattgen/M06_Goto_Graph.py": "1.01",  # v7.17
     "pattgen/M07_Save_Sheet_Data.py": "1.00",
     "pattgen/M08_Load_Sheet_Data.py": "1.04",  # v7.17
-    "pattgen/M13_Goto_Act.py": "1.02",  # v7.17
+    "pattgen/M13_Goto_Act.py": "1.03",  # v7.45
     "pattgen/M14_Select_GotoAct.py": "1.00",
     "pattgen/M17_Import_a_Dec_Macro.py": "1.04",  # v7.17
     "pattgen/M55_PWM_Data_Send.py": "1.02",
@@ -1024,7 +1024,8 @@ def shapes_report(ws) -> str:  # v1.51
 # VERSION = "7.41 (2027-01-02)"  # v7.41  # v7.42 (entfallen)
 # VERSION = "7.42 (2027-01-02)"  # v7.42  # v7.43 (entfallen)
 # VERSION = "7.43 (2027-01-02)"  # v7.43  # v7.44 (entfallen)
-VERSION = "7.44 (2027-01-02)"  # v7.44
+# VERSION = "7.44 (2027-01-02)"  # v7.44  # v7.45 (entfallen)
+VERSION = "7.45 (2027-01-02)"  # v7.45
 # VERSION = "7.34 (2026-12-31)"  # v7.34
 # VERSION = "7.33 (2026-12-31)"  # v7.33
 # VERSION = "7.32 (2026-12-31)"  # v7.32

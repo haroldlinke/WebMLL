@@ -37,6 +37,7 @@
 #   1.18  2026-11-01  Beschreibung: das laengste Textfeld msoTextBox0 (die formatierte Ueberschrift zaehlt nicht), das Format (fetter Anfang) bleibt, solange der Anfang des Textes gleich ist
 #   1.19  2026-11-01  eine einzeilige Ueberschrift mit Farbe ist nie die Beschreibung
 #   1.20  2026-11-01  Format {Attrib}: die zweite Zahl ist das ENDE (nicht die Laenge), das Format bleibt bei gleichem Anfang des Textes
+# ----------------------------------------------------------------------------------------------
 """Seite Pattern Generator: baut die Arbeitsmappe "PatternWorkbook" des Patterngenerators.
 
 Die Beschreibung der Arbeitsmappe kommt aus Pattern_Generator.build_workbook_dict, der Zugriff auf die Einstellungen aus headless_page.py.
