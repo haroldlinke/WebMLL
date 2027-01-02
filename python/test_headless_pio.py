@@ -1,12 +1,13 @@
-# Datei-Version: 1.00 (2026-12-28) - test_headless_pio.py
+# Datei-Version: 1.01 (2027-01-02) - test_headless_pio.py
 # ----------------------------------------------------------------------------------------------
 # Name:           test_headless_pio.py
 # Path:           test_headless_pio.py
-# Version:        1.00
-# Last Update:    2026-12-28
+# Version:        1.01
+# Last Update:    2027-01-02
 # Author:         Harold Linke
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.01  2027-01-02  Vermischte FastLED-Kopie im Build-Ordner (remove_mixed_fastled). Klasse MixedFastLEDTests
 #   1.00  2026-12-28  Neu: PlatformIO finden und aufrufen an einer Stelle (Issue 65, Schritt 2)
 # ----------------------------------------------------------------------------------------------
 import os
@@ -141,6 +142,49 @@ class SourceTests(unittest.TestCase):
         for name in ("headless/headless_zugziel.py", "headless/headless_esp32_ota.py", "headless/headless_app_controller.py", "proggen/M39_Simulator.py"):
             code = "\n".join(line for line in (ROOT / name).read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#"))
             self.assertIsNone(re.search(r"which\(['\"](pio|platformio)|['\"]penv['\"]|PLATFORMIO_CORE_DIR", code), name)
+
+
+class MixedFastLEDTests(Base):  # v1.01
+    def library(self, name, extra=0, version=None):
+        folder = self.home / ".pio/libdeps/esp32" / name
+        for number in range(PIO.FASTLED_SRC_FILES + extra):
+            touch(folder / "src/fl" / ("%d.h" % number))
+        touch(folder / "src/.DS_Store")
+        (folder / "library.json").write_text('{"version": "%s"}' % (version or PIO.FASTLED_VERSION))
+        return folder
+
+    def test_only_mixed_copies_are_removed(self):
+        clean, mixed, partial = self.library("FastLED"), self.library("FastLED@3.9.13", extra=5), self.library("FastLED@b", extra=-1)
+        other = self.library("FastLED@3.10.10", extra=9, version="3.10.10")
+        with self.assertLogs("headless.headless_pio", "WARNING"):
+            removed = PIO.remove_mixed_fastled(self.home)
+        self.assertEqual(sorted(removed), sorted([str(mixed), str(partial)]))
+        self.assertTrue(clean.exists() and other.exists())
+        self.assertFalse(mixed.exists() or partial.exists())
+        self.assertEqual(PIO.remove_mixed_fastled(self.home), [])
+
+    def test_missing_folder_and_broken_json(self):
+        self.assertEqual(PIO.remove_mixed_fastled(self.home), [])
+        folder = self.library("FastLED", extra=5)
+        (folder / "library.json").write_text("{")
+        self.assertEqual(PIO.remove_mixed_fastled(self.home), [])
+
+    def test_locked_copy_is_reported(self):
+        folder = self.library("FastLED", extra=5)
+        with mock.patch.object(PIO.shutil, "rmtree"), self.assertLogs("headless.headless_pio", "WARNING") as log:
+            self.assertEqual(PIO.remove_mixed_fastled(self.home), [])
+        self.assertIn(str(folder), log.output[0])
+
+    def test_version_matches_platformio_ini(self):
+        """Wer FastLED anhebt, muss auch die Zahl der Dateien anpassen"""
+        code = (ROOT / "proggen/M08_ARDUINO.py").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r"^    VBFiles.*fastled/FastLED@=([\d.]+)", code, re.M)), {PIO.FASTLED_VERSION})
+        public = (ROOT / "proggen/M02_Public.py").read_text(encoding="utf-8")
+        self.assertIn("FASTLED_VERSION_ESP32S3 = '%s'" % PIO.FASTLED_VERSION, public)
+
+    def test_both_builds_check(self):
+        for name in ("proggen/M08_ARDUINO.py", "headless/headless_esp32_ota.py"):
+            self.assertIn("headless_pio.remove_mixed_fastled(", (ROOT / name).read_text(encoding="utf-8"), name)
 
 
 if __name__ == "__main__":

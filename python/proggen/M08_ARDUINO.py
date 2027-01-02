@@ -1,12 +1,13 @@
-# Datei-Version: 1.95 (2027-01-01) - M08_ARDUINO.py
+# Datei-Version: 1.96 (2027-01-02) - M08_ARDUINO.py
 # ----------------------------------------------------------------------------------------------
 # Name:           M08_ARDUINO.py
 # Path:           proggen/M08_ARDUINO.py
-# Version:        1.95
-# Last Update:    2027-01-01
+# Version:        1.96
+# Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.96  2027-01-02  Vor dem Übersetzen eine vermischte FastLED-Kopie im Build-Ordner löschen, PlatformIO lädt sie neu. Zeilen mit '# v1.96'
 #   1.95  2027-01-01  Scheitert die Prüfung vor dem Hochladen an einem Fehler des Geräts oder seines Treibers oder an fehlenden Rechten, nennt die Meldung das statt eines anderen Programms. Zeilen mit '# v1.95'
 #   1.94  2026-12-30  Compile_and_Upload_Prog_to_Arduino in Teilfunktionen je Ablaufschritt aufgeteilt, Verhalten unverändert; nicht benutzte Variable TextColor entfallen. Zeilen mit '# v1.94'
 #   1.93  2026-12-30  Issue 538: Plattformen für Nano und Pico und EspSoftwareSerial mit fester Version. Zeilen mit '# v1.93'
@@ -38,7 +39,6 @@
 #   1.70  2026-12-27  Issue 332: Hochladen der Konfiguration zum WLAN-Pico entfernt
 #   1.69  2026-12-27  Issue 331: Schreibfehler in einer Fehlermeldung. Zeile mit '# v1.69'
 #   1.68  2026-12-26  Issue 328: Anschlussliste aus headless_ports; ob am Anschluss ein ESP32 steckt, entscheiden die Regeln der Geräteerkennung (Device_Type_Of_Port) statt des Textes 'Silicon Labs CP210x'. Zeilen mit '# v1.68'
-#   1.67  2026-12-25  Pico: der USB-Treiber (WinUSB) wird nur noch beim Hochladen für einen Pico geprüft, nicht mehr beim Schreiben der platformio.ini für Nano oder ESP32. Zeilen mit '# v1.67'
 # ----------------------------------------------------------------------------------------------
 # -*- coding: utf-8 -*-
 #
@@ -977,6 +977,10 @@ def __Create_PIO_Build(fp, Environment, ResultName, ComPort, SrcDir, track_proje
     VBFiles.openFile(fp2, SrcDir + '..//platformio.ini', 'w')  # v1.07
     if track_project:
         PIO_Projects.add(os.path.abspath(os.path.join(SrcDir, '..')))                    # fuer PIO_Cache_Plan: dort liegt .pio   # v1.07
+        try:  # v1.96
+            headless_pio.remove_mixed_fastled(os.path.abspath(os.path.join(SrcDir, '..')))  # v1.96
+        except OSError:  # v1.96
+            logging.getLogger(__name__).debug("remove_mixed_fastled fehlgeschlagen", exc_info=True)  # v1.96
     #Open Replace(SrcDir, "\LEDs_AutoProg\", "\platformio.inx") For Output As #fp2
     VBFiles.writeText(fp2, '; Created by '+ PG.ThisWorkbook.Name, '\n')
     VBFiles.writeText(fp2, '[platformio]', '\n')
