@@ -1,5 +1,5 @@
 ====== MobaLedLib Studio – Programm Einstellungen ======
-//Seitenstand 1.34 (2027-01-01), gilt für Version 7.39//
+//Seitenstand 1.35 (2027-01-02), gilt für Version 7.45//
 
 Im Menü **Einstellungen** (seit 4.51, vorher der Reiter **Programm Einstellungen**) passt du das Programm an dich an: die **Sprache**, die **Schriftgröße**, die **Darstellung** und einiges mehr. Die Einstellungen werden **gespeichert**, wenn du auf **Geänderte Einstellungen übernehmen** (bzw. **Speichern**) klickst, und gelten danach für das Programm auf diesem Rechner. Einige wirken **sofort**, andere erst nach einem **Neustart** des Programms. Das steht bei der jeweiligen Einstellung als Hinweis, wenn du mit der Maus darauf zeigst.
 
@@ -79,7 +79,7 @@ Tabellen von einem anderen Rechner im Heimnetz holen oder eigene Tabellen freige
 Hier steht alles andere. Normalerweise brauchst du nichts davon.
 
 ^ Einstellung ^ Bedeutung ^
-| **DM Servo Einstellungen anzeigen** | Zeigt den Reiter [[anleitungen:mobaledlibstudio:wz_dmservo|DM Servo Einstellungen]] und in der [[anleitungen:mobaledlibstudio:servo_animation|Servo Animation]] den Servotyp **Servo DM**. |
+| **DM Servo Einstellungen anzeigen** | Zeigt den Reiter [[anleitungen:mobaledlibstudio:wz_dmservo|DM Servo Einstellungen]] und in der [[anleitungen:mobaledlibstudio:servo_animation|Servo Animation]] den Servotyp **Servo DM**. Ab Werk aus. Das Update auf 7.43 oder neuer schaltet den Haken einmal aus. Benutzt du Direct-Mode-Servos, schalte ihn danach wieder ein. |
 | **Z21 Simulator anzeigen** | Zeigt den Reiter [[anleitungen:mobaledlibstudio:wz_z21|Z21 Simulator]]. |
 | **Zugzielanzeiger anzeigen** (seit 6.47, Vorgabe aus) | Zeigt den Reiter **Zugzielanzeiger** rechts neben Serial Monitor. Siehe [[anleitungen:mobaledlibstudio:werkzeuge#zugzielanzeiger_seit_647|Zugzielanzeiger]]. Auch über das Menü **Werkzeuge**. |
 | **Sicherungsverteiler PRO anzeigen** (seit 6.60, Vorgabe aus) | Zeigt den Reiter **Sicherungsverteiler PRO** (Strommessung mit Display auf einem Arduino Nano). Siehe [[anleitungen:mobaledlibstudio:werkzeuge#sicherungsverteiler_pro_seit_660|Sicherungsverteiler PRO]]. |

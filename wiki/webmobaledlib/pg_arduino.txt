@@ -1,5 +1,5 @@
 ====== MobaLedLib Studio – Verbinden und Übertragen ======
-//Seitenstand 1.36 (2026-12-30), gilt für Version 7.16//
+//Seitenstand 1.37 (2027-01-02), gilt für Version 7.45//
 
 Wenn deine Tabelle fertig ist, überträgst du sie auf die **LichtMaschine**. Auf dieser Seite steht, wie du die LichtMaschine **einstellst**, **verbindest**, das Programm **überträgst** und was bei Problemen hilft.
 
@@ -29,15 +29,15 @@ Das Fenster **ARDUINO-IDE Einstellungen** (Werkzeuge → Wartung) hat damit **ni
 
 **Wichtig:** **Mit LichtMaschine verbinden** funktioniert **nur**, wenn auf der LichtMaschine **schon ein MobaLedLib-Programm** läuft. Bei **neuen** Boards klappt das **nicht**: Stelle erst Board und Anschluss ein (siehe oben) und **übertrage** das Programm (siehe unten). Danach lässt sich die LichtMaschine verbinden.
 
-  - Klicke oben rechts auf **Mit LichtMaschine verbinden**. Der Pfeil neben dem Knopf enthält auch den Eintrag **Verbinden**.
+  - Klicke oben rechts auf **Mit LichtMaschine verbinden**. Bei einem ESP32 mit WLAN benutzt der Knopf den zuletzt gewählten Weg (USB oder WLAN). Seit **7.45** wechselst du ihn über den Pfeil neben dem Knopf.
   - Das Programm sucht die LichtMaschine. Der Knopf wird **grün** und heißt **Mit LichtMaschine verbunden**. Direkt daneben steht der **Verbindungsstatus** mit dem Anschluss (zum Beispiel //COM5// unter Windows oder //ttyUSB0// unter Linux). Meldungen des Programms stehen seit 4.74 in der Menüzeile neben „Zwischengespeichert“; die Knöpfe oben rechts springen dabei nicht mehr.
   - Seit 6.30 dauert das Verbinden meist **unter einer Sekunde** (im Protokoll steht „Startmeldung erhalten nach … s“), das **Trennen** etwa 0,2 Sekunden. Das Programm sendet passend zum **tatsächlich verbundenen Gerät** (Nano Zeichen für Zeichen, ESP32 und Pico ganze Zeilen). Passt das Gerät nicht zur LichtMaschine im Blatt, erscheint ein **gelber Hinweis** „Verbunden ist ein …, das Blatt ist aber für … eingestellt“: Stelle dann in den **Hardware Optionen** das richtige Gerät ein.
 
 {{:bilder:anleitungen:mobaledlibstudio:pg_09_verbinden.png?500|Oben rechts: der Status und der Knopf Mit LichtMaschine verbinden}}
 
-Der Pfeil neben dem Knopf hat außerdem **Verbindung trennen** (löst die Verbindung), **Neu verbinden**, **Board wechseln …** (öffnet die Optionen) und **Alle LED aus** (schaltet alle LEDs der Kette aus). Beim **Trennen** bleibt die Anlage unverändert (die LEDs leuchten weiter, wie die LichtMaschine sie zuletzt gesetzt hat). Willst du, dass beim Trennen alle LEDs ausgehen, setze im Menü **Einstellungen, Allgemein** den Haken **Beim Trennen alle LEDs ausschalten** (seit 4.50). Ein Menü **LichtMaschine** gibt es seit Version 4.51 nicht mehr.
+Der Pfeil neben dem Knopf hat **Trennen** (löst die Verbindung), **Neu verbinden**, **Gerät wechseln …** (öffnet die Optionen) und **Alle LED aus** (schaltet alle LEDs der Kette aus). Beim **Trennen** bleibt die Anlage unverändert (die LEDs leuchten weiter, wie die LichtMaschine sie zuletzt gesetzt hat). Willst du, dass beim Trennen alle LEDs ausgehen, setze im Menü **Einstellungen, Allgemein** den Haken **Beim Trennen alle LEDs ausschalten** (seit 4.50). Ein Menü **LichtMaschine** gibt es seit Version 4.51 nicht mehr.
 
-Neben dem Knopf **Mit LichtMaschine verbinden** steht ein **Pfeil**. Er öffnet ein kleines Menü mit **Verbinden**, **Verbindung trennen**, **Neu verbinden**, **Board wechseln …** und **Alle LED aus**.
+Neben dem Knopf **Mit LichtMaschine verbinden** steht ein **Pfeil**. Er öffnet ein kleines Menü mit **Über WLAN verbinden** oder **Über USB verbinden** (seit 7.45, immer der andere Weg, WLAN nur beim ESP32), **Trennen**, **Neu verbinden**, **Gerät wechseln …** und **Alle LED aus**.
 
 ==== Automatisch verbinden (seit 4.14) ====
 

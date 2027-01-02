@@ -1,4 +1,4 @@
-Datei-Version: 1.356 (2027-01-02) - HOC_intern.md
+Datei-Version: 1.357 (2027-01-02) - HOC_intern.md
 Stand: Version 7.45
 
 # webMobaLedLib: History of Change (intern, ausführlich)
@@ -43,6 +43,17 @@ Pfade beziehen sich auf den Ordner `python`.
 | `test_multiplexer_editor.py`, `test_timeline_description_editor.py` | 1.01 | angepasst |
 | `install/BETATEST_Checkliste.md` | 5.34 | Punkte 894 bis 903 |
 | `webmobaledlib.py` | 7.45 | Menüeintrag, VERSION, REQUIRED_FILES |
+
+**Test-Release V4.1.0-7.45 (2027-01-02, „Neues testrelease bauen“ von Harold).** Neuntes Test-Release, enthält 7.37 bis 7.45. Kein neuer Programmcode. Harold hat geprüft: den Wechsel USB/WLAN mit einem ESP32 (7.45) und Kompilieren und Hochladen auf den ESP32 über USB (7.43, nach „PlatformIO-Zwischenspeicher löschen“).
+
+**Prüfung des Pakets.** Gesamtlauf: alle 251 Testdateien bestanden (deutsche Sprache des Systems). Firmware-Build-Test im Container: 17 von 17 Varianten übersetzt (Nano, Pico, ESP32, ESP32-S3). Das ZIP ist unter Linux wie in `zip_erstellen.bat` gebaut und mit `release_tools.py check` gegen das veröffentlichte 7.36 geprüft. Mit dem Update-Code der alten Version eingespielt auf 7.36 (15 Löschungen, ohne Rückfrage), 7.27 und V4.0.1 (259 Löschungen, mit Rückfrage), dazu beide Änderungs-ZIPs auf 7.36 und 7.27, jeweils danach die Prüfliste ohne Abweichung. Die Warnung „15 Dateien des vorherigen Releases fehlen“ in `zip_erstellen.bat` ist richtig: Es sind `LEDs_AutoConfig/` und `SoundProcessorPro.h` (entfallen mit 7.29, lagen noch im veröffentlichten 7.36).
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `install/BETATEST_Checkliste.md` | 5.35 | Punkte 894 bis 896 geprüft, Punkt 904 |
+| `install/ANLEITUNG_Installation.md` | 7.45 | nur Stand |
+| Wiki `pg_arduino`, `ota`, `wz_programm_einstellungen` | 1.37, 1.18, 1.35 | USB/WLAN wechseln, Einträge des Pfeilmenüs, DM Servo nach dem Update aus |
+| Wiki `seiten_update` | 1.68 | Stand 7.45, Test-Release |
 
 ## 7.44 (2027-01-02): Vermischte FastLED im Build-Ordner
 

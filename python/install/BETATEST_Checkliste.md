@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 5.34 (2027-01-02), gilt für Version 7.45*
+*Datei-Version: 5.35 (2027-01-02), gilt für Version 7.45*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -999,9 +999,9 @@ Rückmeldungen an den Entwickler (Kontakt siehe GitHub-Seite des Projekts: <http
 891. **Große Tastermatrix am Pico (7.42, zu prüfen):** Pico mit 4017-Tastermatrix und mehr als 100 Zählerkanälen: Die Firmware läuft normal, und alle Taster werden erkannt.
 892. **DM Servos nach dem Update (7.43, zu prüfen):** War **DM Servo Einstellungen anzeigen** eingeschaltet, ist es nach dem Update aus, der Reiter fehlt. Die Option wieder einschalten, speichern und das Programm neu starten: Sie bleibt an.
 893. **Vermischte FastLED (7.44, zu prüfen):** Nach einem Hochladen auf den ESP32 im Programmordner unter `.pio/libdeps/esp32/FastLED/src` eine zusätzliche leere Datei `test.h` anlegen und noch einmal vollständig hochladen: Das Hochladen gelingt, im Protokoll steht „FastLED im Build-Ordner war vermischt“, und die Datei ist weg.
-894. **Von USB zu WLAN wechseln (7.45, zu prüfen):** Einen für WLAN eingerichteten ESP32 per USB verbinden. Im Pfeilmenü neben **Mit LichtMaschine verbinden** steht **Über WLAN verbinden**. Anklicken: Die Verbindung wechselt, danach steht dort **Über USB verbinden**. Auch zurück wechseln.
-895. **Gemerkter Weg (7.45, zu prüfen):** Nach dem Wechsel trennen und mit dem normalen Knopf verbinden: Es gilt der zuletzt erfolgreiche Weg, auch nach Speichern und Neustart und beim Hochladen.
-896. **Wechsel abbrechen (7.45, zu prüfen):** In den **Hardware Optionen** ein neues OTA-Passwort eintragen, ohne zu übertragen, und **Über WLAN verbinden** wählen: Das Programm fragt nach dem alten Passwort. **Abbrechen** lässt die USB-Verbindung offen. Mit dem alten Passwort wird verbunden, in den Hardware Optionen steht weiter das neue.
+894. **Von USB zu WLAN wechseln (7.45, von Harold am 2027-01-02 geprüft, sonst zu prüfen):** Einen für WLAN eingerichteten ESP32 per USB verbinden. Im Pfeilmenü neben **Mit LichtMaschine verbinden** steht **Über WLAN verbinden**. Anklicken: Die Verbindung wechselt, danach steht dort **Über USB verbinden**. Auch zurück wechseln.
+895. **Gemerkter Weg (7.45, von Harold am 2027-01-02 geprüft, sonst zu prüfen):** Nach dem Wechsel trennen und mit dem normalen Knopf verbinden: Es gilt der zuletzt erfolgreiche Weg, auch nach Speichern und Neustart und beim Hochladen.
+896. **Wechsel abbrechen (7.45, von Harold am 2027-01-02 geprüft, sonst zu prüfen):** In den **Hardware Optionen** ein neues OTA-Passwort eintragen, ohne zu übertragen, und **Über WLAN verbinden** wählen: Das Programm fragt nach dem alten Passwort. **Abbrechen** lässt die USB-Verbindung offen. Mit dem alten Passwort wird verbunden, in den Hardware Optionen steht weiter das neue.
 897. **Bahnhof laden (7.45, zu prüfen):** Im Zugzielanzeiger einen ohne Zugangsdaten exportierten Bahnhof laden: Die eigenen WLAN- und OTA-Daten bleiben erhalten.
 898. **Goto-Auswahl abbrechen (7.45, zu prüfen):** Ein Muster mit Startpunkten, aber ohne Aktivierung übertragen und die Auswahl der Aktivierung abbrechen: Das Fenster öffnet sich nicht noch einmal.
 899. **Beschreibung für Excel (7.45, zu prüfen):** Ein Muster mit formatierter Beschreibung in beiden Dateiformaten exportieren: Im Format für Excel steht lesbarer Text ohne HTML-Tags, im Studio-Format bleibt die Formatierung beim Laden erhalten.
@@ -1009,3 +1009,4 @@ Rückmeldungen an den Entwickler (Kontakt siehe GitHub-Seite des Projekts: <http
 901. **Multiplexer überschreiben (7.45, zu prüfen):** Eine Gruppe in den Namen eines anderen gespeicherten Multiplexers umbenennen und **Speichern** oder **An Studio senden** wählen: Es erscheint eine Rückfrage, **Abbrechen** lässt den anderen unverändert.
 902. **Timeline im Multiplexer (7.45, zu prüfen):** Ein Muster mit einem Kanal, einem Bit und sieben Spalten an den Multiplexer übergeben: Es sind sieben Schritte, nicht acht.
 903. **Rückgängig im Timeline Editor (7.45, zu prüfen):** Mehrere Werte tippen, Name, Helligkeit und Kanalzahl ändern, dann schrittweise **Rückgängig** und **Wiederholen**: Tabelle, Einstellfelder und Ergebnis zeigen immer denselben Stand.
+904. **Update auf das neunte Test-Release (7.45, zu prüfen):** Raspberry Pi, Windows, Linux und Mac: Hilfe → Update Testversion, `test_V4.1.0-7.45` auswählen, danach das Programm neu starten. Die eigenen Tabellen und Einstellungen sind noch da, oben steht keine rote Meldung.

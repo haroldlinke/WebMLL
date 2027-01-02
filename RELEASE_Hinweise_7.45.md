@@ -1,17 +1,34 @@
-Datei-Version: 1.55 (2027-01-01) - RELEASE_Hinweise_7.36.md
-Gilt für MobaLedLib Studio 7.36 (Test-Release V4.1.0)
+Datei-Version: 1.56 (2027-01-02) - RELEASE_Hinweise_7.45.md
+Gilt für MobaLedLib Studio 7.45 (Test-Release V4.1.0)
 
-# MobaLedLib Studio 7.36 (Test-Release V4.1.0)
+# MobaLedLib Studio 7.45 (Test-Release V4.1.0)
 
-Anhänge dieses Releases: `webmobaledlib.zip` (Programm, mit `zip_erstellen.bat` Version 1.13 gebaut, `ROOT_IN_ZIP=0`), `START_HIER.md` (erste Schritte), `ANLEITUNG_Installation.pdf` (Anleitung, Version 7.36) und `BETATEST_Checkliste.pdf` (Checkliste für Betatester, Version 5.26).
-Installation: siehe `START_HIER.md` und den Schnellstart der Anleitung. Aktualisieren: Menü **Hilfe → Update Testversion ...** und `test_V4.1.0-7.36` auswählen (das normale Update bietet Test-Releases nicht an), danach das Programm **neu starten** und die Seite mit Strg+F5 neu laden.
+Anhänge dieses Releases: `webmobaledlib.zip` (Programm, mit `zip_erstellen.bat` Version 1.13 gebaut, `ROOT_IN_ZIP=0`), `START_HIER.md` (erste Schritte), `ANLEITUNG_Installation.pdf` (Anleitung, Version 7.45) und `BETATEST_Checkliste.pdf` (Checkliste für Betatester, Version 5.35).
+Installation: siehe `START_HIER.md` und den Schnellstart der Anleitung. Aktualisieren: Menü **Hilfe → Update Testversion ...** und `test_V4.1.0-7.45` auswählen (das normale Update bietet Test-Releases nicht an), danach das Programm **neu starten** und die Seite mit Strg+F5 neu laden.
 
 ## Wichtig beim Aktualisieren
 
 - **Nach dem Update das Programm neu starten** und die Seite neu laden. Oben darf keine rote Meldung stehen.
 - **Neues Programmsymbol (4.10):** Für die Verknüpfung auf dem Desktop den Installer noch einmal ausführen.
 
-## Neu seit Version 6.61 (bis 7.36)
+## Neu seit Version 6.61 (bis 7.45)
+
+**Neu seit 7.36 (7.37 bis 7.45), neuntes Test-Release V4.1.0:**
+- **Firmware:** Beim nächsten „Setup übertragen“ übertragen ESP32 und Pico einmal das ganze Programm, weil die Bibliothek geändert ist. Nötig ist das neue Übertragen nur beim Pico mit sehr großer Tastermatrix. Wer von 7.27 oder früher kommt, überträgt auf alle Geräte neu und beachtet auch die Hinweise unter „Neu seit 7.27“, „Neu seit 7.19“ und „Neu seit 7.02“.
+- **DM Servos einmal ausgeschaltet (7.39, 7.40 und 7.43):** Direct-Mode-Servos werden nicht mehr offiziell unterstützt. Das Update schaltet „DM Servo Einstellungen anzeigen“ bei allen einmal aus. Wer sie benutzt, schaltet die Option in den Programm Einstellungen wieder ein, danach bleibt sie an. Vorhandene Zeilen mit Servo DM bleiben unverändert.
+- **Umfang:** Gegenüber dem achten Test-Release (7.36) sind im Programmordner 11 Dateien neu (alles Tests) und 36 geändert. 15 schon mit 7.29 entfallene Dateien, die im Paket 7.36 noch lagen, löscht das Update. Von V4.0.1 aus löscht das Update weiter über 200 Dateien des alten Programms und fragt vorher nach (siehe „Neu seit 7.02“).
+- **USB oder WLAN im Verbindungsmenü (7.45, Issue 603):** Beim ESP32 mit WLAN wechselt der Pfeil neben „Mit LichtMaschine verbinden“ direkt zwischen USB und WLAN. Der zuletzt erfolgreiche Weg gilt auch für das Hochladen.
+- **Übertragen mit Z21 Simulator (7.41):** Die Konfiguration lässt sich über USB auch übertragen, während ein Steuerprogramm Rückmeldungen abfragt. Bisher kam unter Windows „Write timeout“.
+- **Hochladen (7.44):** Liegen im Build-Ordner Dateien zweier Versionen der Bibliothek FastLED, erkennt das Programm das und lädt sie neu. Vorher scheiterte das Hochladen mit vielen Kompilerfehlern.
+- **CH340-Treiber unter Windows (7.38):** Lässt sich ein Nano wegen eines zu neuen Treibers nicht ansprechen, nennt die Meldung jetzt den Treiber und die Abhilfe statt eines anderen Programms.
+- **Servo Einstellungen (7.42, Issue 600):** Vor jeder Servo-Auswahl sendet das Programm den Wert 0. Damit können neue Servo-Module ein Heartbeat-Signal nicht mehr mit einem Befehl verwechseln.
+- **Animationen (7.40):** In Servo Animation und LED Farb-Animation ist der „Kurvenverlauf“ wieder zu sehen, und das Fenster lässt sich verschieben.
+- **Timeline Editor und Multiplexer (7.45):** Rückgängig berücksichtigt auch getippte Werte und stellt die Einstellfelder mit zurück. Gespeicherte Multiplexer behalten Reiterfarbe und Sichtbarkeit, vor dem Überschreiben eines anderen Multiplexers fragt das Programm. Muster kommen mit derselben Kodierung im Multiplexer an wie im Blatt.
+- **Export und Zugzielanzeiger (7.45, Issues 590 und 591):** Die Auswahl der Goto-Aktivierung lässt sich beim Export abbrechen. Beschreibungen stehen im Export für Excel ohne HTML-Tags. Beim Laden eines Bahnhofs bleiben die eigenen WLAN- und OTA-Zugangsdaten erhalten.
+- **Sicherheit (7.37):** Über eine präparierte Mappe konnten angemeldete Benutzer fremde Dateien des Rechners lesen. Jetzt werden nur noch Bilder angezeigt.
+- **Pico (7.42):** Bei sehr großen Tastermatrizen (mehr als 100 Zählerkanäle) läuft die Abfrage mit 1 ms statt ununterbrochen.
+- **Geprüft:** Von Harold: der Wechsel zwischen USB und WLAN mit einem ESP32 (7.45) sowie Kompilieren und Hochladen auf den ESP32 über USB (7.43). Die Firmware lässt sich für Nano, Pico, ESP32 und ESP32-S3 übersetzen (17 von 17 Varianten). Die übrigen Änderungen sind nur mit automatischen Tests geprüft. Noch zu prüfen: Übertragen mit Z21-Rückmeldung unter Windows, CH340-Treiber, Servo Einstellungen mit einem Servo-Modul, große Tastermatrix am Pico, der Simulator ohne g++, die Korrekturen im Timeline Editor und Multiplexer (Checkliste, Punkte zu 7.37 bis 7.45) und die offenen Punkte zu 7.20 bis 7.36.
+- Die Änderungen in 7.42 stammen von Jürgen (Jueff), die in 7.45 von moosbewohner.
 
 **Neu seit 7.27 (7.28 bis 7.36), achtes Test-Release V4.1.0:**
 - **Sicherheitslücke geschlossen (7.35):** In den Zwischenständen 7.28 bis 7.34 ließen sich über die Adresse der App-Symbole fremde Dateien des Rechners lesen. In keinem veröffentlichten Release war die Lücke enthalten. Wer einen dieser Stände aus GitHub (`main`) oder als Änderungs-ZIP benutzt, aktualisiert bitte auf 7.36.
@@ -129,6 +146,8 @@ Installation: siehe `START_HIER.md` und den Schnellstart der Anleitung. Aktualis
 - **Timeline Editor (6.65):** Beim Export verschwindet das Hinweisband der Zeilenauswahl nach „Abbrechen“.
 - **Python:** Python 3.10 wird in V4.1.0 weiter unterstützt. Eine spätere Version wird Python 3.11 oder neuer brauchen.
 - **Version der Bibliothek:** Die Bibliothek MobaLedLib bleibt bei 3.6.0, deshalb steht im Programm und in der Startmeldung der LichtMaschine weiter 3.6.0.
+
+Ältere Änderungen: siehe HOC_Anwender.md.
 
 Ältere Änderungen: siehe HOC_Anwender.md.
 
