@@ -1,5 +1,5 @@
 # MobaLedLib Studio – Checkliste für Betatester
-*Datei-Version: 5.31 (2027-01-02), gilt für Version 7.42*
+*Datei-Version: 5.32 (2027-01-02), gilt für Version 7.43*
 
 Danke, dass du die Web-Version testest. Ziel: **Installationsprobleme auf verschiedenen Systemen** und **Probleme der Oberfläche bei verschiedenen Arbeitsweisen** früh finden.
 Es genügt, wenn du das testest, was zu deinem System und deiner Arbeitsweise passt. Jede Rückmeldung hilft, auch „alles funktioniert“.
@@ -993,7 +993,8 @@ Rückmeldungen an den Entwickler (Kontakt siehe GitHub-Seite des Projekts: <http
 885. **Vorhandene Zeile mit Servo DM (7.39, zu prüfen):** Bei ausgeschalteter Option eine Zeile öffnen, die Servo DM benutzt: Der Servotyp steht weiter auf **Servo DM**, und nach OK ist die Zeile unverändert.
 886. **Servo Animation mit Servo DM (7.39, zu prüfen):** Die Option einschalten, speichern und eine neue Servo Animation öffnen: **Servo DM** steht wieder in der Liste.
 887. **Kurve in den Animationen (7.40, zu prüfen):** **Servo Animation** und **LED Farb-Animation** öffnen: Die Grafik **Kurvenverlauf** ist sofort zu sehen, beim Kurventyp **Individuell** lassen sich die Punkte ziehen, und das Fenster lässt sich am Titel verschieben.
-888. **Vorgabe der DM Servos (7.40, zu prüfen):** Neue Installation mit leerem Datenordner: **DM Servo Einstellungen anzeigen** ist aus, der Reiter fehlt. Nach dem Update einer vorhandenen Installation steht die Option wie vorher.
+888. **Vorgabe der DM Servos (7.40, zu prüfen):** Neue Installation mit leerem Datenordner: **DM Servo Einstellungen anzeigen** ist aus, der Reiter fehlt.
 889. **Übertragen mit Z21-Rückmeldung (7.41, zu prüfen):** Windows, ESP32 oder Pico an USB: Den **Z21 Simulator** starten und ein Steuerprogramm mit Rückmeldung (R-Bus) verbinden. In der Tabelle etwas ändern und **Setup übertragen**: Die Konfiguration wird ohne „Write timeout“ übertragen, danach kommen die Rückmeldungen wieder an.
 890. **Servo Einstellungen mit Servo-Modul (7.42, zu prüfen):** Servo-Modul anschließen, in **Servo Einstellungen** LED Nummer und Anschluss wählen und den Regler auf 210 stellen. Danach den Anschluss wechseln und **Servo Konfigurieren** drücken: Der Servo wackelt zur Erkennung, Minimal- und Maximalposition lassen sich wie bisher einstellen und speichern. Auch **Servo zurücksetzen** prüfen, möglichst mit alter und neuer Firmware des Servo-Moduls.
 891. **Große Tastermatrix am Pico (7.42, zu prüfen):** Pico mit 4017-Tastermatrix und mehr als 100 Zählerkanälen: Die Firmware läuft normal, und alle Taster werden erkannt.
+892. **DM Servos nach dem Update (7.43, zu prüfen):** War **DM Servo Einstellungen anzeigen** eingeschaltet, ist es nach dem Update aus, der Reiter fehlt. Die Option wieder einschalten, speichern und das Programm neu starten: Sie bleibt an.

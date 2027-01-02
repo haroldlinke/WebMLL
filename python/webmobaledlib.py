@@ -1,12 +1,13 @@
-# Datei-Version: 7.42 (2027-01-02) - webmobaledlib.py
+# Datei-Version: 7.43 (2027-01-02) - webmobaledlib.py
 # ----------------------------------------------------------------------------------------------
 # Name:           webmobaledlib.py
 # Path:           webmobaledlib.py
-# Version:        7.42
+# Version:        7.43
 # Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   7.43  2027-01-02  Version 7.43: DM Servo Einstellungen bei allen Anwendern einmalig ausschalten. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.43'
 #   7.42  2027-01-02  Version 7.42: Servo Einstellungen senden vor jeder Servo-Auswahl den Wert 0 (Pull Request 601, Issue 600), Tastermatrix am Pico mit mehr als 100 Kanälen (Pull Request 602). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.42'
 #   7.41  2027-01-02  Version 7.41: 'Write timeout' beim Übertragen der Konfiguration, wenn die Z21-Rückmeldung läuft. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.41'
 #   7.40  2027-01-01  Version 7.40: Kurve in Servo Animation und LED Farb-Animation auch mit NiceGUI 4, DM Servo Einstellungen bei neuen Installationen aus. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.40'
@@ -36,7 +37,6 @@
 #   7.16  2026-12-30  Version 7.16: Pull Requests 502 bis 505, 540 bis 551 und 553 (Jueff). Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.16'
 #   7.15  2026-12-30  Version 7.15: Update Testversion nimmt auch Änderungs-ZIPs an. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.15'
 #   7.14  2026-12-29  Version 7.14: LichtMaschine Pro an USB unter Linux (Raspberry Pi) verbinden. Nur VERSION und REQUIRED_FILES. Zeilen mit '# v7.14'
-#   7.13  2026-12-29  Version 7.13: Issues 330, 479, 480, 487 und 490. WLAN des ESP32 lesen, Partitionstabelle mit übertragen, fehlende Rechte am Anschluss melden, Störbytes beim Empfang. Zeilen mit '# v7.13'
 # ----------------------------------------------------------------------------------------------
 """Web-Oberflaeche (NiceGUI) fuer den Programmgenerator.
 
@@ -274,7 +274,7 @@ REQUIRED_FILES = {  # v1.75  # v7.04: je Datei genau ein Eintrag, alphabetisch (
     "ExcelAPI/P01_Worksheetcalc.py": "1.01",
     "ExcelAPI/XLA_Application.py": "1.39",  # v7.17
     "fast_paths.py": "1.03",  # v7.31
-    "headless/headless_app_controller.py": "1.17",  # v7.23
+    "headless/headless_app_controller.py": "1.18",  # v7.43
     "headless/headless_certs.py": "1.00",  # v7.25
     "headless/headless_controller.py": "1.03",
     "headless/headless_dyn_config.py": "1.24",  # v7.41
@@ -1022,7 +1022,8 @@ def shapes_report(ws) -> str:  # v1.51
 # VERSION = "7.39 (2027-01-01)"  # v7.39  # v7.40 (entfallen)
 # VERSION = "7.40 (2027-01-01)"  # v7.40  # v7.41 (entfallen)
 # VERSION = "7.41 (2027-01-02)"  # v7.41  # v7.42 (entfallen)
-VERSION = "7.42 (2027-01-02)"  # v7.42
+# VERSION = "7.42 (2027-01-02)"  # v7.42  # v7.43 (entfallen)
+VERSION = "7.43 (2027-01-02)"  # v7.43
 # VERSION = "7.34 (2026-12-31)"  # v7.34
 # VERSION = "7.33 (2026-12-31)"  # v7.33
 # VERSION = "7.32 (2026-12-31)"  # v7.32

@@ -1,12 +1,13 @@
-# Datei-Version: 1.01 (2027-01-01) - test_servo_anim_dm.py
+# Datei-Version: 1.02 (2027-01-02) - test_servo_anim_dm.py
 # ----------------------------------------------------------------------------------------------
 # Name:           test_servo_anim_dm.py
 # Path:           test_servo_anim_dm.py
-# Version:        1.01
-# Last Update:    2027-01-01
+# Version:        1.02
+# Last Update:    2027-01-02
 # Author:         Harold Linke
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.02  2027-01-02  Option beim ersten Start einmalig aus, danach gilt die Wahl des Anwenders (Version 7.43)
 #   1.01  2027-01-01  Vorgabe der Option bei neuer und vorhandener Installation, Kennungen der Elemente mit NiceGUI 3 und 4 (Version 7.40)
 #   1.00  2027-01-01  Neu: Servotyp 'Servo DM' der Servo Animation nur mit der Option 'DM Servo Einstellungen anzeigen' (Version 7.39)
 # ----------------------------------------------------------------------------------------------
@@ -27,6 +28,7 @@ sys.path.insert(0, HERE)
 import headless.headless_servoanim as SM  # noqa: E402
 from _web import web_i18n  # noqa: E402
 from _web.forms import servo_anim as FA  # noqa: E402
+from headless.headless_app_controller import HeadlessAppController  # noqa: E402
 from mlpyproggen import DefaultConstants as DC  # noqa: E402
 from mlpyproggen.configfile import ConfigFile  # noqa: E402
 
@@ -93,6 +95,42 @@ class DefaultTest(unittest.TestCase):
         self.assertEqual(self.value(None), 0)
         self.assertEqual(self.value({"ShowProgramGenerator": 1}), 1)
         self.assertEqual(self.value({"ShowProgramGenerator": 0}), 0)
+
+
+class SwitchOffOnceTest(unittest.TestCase):
+    """Jeder Start legt das Programm mit demselben Einstellungsordner neu an"""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = tmp.name
+        self.file = os.path.join(self.folder, os.path.basename(DC.CONFIG_FILENAME))
+
+    def start(self):
+        return HeadlessAppController(mainfile_dir=HERE, data_dir=self.folder, settings_dir=self.folder)
+
+    def write(self, data):
+        with open(self.file, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+
+    def test_old_settings(self):
+        self.write({"ShowProgramGenerator": 1, "languagename": "Dansk"})
+        self.assertFalse(FA.show_dm_servo(self.start()))
+        with open(self.file, encoding="utf-8") as fh:
+            saved = json.load(fh)
+        self.assertEqual((saved["ShowProgramGenerator"], saved["languagename"]), (0, "Dansk"))
+        ctrl = self.start()                               # jetzt bewusst einschalten
+        self.assertFalse(FA.show_dm_servo(ctrl))
+        ctrl.setConfigDataDict({"ShowProgramGenerator": 1})
+        ctrl.SaveConfigData()
+        self.assertTrue(FA.show_dm_servo(self.start()))
+
+    def test_new_installation(self):
+        ctrl = self.start()
+        self.assertFalse(FA.show_dm_servo(ctrl))
+        self.assertFalse(os.path.exists(self.file))
+        ctrl.setConfigDataDict({"ShowProgramGenerator": 1})
+        ctrl.SaveConfigData()
+        self.assertTrue(FA.show_dm_servo(self.start()))
 
 
 class ElementIdTest(unittest.TestCase):
