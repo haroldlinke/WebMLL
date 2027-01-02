@@ -1,12 +1,13 @@
-# Datei-Version: 1.29 (2026-12-30) - headless_pattgen.py
+# Datei-Version: 1.30 (2027-01-02) - headless_pattgen.py
 # ----------------------------------------------------------------------------------------------
 # Name:           headless_pattgen.py
 # Path:           headless/headless_pattgen.py
-# Version:        1.29
-# Last Update:    2026-12-30
+# Version:        1.30
+# Last Update: 2027-01-02
 # Author:         Harold Linke, moosbewohner, Jürgen Winkler
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.30 2027-01-02 Issue 532 R2-3.16: HTML-Beschreibungen nur für den alten Excel-Export in lesbaren Text umwandeln.
 #   1.29  2026-12-30  Issue 519: Speichern ändert die Kanalzahl nicht mehr, sondern meldet Werte in weiteren Kanälen (channel_count_warnings, save_warnings). Zeilen mit '# v1.29'
 #   1.28 2026-12-25 moosbewohner: Nach Timeline-Änderungen die Kompatibilitätsgrafik erst beim Öffnen der alten Tabellenansicht aktualisieren.
 #   1.27  2026-12-24  Version 6.65 (Issue 241, Schritt C): Fenster des Patterngenerators nach _web/forms/ (pattern_select, pattern_params, status_msg) verschoben
@@ -36,8 +37,6 @@
 #   1.18  2026-11-01  Beschreibung: das laengste Textfeld msoTextBox0 (die formatierte Ueberschrift zaehlt nicht), das Format (fetter Anfang) bleibt, solange der Anfang des Textes gleich ist
 #   1.19  2026-11-01  eine einzeilige Ueberschrift mit Farbe ist nie die Beschreibung
 #   1.20  2026-11-01  Format {Attrib}: die zweite Zahl ist das ENDE (nicht die Laenge), das Format bleibt bei gleichem Anfang des Textes
-#   1.21  2026-11-14  RGB-Modus je Blatt aus PCF-Dateien merken, set_led_color, set_step_color, PCF-ZIP mit Bildern (Beitrag des Fork-Entwicklers)
-# ----------------------------------------------------------------------------------------------
 """Seite Pattern Generator: baut die Arbeitsmappe "PatternWorkbook" des Patterngenerators.
 
 Die Beschreibung der Arbeitsmappe kommt aus Pattern_Generator.build_workbook_dict, der Zugriff auf die Einstellungen aus headless_page.py.
@@ -200,11 +199,28 @@ def channel_count_warnings(lines):  # v1.29
                name=sheet['name'],anzahl=sheet['set'],letzter=sheet['last']) for sheet in found if sheet['set'] is not None and sheet['last']>sheet['set']]  # v1.29
 
 
+def excel_description_text(text):  # v1.30
+    from html.parser import HTMLParser  # v1.30
+    text = str(text)  # v1.30
+    if not re.search(r'</?(?:div|p|br|b|strong|i|em|u|s|strike|ul|ol|li|span|font|h[1-6]|blockquote|a|pre|code|sub|sup)(?:\s|/?>)',text,re.I):return text  # v1.30
+    class PlainText(HTMLParser):  # v1.30
+        def __init__(self):  # v1.30
+            super().__init__(convert_charrefs=True);self.parts=[]  # v1.30
+        def handle_starttag(self,tag,attrs):  # v1.30
+            if tag in ('br','p','div','li','ul','ol','h1','h2','h3','blockquote'):self.parts.append('\n')  # v1.30
+            if tag=='li':self.parts.append('- ')  # v1.30
+        def handle_endtag(self,tag):  # v1.30
+            if tag in ('p','div','li','ul','ol','h1','h2','h3','blockquote'):self.parts.append('\n')  # v1.30
+        def handle_data(self,data):self.parts.append(data)  # v1.30
+    parser=PlainText();parser.feed(text);parser.close()  # v1.30
+    return re.sub(r'\n[ \t]*\n+', '\n', ''.join(parser.parts)).strip()  # v1.30
+
+
 def excel_pcf_lines(lines):  # v1.23
     """Original-VBA liest pro Dateizeile einen Datensatz; Textumbrüche sind |."""  # v1.23
     result=list(lines)  # v1.23
     for box in reversed(parse_text_boxes(result)):  # v1.23
-        text=box['text'].replace('\r\n','\n').replace('\r','\n').replace('\n','|')  # v1.23
+        text=excel_description_text(box['text']).replace('\r\n','\n').replace('\r','\n').replace('\n','|')  # v1.30
         if box['attrib'] is not None:text+='{Attrib}'+box['attrib']  # v1.23
         result[box['start']:box['end']]=[chr(M01.pcfSep).join((box['head'],box['geo'],text))]  # v1.23
     return result  # v1.23

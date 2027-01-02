@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-17) - test_multiplexer_editor.py
+# Datei-Version: 1.01 (2027-01-02) - test_multiplexer_editor.py
 # Name: test_multiplexer_editor.py
 # Path: test_multiplexer_editor.py
-# Version: 1.00
-# Last Update: 2026-12-17
+# Version: 1.01
+# Last Update: 2027-01-02
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01 2027-01-02 Originale Blattberechnung für die Timeline-Auswahl statt einer zweiten Kodierung prüfen.
 #   1.00 2026-12-17 Multiplexer-Editor, originale Makroanbindung und zugehörige Prüfungen.
 import copy  # v1.00
 import re  # v1.00
@@ -46,24 +47,25 @@ class EditorTests(unittest.TestCase):  # v1.00
         with self.assertRaises(ValidationError):  # v1.00
             editor.read_upload('test.MLL_pcf', b'', multiplexer_only=True)  # v1.00
 
-    def test_sheet_selection_compiles_current_settings_instead_of_stale_goto_code(self):  # v1.00
-        from contextlib import nullcontext  # v1.00
-        from _web.web_timeline import TimelineView  # v1.00
-        from _web.timeline_editor import Pattern, Step, GotoActivation  # v1.00
-        from multiplexer_core import parse_pattern  # v1.00
-        model = Pattern(channels=3, bits=4, steps=[Step(duration='500', goto='E', values=['x','0','0']), Step(goto='S', values=['0','x','0']), Step(goto='E', values=['0','0','0'])])  # v1.00
-        sheet = SimpleNamespace(Name='Main')  # v1.00
-        view = SimpleNamespace(editor=None, ws=sheet, timeline_names=lambda:['Main'], visible_names=lambda:['Main'], page=SimpleNamespace(activated=nullcontext,find_sheet=lambda name:sheet,use=Mock()))  # v1.00
-        with patch('_web.web_timeline.read_pattern', return_value=model):  # v1.00
-            code = list(TimelineView.mux_sheets(view))[0][2]  # v1.00
-            view.page.use.assert_called_with(sheet)  # v1.00
-            self.assertNotIn('SI_LocalVar', code)  # v1.00
-            self.assertEqual(parse_pattern(code).channels, 3)  # v1.00
-            self.assertEqual(len(parse_pattern(code).values), 2)  # v1.00
-            model.steps[0].goto, model.steps[1].goto = 'E', 'S'  # v1.00
-            model.goto_mode = GotoActivation.BUTTONS  # v1.00
-            with self.assertRaises(ValidationError):  # v1.00
-                parse_pattern(list(TimelineView.mux_sheets(view))[0][2])  # v1.00
+    def test_sheet_selection_compiles_current_settings_instead_of_stale_goto_code(self):  # v1.01
+        from contextlib import nullcontext  # v1.01
+        from _web.web_timeline import TimelineView  # v1.01
+        from _web.timeline_editor import Pattern,Step,GotoActivation  # v1.01
+        from ExcelAPI import XLA_Application as X02  # v1.01
+        from multiplexer_core import parse_pattern  # v1.01
+        model=Pattern(channels=3,bits=8,steps=[Step(duration='500 ms',goto='E',values=['x','0','0']),Step(goto='S',values=['0','x','0'])])  # v1.01
+        cell=SimpleNamespace(Value='STALE');sheet=SimpleNamespace(Name='Main',Cells=lambda row,col:cell)  # v1.01
+        view=SimpleNamespace(editor=None,ws=sheet,timeline_names=lambda:['Main'],visible_names=lambda:['Main'],page=SimpleNamespace(activated=nullcontext,find_sheet=lambda name:sheet,use=Mock()))  # v1.01
+        expected='PatternT1(0,28,SI_1,3,0,255,0,PM_NORMAL,500 ms,255,0,0,0,255,0)'  # v1.01
+        def calculate(ws,cell=None):sheet.Cells(20,5).Value=expected  # v1.01
+        with patch('_web.web_timeline.read_pattern',return_value=model),patch.object(X02,'Application',SimpleNamespace(EnableEvents=True)),patch.object(X02,'CRange',return_value='TARGET'),patch('ExcelAPI.P01_Worksheetcalc.Calc_Worksheet',side_effect=calculate) as calc:  # v1.01
+            code=list(TimelineView.mux_sheets(view))[0][2]  # v1.01
+            calc.assert_called_once();view.page.use.assert_called_with(sheet)  # v1.01
+            self.assertEqual(code,expected)  # v1.01
+            self.assertEqual(parse_pattern(code).channels,3);self.assertEqual(len(parse_pattern(code).values),2)  # v1.01
+            model.goto_mode=GotoActivation.BUTTONS  # v1.01
+            expected='PatternT1(0,60,SI_LocalVar,3,0,255,0,PM_NORMAL,500 ms,255,0,0,0,255,0,63)'  # v1.01
+            with self.assertRaises(ValidationError):parse_pattern(list(TimelineView.mux_sheets(view))[0][2])  # v1.01
 
     def test_changed_group_is_restored_without_pressing_save(self):  # v1.00
         from headless import headless_multiplexer as store  # v1.00

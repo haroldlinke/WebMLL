@@ -1,11 +1,12 @@
-# Datei-Version: 1.01 (2026-12-26) - multiplexer_core.py
+# Datei-Version: 1.02 (2027-01-02) - multiplexer_core.py
 # Name: multiplexer_core.py
 # Path: multiplexer_core.py
-# Version: 1.01
-# Last Update: 2026-12-26
+# Version: 1.02
+# Last Update: 2027-01-02
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.02 2027-01-02 Issue 532 R2-3.17: Reiterfarbe und Sichtbarkeit auch nach INI-Rundlauf mit Kleinschreibung laden.
 #   1.01 2026-12-26 moosbewohner: PF_SLOW mit Faktor 16 einschließlich numerischer Flags; geteilte Zeiten vor der Skalierung nicht runden.
 #   1.00 2026-12-17 Multiplexer-Editor, originale Makroanbindung und zugehörige Prüfungen.
 from __future__ import annotations  # v1.00
@@ -286,6 +287,9 @@ def read_ini(data):  # v1.00
         group = Group(name=section, description=get('Description'),
                       leds=integer(get('Number_Of_LEDs', '4'), 'LED-Anzahl', 1, 255),
                       led_type=get('LED_Type').strip(), extra=dict(parser[section]))  # v1.00
+        for canonical in ('Editor_TabColor','Editor_Hidden'):  # v1.02
+            match=next((key for key in group.extra if key.casefold()==canonical.casefold()),None)  # v1.02
+            if match is not None and match!=canonical:group.extra[canonical]=group.extra.pop(match)  # v1.02
         mask = integer(get('Preview_Selected', '255'), 'Optionsauswahl', 0, 255)  # v1.00
         for i in range(8):  # v1.00
             name, code = get(f'Option {i+1} Name'), get(f'Option {i+1} Pattern')  # v1.00

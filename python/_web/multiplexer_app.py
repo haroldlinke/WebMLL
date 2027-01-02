@@ -1,11 +1,12 @@
-# Datei-Version: 1.02 (2026-12-28) - multiplexer_app.py
+# Datei-Version: 1.03 (2027-01-02) - multiplexer_app.py
 # Name: multiplexer_app.py
 # Path: _web/multiplexer_app.py
-# Version: 1.02
-# Last Update: 2026-12-28
+# Version: 1.03
+# Last Update: 2027-01-02
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.03 2027-01-02 Issue 532 R2-3.10: Namen erst nach Eingabeende validieren; fremde gespeicherte Gruppen nur nach Bestätigung überschreiben.
 #   1.02  2026-12-28  Issue 450: Meldung zur Bibliothek wird übersetzt. Zeilen mit '# v1.02'
 #   1.01 2026-12-26 moosbewohner: Gemeinsame Ladeanzeige für Werkzeuge und Import; Dateiauswertung ohne blockierte Oberfläche.
 #   1.00 2026-12-17 Multiplexer-Editor, originale Makroanbindung und zugehörige Prüfungen.
@@ -148,19 +149,15 @@ class Editor:  # v1.00
             ui.notify(tr(str(e)), type='negative', timeout=7000)  # v1.00
             return None  # v1.00
 
-    def changed(self, attr, value):  # v1.00
+    def changed(self, attr, value):  # v1.03
+        if attr=='name':return self.commit_group_name(self.group,value)  # v1.03
         self.stop()  # v1.00
-        if attr == 'name' and self.group.name in getattr(self, 'registry_edit', set()):  # v1.00
-            self.registry_edit.discard(self.group.name)  # v1.00
-            self.registry_edit.add(value)  # v1.00
         setattr(self.group, attr, value)  # v1.00
         self.dirty = True  # v1.00
         self.persist_working_state()  # v1.00
         self.status.set_text(tr('Ungespeicherte Änderungen'))  # v1.00
         self.result.refresh()  # v1.00
-        if attr == 'name':  # v1.00
-            self.group_tabs[self.index].set_text(value.removeprefix('Multiplexer_'))  # v1.00
-        if attr in ('led_type', 'leds'):  # v1.00  # v1.00
+        if attr in ('led_type', 'leds'):  # v1.00
             self.preview.refresh()  # v1.00
 
     def number(self, attr, event):  # v1.00
@@ -186,7 +183,8 @@ class Editor:  # v1.00
     def name_input(self, value, on_change=None):  # v1.00
         field = ui.input(tr('Multiplexer-Name'), value=value.removeprefix('Multiplexer_')).props('prefix=Multiplexer_ outlined dense').classes('w-full')  # v1.00
         if on_change is not None:  # v1.00
-            field.on_value_change(lambda event: on_change(multiplexer_name(event.value)))  # v1.00
+            field.on('blur',lambda: on_change(multiplexer_name(field.value)))  # v1.03
+            field.on('keydown.enter',lambda: on_change(multiplexer_name(field.value)))  # v1.03
         return field  # v1.00
 
     def tool(self, text, image, callback):  # v1.00
@@ -230,7 +228,7 @@ class Editor:  # v1.00
             with ui.element('div').classes('settings'):  # v1.00
                 with ui.column().classes('cardx'):  # v1.00
                     ui.label(tr('Bezeichnung')).classes('heading')  # v1.00
-                    self.name_input(g.name, lambda value: self.changed('name', value))  # v1.00
+                    self.name_field=self.name_input(g.name,lambda value:self.commit_group_name(g,value))  # v1.03
                     ui.input(tr('Beschreibung'), value=g.description,
                              on_change=lambda e: self.changed('description', e.value or '')).props('outlined dense').classes('w-full')  # v1.00
                 with ui.column().classes('cardx'):  # v1.00
@@ -377,11 +375,13 @@ class Editor:  # v1.00
         if duplicate:  # v1.00
             copied = copy.deepcopy(group)  # v1.00
             copied.name = name  # v1.00
+            if hasattr(copied,'_registry_source'):del copied._registry_source  # v1.03
             copied.extra['Editor_Hidden'] = '0'  # v1.00
             self.groups.insert(index+1, copied)  # v1.00
             self.index = index+1  # v1.00
         else:  # v1.00
             if group.name in self.registry_edit:  # v1.00
+                if not hasattr(group,'_registry_source'):group._registry_source=group.name  # v1.03
                 self.registry_edit.discard(group.name)  # v1.00
                 self.registry_edit.add(name)  # v1.00
             group.name = name  # v1.00
@@ -629,19 +629,56 @@ class Editor:  # v1.00
         self.group.options[index] = Option()  # v1.00
         self.touch()  # v1.00
 
-    def save(self):  # v1.00
-        def action():  # v1.00
+    def commit_group_name(self,group,value=None):  # v1.03
+        if not any(group is item for item in self.groups):return False  # v1.03
+        field=getattr(self,'name_field',None)  # v1.03
+        name=multiplexer_name(field.value) if value is None and field is not None else (value or group.name)  # v1.03
+        old=group.name  # v1.03
+        try:self.apply_group_name(group,name,refresh=False)  # v1.03
+        except ValidationError as error:  # v1.03
+            if field is not None:field.set_value(old.removeprefix('Multiplexer_'))  # v1.03
+            ui.notify(tr(str(error)),type='negative');return False  # v1.03
+        if old!=group.name:  # v1.03
+            self.stop();self.dirty=True;self.persist_working_state()  # v1.03
+            self.status.set_text(tr('Ungespeicherte Änderungen'));self.result.refresh()  # v1.03
+            if getattr(self,'group_tabs',None):self.group_tabs[self.groups.index(group)].set_text(group.name.removeprefix('Multiplexer_'))  # v1.03
+        return True  # v1.03
+
+    def confirm_saved_replacement(self,groups,action):  # v1.03
+        stored={name.casefold():name for name,_,_ in STUDIO.stored_entries()}  # v1.03
+        conflicts=[]  # v1.03
+        for group in groups:  # v1.03
+            source=getattr(group,'_registry_source',group.name if group.name in self.registry_edit else '')  # v1.03
+            target=stored.get(group.name.casefold())  # v1.03
+            if target is not None and source.casefold()!=target.casefold():conflicts.append(target)  # v1.03
+        if not conflicts:return action()  # v1.03
+        with ui.dialog() as dialog,ui.card():  # v1.03
+            ui.label(tr('Gespeicherte Multiplexer überschreiben: {names}? Die bisherigen Einträge werden ersetzt.',names=', '.join(conflicts)))  # v1.03
+            def accept():  # v1.03
+                dialog.close();self.safe(action)  # v1.03
+            with ui.row().classes('justify-end'):  # v1.03
+                ui.button(tr('Überschreiben'),on_click=accept).props('color=negative')  # v1.03
+                ui.button(tr('Abbrechen'),on_click=dialog.close).props('flat no-caps')  # v1.03
+        dialog.open()  # v1.03
+        return False  # v1.03
+
+    def save(self):  # v1.03
+        def action():  # v1.03
+            if getattr(self,'name_field',None) is not None and not self.commit_group_name(self.group):return False  # v1.03
             self.require_valid_fields()  # v1.00
-            self.persistence_blocked = False  # v1.00: Speichern ist eine ausdrückliche Entscheidung.
-            if not self.persist_working_state():  # v1.00
-                return  # v1.00
-            for group in self.groups:  # v1.00
-                if group.name in self.registry_edit:  # v1.00
-                    STUDIO.transfer_ini(write_ini([group]))  # v1.00
-            self.dirty = False  # v1.00
-            self.status.set_text(tr('Gespeichert'))  # v1.00
-            ui.notify(tr('Multiplexer-Gruppen gespeichert.'), type='positive')  # v1.00
-        self.safe(action)  # v1.00
+            selected=[g for g in self.groups if g.name in self.registry_edit]  # v1.03
+            snapshots=[copy.deepcopy(g) for g in selected]  # v1.03
+            def write():  # v1.03
+                self.persistence_blocked=False  # v1.03
+                if not self.persist_working_state():return False  # v1.03
+                for original,snapshot in zip(selected,snapshots):  # v1.03
+                    STUDIO.transfer_ini(write_ini([snapshot]))  # v1.03
+                    if original.name==snapshot.name:original._registry_source=snapshot.name  # v1.03
+                self.dirty=False;self.status.set_text(tr('Gespeichert'))  # v1.03
+                ui.notify(tr('Multiplexer-Gruppen gespeichert.'),type='positive')  # v1.03
+                return True  # v1.03
+            return self.confirm_saved_replacement(selected,write)  # v1.03
+        return self.safe(action)  # v1.03
 
     def manage_saved(self):  # v1.00
         self.stop()  # v1.00
@@ -673,6 +710,7 @@ class Editor:  # v1.00
                             self.groups[index] = entry  # v1.00
                         self.index = index  # v1.00
                         self.registry_edit.add(section)  # v1.00
+                        entry._registry_source=section  # v1.03
                         dialog.close()  # v1.00
                         self.render()  # v1.00
                     if self.dirty:  # v1.00
@@ -780,7 +818,7 @@ class Editor:  # v1.00
                     send.disable()  # v1.00
             def transfer():  # v1.00
                 if mode.value == 'single':  # v1.00
-                    if self.send_studio():  # v1.00
+                    if self.send_studio(on_success=dialog.close):  # v1.03
                         dialog.close()  # v1.00
                     return  # v1.00
                 plan = chosen()  # v1.00
@@ -803,17 +841,22 @@ class Editor:  # v1.00
             update()  # v1.00
             dialog.on('hide', dialog.delete)  # v1.00
         dialog.open()  # v1.00
-    def send_studio(self):  # v1.00
-        def action():  # v1.00
+    def send_studio(self,on_success=None):  # v1.03
+        def action():  # v1.03
+            if getattr(self,'name_field',None) is not None and not self.commit_group_name(self.group):return False  # v1.03
             self.require_valid_fields()  # v1.00
-            self.group.validate(require_active=True)  # v1.00
-            STUDIO.transfer_ini(write_ini([self.group]))  # v1.00
-            self.persist_working_state()  # v1.00
-            self.to_generator()  # v1.00
-            self.status.set_text(tr('Gruppe {name} ist in Studio verfügbar.', name=self.group.name))  # v1.00
-            ui.notify(tr('Gruppe {name} ist in Studio verfügbar.', name=self.group.name), type='positive')  # v1.00
-            return True  # v1.00
-        return self.safe(action)  # v1.00
+            original=self.group;snapshot=copy.deepcopy(original)  # v1.03
+            snapshot.validate(require_active=True)  # v1.03
+            def write():  # v1.03
+                STUDIO.transfer_ini(write_ini([snapshot]))  # v1.03
+                if original.name==snapshot.name:original._registry_source=snapshot.name  # v1.03
+                self.persist_working_state();self.to_generator()  # v1.03
+                self.status.set_text(tr('Gruppe {name} ist in Studio verfügbar.',name=snapshot.name))  # v1.03
+                ui.notify(tr('Gruppe {name} ist in Studio verfügbar.',name=snapshot.name),type='positive')  # v1.03
+                if on_success is not None:on_success()  # v1.03
+                return True  # v1.03
+            return self.confirm_saved_replacement([original],write)  # v1.03
+        return self.safe(action)  # v1.03
 
     def files_dialog(self):  # v1.00
         self.stop()  # v1.00
