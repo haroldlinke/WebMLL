@@ -1,0 +1,58 @@
+[b][size=150]Neuntes Test-Release für MobaLedLib Studio V4.1.0[/size][/b]
+
+Hallo zusammen,
+
+das neunte Test-Release für V4.1.0 (Programmversion 7.45) steht bereit. Es ist zum Testen gedacht, das normale Update bietet es nicht an. Wer nicht testen möchte, bleibt bei V4.0.1.
+
+Diesmal geht es vor allem um Korrekturen beim Verbinden und Übertragen, bei den Servos und in den Editoren.
+
+[b]Wichtig für alle mit Direct-Mode-Servos[/b]
+Direct-Mode-Servos werden nicht mehr offiziell unterstützt. Das Update schaltet "DM Servo Einstellungen anzeigen" bei allen einmal aus. Wer sie benutzt, schaltet die Option in den Programm Einstellungen wieder ein, danach bleibt sie an. Vorhandene Zeilen bleiben unverändert.
+
+[b]Firmware[/b]
+Beim nächsten "Setup übertragen" übertragen ESP32 und Pico einmal das ganze Programm. Wer von 7.27 oder früher kommt, überträgt bitte gleich nach dem Update auf alle Geräte neu und installiert auch das Programm für den DCC-Arduino (Version 1.63) in den Hardware Optionen, Reiter DCC Arduino. Wer von 7.19 oder früher kommt: Beim ersten Übertragen auf Nano oder Pico lädt das Programm die Software zum Übersetzen einmal neu. Das braucht Internet und dauert einige Minuten. Wer von V4.0.1, 6.77 oder 6.81 kommt, überträgt auch auf den Sicherungsverteiler PRO neu.
+
+[b]Neu seit dem achten Test-Release (7.36)[/b]
+[list][*]ESP32 mit WLAN: Der Pfeil neben "Mit LichtMaschine verbinden" wechselt direkt zwischen USB und WLAN. Der zuletzt erfolgreiche Weg gilt auch für das Hochladen.
+[*]Windows: Lässt sich ein Nano wegen eines zu neuen CH340-Treibers nicht ansprechen, nennt das Programm jetzt den Treiber und die Abhilfe.[/list]
+
+[b]Behoben seit dem achten Test-Release[/b]
+[list][*]Übertragen über USB, während ein Steuerprogramm am Z21 Simulator Rückmeldungen abfragt: Unter Windows kam bisher "Write timeout".
+[*]Hochladen: Liegen im Build-Ordner Dateien zweier Versionen der Bibliothek FastLED, lädt das Programm sie neu. Vorher kamen viele Kompilerfehler.
+[*]Servo Animation und LED Farb-Animation: Der "Kurvenverlauf" ist wieder zu sehen, und das Fenster lässt sich verschieben.
+[*]Servo Einstellungen: Neue Servo-Module können ein Heartbeat-Signal nicht mehr mit einem Befehl verwechseln.
+[*]Timeline Editor: Rückgängig berücksichtigt auch getippte Werte. Die Auswahl der Goto-Aktivierung lässt sich beim Export abbrechen, und im Export für Excel stehen Beschreibungen ohne HTML-Tags.
+[*]Multiplexer: Reiterfarbe und Sichtbarkeit bleiben beim Öffnen erhalten. Vor dem Überschreiben eines anderen Multiplexers fragt das Programm.
+[*]Zugzielanzeiger: Beim Laden eines Bahnhofs bleiben die eigenen WLAN- und OTA-Zugangsdaten erhalten.
+[*]Raspberry Pico: Sehr große Tastermatrizen werden im richtigen Takt abgefragt.
+[*]Sicherheit: Eine präparierte Mappe kann keine fremden Dateien des Rechners mehr ausliefern.[/list]
+
+[b]Umfang[/b]
+Gegenüber dem achten Test-Release (7.36) sind im Programmordner 11 Dateien neu und 36 geändert, 15 nicht mehr benötigte Dateien entfallen. Wer von V4.0.1 kommt, bekommt den Umbau der früheren Test-Releases dazu: Dabei werden über 200 Dateien des alten Programms gelöscht.
+
+[b]So installiert ihr die Testversion[/b]
+[list=1][*]Die eigene Konfiguration speichern.
+[*]Im Programm Hilfe → Update Testversion ... wählen und test_V4.1.0-7.45 auswählen.
+[*][b]Nur wer von V4.0.1 kommt:[/b] Das Programm fragt, ob es über 200 Dateien löschen darf (unter Linux rund 260). Das ist richtig so, es sind die Reste des alten Programms. Bitte "Ja, ... Dateien löschen und aktualisieren" wählen, vorausgewählt ist "Abbrechen". Eure Konfiguration bleibt erhalten.
+[*][b]Virenscanner:[/b] Von V4.0.1 aus ändert und löscht das Update in kurzer Zeit mehrere hundert Dateien. Manche Virenscanner halten das für Ransomware und warnen. Kommt die Warnung genau während des Updates und nennt sie MobaLedLib Studio oder Python und den Programmordner, könnt ihr den Vorgang zulassen. Blockiert der Virenscanner das Update, macht das Programm es rückgängig, und ihr könnt es danach noch einmal starten.
+[*]Das Programm neu starten und die Seite im Browser mit Strg+F5 neu laden.
+[*]Wer von 7.27 oder früher kommt: "Setup übertragen" drücken, damit die neue Firmware auf die LichtMaschine kommt.[/list]
+
+[b]Bitte vor allem testen[/b]
+[list][*][b]Z21 Simulator:[/b] unter Windows mit einem Steuerprogramm, das Rückmeldungen abfragt, über USB "Setup übertragen".
+[*][b]Servo Einstellungen[/b] mit einem Servo-Modul: Anschluss wechseln, "Servo Konfigurieren" und "Servo zurücksetzen", möglichst mit alter und neuer Firmware des Moduls.
+[*]Nano-Nachbau mit einem CH340-Treiber ab 3.8, der nicht funktioniert: Nennt die Meldung den Treiber?
+[*]Timeline Editor und Multiplexer: Rückgängig nach getippten Werten, gespeicherte Multiplexer öffnen und umbenennen.
+[*]"Setup simulieren" unter Windows ohne g++.
+[*]Raspberry Pico mit 4017-Tastermatrix und mehr als 100 Zählerkanälen.
+[*]Noch offen vom achten Test-Release: "Als App installieren" mit Chrome und Edge, MoLLi, GPIO 16 am Pico, Feuer und Kamin am Pico, Goto-Muster mit Enable, Soundmodul Pro, DCC-Arduino 1.63, Windows im Firmennetz, Mac mit Safari, Arch und Manjaro.[/list]
+
+Selbst geprüft habe ich den Wechsel zwischen USB und WLAN mit einem ESP32 und das Hochladen auf den ESP32 über USB. Die übrigen Änderungen sind bisher nur mit automatischen Tests geprüft.
+
+Rückmeldungen bitte mit System, Gerät und Version, gerne auch, wenn alles funktioniert. Alle neuen Prüfpunkte stehen am Ende der Checkliste (gekennzeichnet mit 7.37 bis 7.45).
+
+Download: [url=https://github.com/haroldlinke/WebMLL/releases/tag/test_V4.1.0-7.45]Neuntes Test-Release V4.1.0 auf GitHub[/url]
+
+Danke an Jürgen (Jueff) und moosbewohner für ihre Beiträge und an alle, die mittesten!
+
+Harold
