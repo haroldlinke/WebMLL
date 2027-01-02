@@ -1,9 +1,15 @@
-Datei-Version: 1.340 (2027-01-02) - HOC_Anwender.md
-Stand: Version 7.41
+Datei-Version: 1.341 (2027-01-02) - HOC_Anwender.md
+Stand: Version 7.42
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 7.42 (2027-01-02): Servo Einstellungen, Tastermatrix am Pico
+
+Korrekturen:
+- Servo Einstellungen: Der Servo wird so gewählt, dass neue Servo-Module ein Heartbeat-Signal nicht mehr mit einem Befehl verwechseln können.
+- Pico: Bei sehr großen Tastermatrizen (mehr als 100 Zählerkanäle) läuft die Abfrage jetzt mit 1 ms statt ununterbrochen.
 
 ## Version 7.41 (2027-01-02): Übertragen mit laufendem Z21 Simulator
 

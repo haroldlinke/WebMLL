@@ -443,3 +443,5 @@ python/test_servo_anim_dm.py
 wiki/webmobaledlib/servo_animation.txt
 python/_web/forms/led_color_anim.py
 python/test_write_timeout_z21.py
+python/_web/web_servotest.py
+python/libraries/MobaLedLib/src/Keys_4017.h
