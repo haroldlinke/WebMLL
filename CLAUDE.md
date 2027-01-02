@@ -1,5 +1,5 @@
 # CLAUDE.md – MobaLedLib Studio (webMobaLedLib)
-*Datei-Version: 1.66 (2027-01-02), gilt für Version 7.42*
+*Datei-Version: 1.67 (2027-01-02), gilt für Version 7.43*
 
 Projekt: NiceGUI-Webversion „MobaLedLib Studio“ (Port des Excel-/Tk-Programms pyMobaLedLib), Entwickler Harold Linke. Repository auf GitHub: haroldlinke/WebMLL. Aktueller Stand beim Anlegen dieser Datei: **6.05 (2026-12-03)**, letzter Release **Release_Stand_6.05**.
 
@@ -36,7 +36,7 @@ Inhalt: Python-Dateien unter `python/…`, Wiki-Seiten unter `wiki/webmobaledlib
 - Gesammelte Wünsche erst bauen, wenn Harold **„umsetzen“** schreibt (vorher nach Aufwand sortiert antworten). Blockierende Fehler von Testern gern sofort einzeln.
 - Einen vollständigen **Release** (ZIP, PDFs, Versionsliste) nur, wenn Harold **„Release“** oder „Release-Stand“ schreibt.
 - **Release-Inhalt** (Release_Stand_<V>.zip): `webmobaledlib_Dateien_Stand_<V>.zip` (alte Dateien plus geänderte aus der kumulativen ZIP), `webmobaledlib_Wiki_Gesamt_Stand_<V>.zip`, `ANLEITUNG_Installation.pdf`, `BETATEST_Checkliste.pdf` (aus den `.md` unter `python/install/`, Pandoc und wkhtmltopdf), `VERSIONEN_Stand_<V>_<Datum>.txt` (Abschnitt „Neu seit <vorigem Release>“), `RELEASE_Hinweise_<V>.md` (nur Änderungen seit dem letzten offiziellen Release), `Forum_Aenderungen_<V>.txt`, `HOC_intern.md`, `HOC_Anwender.md`, `DATENUEBERTRAGUNG.md`, `README.md`, `START_HIER.md/.txt`, `RELEASE_Ablauf.md`, `DATEIEN_IM_PAKET_Issue26.md`, `zip_erstellen.bat`, ESP32-OTA-Firmware-ZIP (Stand 3.37). Gebaut wird es mit `tools/release_bauen.py`; der Ablauf für das GitHub-Release steht in `RELEASE_Ablauf.md` (das baut `zip_erstellen.bat`).
-- Vor dem Release: Checkliste (`BETATEST_Checkliste.md`) um die neuen Punkte ergänzen (zuletzt bis Punkt 891), Datei-Versionen anheben.
+- Vor dem Release: Checkliste (`BETATEST_Checkliste.md`) um die neuen Punkte ergänzen (zuletzt bis Punkt 892), Datei-Versionen anheben.
 
 ## Technik, die man kennen sollte
 - Update-Reihenfolge: `web_update.version_key` nimmt das letzte alleinstehende Zahlenpaar aus Tag oder Name (6.00 ist größer als 5.99).
@@ -86,7 +86,7 @@ Inhalt: Python-Dateien unter `python/…`, Wiki-Seiten unter `wiki/webmobaledlib
 - AVR-Werkzeuge für den Simulator (seit 7.36, Pull Request 593): nur über `_avr_tools` in `M39_Simulator.py`. Mit PlatformIO nie `Find_ArduinoExe` aufrufen, sonst kommt die Frage nach der Arduino IDE. `test_simulator_avr_werkzeuge.py` prüft das.
 - Bilder aus Mappen (seit 7.37): Der Pfad steht in der Mappe, die jeder Angemeldete laden kann. Ausliefern nur über `web_pattgen.picture_url`, das nur Bilddateien zulässt und sonst `None` liefert. `test_codeql_737.py` prüft das.
 - Gerätefehler unter Windows (seit 7.38): Die Meldung zu einem Fehler beim Öffnen kommt aus `headless_ports.open_failure_text` oder `device_error_text`, mit Hinweis auf den CH340-Treiber bei Windows-Fehler 31. `test_geraetefehler.py` prüft das.
-- Direct-Mode-Servos (seit 7.39): nicht mehr offiziell unterstützt. Reiter und Servotyp „Servo DM“ der Servo Animation nur mit der Option `ShowProgramGenerator` („DM Servo Einstellungen anzeigen“). Vorhandene Zeilen behalten ihren Servotyp. `test_servo_anim_dm.py` prüft das.
+- Direct-Mode-Servos (seit 7.39): nicht mehr offiziell unterstützt. Reiter und Servotyp „Servo DM“ der Servo Animation nur mit der Option `ShowProgramGenerator` („DM Servo Einstellungen anzeigen“). Vorhandene Zeilen behalten ihren Servotyp. Seit 7.43 schaltet der erste Start die Option einmalig aus (Merker `DMServoOffByDefault`, `headless_app_controller.py`). `test_servo_anim_dm.py` prüft das.
 - Kennung eines Elements in der Seite (seit 7.40): nur mit `element.html_id`, nie `"c%d" % element.id`. NiceGUI 3 nennt es `c<Nummer>`, NiceGUI 4 `ng-<Nummer>`. `test_servo_anim_dm.py` prüft das für `_web/forms/`.
 - Schreiben auf die offene Verbindung (seit 7.41): nur über die Warteschlange (`send_to_ARDUINO`) oder unter `ctrl._write_lock` wie `SharedLink.send`. Zwei Schreiber zugleich ergeben unter Windows sofort „Write timeout“. `test_write_timeout_z21.py` prüft das.
 - Servo-Auswahl (seit 7.42, Issue 600): Vor 225, 230 und 235 geht immer der Wert 0 mit Pause hinaus, nur über `send_select_current_module`. Folgt danach ein Befehl, mit `_pause_after_sent` warten, sonst fehlt der Abstand zur Auswahl. `test_servo_slider.py` prüft das.

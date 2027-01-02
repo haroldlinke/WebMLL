@@ -1,12 +1,13 @@
-# Datei-Version: 1.17 (2026-12-30) - headless_app_controller.py
+# Datei-Version: 1.18 (2027-01-02) - headless_app_controller.py
 # ----------------------------------------------------------------------------------------------
 # Name:           headless_app_controller.py
 # Path:           headless/headless_app_controller.py
-# Version:        1.17
-# Last Update:    2026-12-30
+# Version:        1.18
+# Last Update:    2027-01-02
 # Author:         Harold Linke
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.18  2027-01-02  Version 7.43: 'DM Servo Einstellungen anzeigen' beim ersten Start einmalig ausschalten. Zeilen mit '# v1.18'
 #   1.17  2026-12-30  Issue 532 (3.9): Beenden meldet auch einen Fehler beim Schreiben der Einstellungen. Zeilen mit '# v1.17'
 #   1.16  2026-12-28  Issues 416 und 418: Beenden speichert alle Mappen und meldet Fehler, unlesbare Einstellungen werden aufgehoben. Zeilen mit '# v1.16'
 #   1.15  2026-12-28  Issue 65, Schritt 2: platformio_available sucht über headless_pio.find. Zeilen mit '# v1.15'
@@ -86,6 +87,19 @@ class HeadlessAppController(SerialMixin, HeadlessController):
         self.readConfigData()
         self._init_from_config()
 
+    DM_SERVO_KEY, DM_SERVO_DONE_KEY = "ShowProgramGenerator", "DMServoOffByDefault"  # v1.18
+
+    def _switch_off_dm_servo_once(self):  # v1.18
+        """Bis 7.39 war "DM Servo Einstellungen anzeigen" ab Werk eingeschaltet und wurde so gespeichert. Ob der Anwender sie selbst gewählt hat, ist nicht erkennbar:
+        einmal ausschalten (Harold, 2027-01-02). Der Merker wird mitgespeichert, danach bleibt die Wahl des Anwenders."""
+        data = self.ConfigData.data
+        if data.get(self.DM_SERVO_DONE_KEY):
+            return
+        data[self.DM_SERVO_KEY] = 0
+        data[self.DM_SERVO_DONE_KEY] = 1
+        if os.path.isfile(self.ConfigData.filepath):      # neue Installation: die Datei entsteht wie bisher beim ersten Speichern
+            self.ConfigData.save()
+
     # ------------------------------------------------------------------ Konfiguration (wie Original)
     def readConfigData(self):
         DC, ConfigFile = self._DC, self._ConfigFile
@@ -99,6 +113,7 @@ class HeadlessAppController(SerialMixin, HeadlessController):
         # self.ConfigData = ConfigFile(DC.DEFAULT_CONFIG, userdata.flat(DC.CONFIG_FILENAME), filedir=self.data_dir)  # v1.11 (entfallen)
         self.ParamData = ConfigFile(DC.DEFAULT_PARAM, userdata.flat(DC.PARAM_FILENAME), filedir=self.settings_dir, keep_broken=True)  # v1.11  # v1.16
         self.ConfigData = ConfigFile(DC.DEFAULT_CONFIG, userdata.flat(DC.CONFIG_FILENAME), filedir=self.settings_dir, keep_broken=True)  # v1.11  # v1.16
+        self._switch_off_dm_servo_once()  # v1.18
         filedir = self.mainfile_dir                       # die Definitionen (MacroDef ...) gehoeren zum Programm
         self.ConfigData.data.update(self.command_line_args)
         if hasattr(sys, "_MEIPASS"):                      # PyInstaller-Bundle

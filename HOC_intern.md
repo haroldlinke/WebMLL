@@ -1,5 +1,5 @@
-Datei-Version: 1.353 (2027-01-02) - HOC_intern.md
-Stand: Version 7.42
+Datei-Version: 1.354 (2027-01-02) - HOC_intern.md
+Stand: Version 7.43
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,23 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 7.43 (2027-01-02): DM Servos einmalig ausgeschaltet
+
+**Anlass.** Harold zu 7.40: Die Option „DM Servo Einstellungen anzeigen“ soll auch bei Anwendern ausgeschaltet sein, bei denen sie nur wegen der alten Vorgabe an ist, und muss ausdrücklich wieder eingeschaltet werden.
+
+**Umsetzung.** `_switch_off_dm_servo_once` in `headless_app_controller.py` setzt `ShowProgramGenerator` beim ersten Start auf 0 und speichert den Merker `DMServoOffByDefault`. Danach gilt die Wahl des Anwenders. Die Einstellungen sagen nicht, ob jemand die Option selbst gewählt hat: Auch wer sie bewusst benutzt, schaltet sie einmal wieder ein. Vorhandene Zeilen mit Servo DM bleiben unverändert (7.39).
+
+**Prüfung.** Im Container (Linux, deutsche Umgebung) alle Testdateien bestanden außer `test_dyn_config_ext.py`, der dort schon auf main (7.38) genauso scheiterte. Der neue Test startet das Programm mehrmals mit demselben Einstellungsordner. **Nicht geprüft:** Update einer echten Installation unter Windows.
+
+**Neuer Punkt für die Checkliste:** 892, schon eingetragen. In 888 entfällt der Satz zum Update.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `headless/headless_app_controller.py` | 1.18 | `_switch_off_dm_servo_once` |
+| `test_servo_anim_dm.py` | 1.02 | alter Stand, bewusst einschalten, neue Installation |
+| `install/BETATEST_Checkliste.md` | 5.32 | Punkte 888 und 892 |
+| `webmobaledlib.py` | 7.43 | VERSION, REQUIRED_FILES |
 
 ## 7.42 (2027-01-02): Servo-Auswahl nach dem Wert 0, Tastermatrix am Pico (Pull Requests 601 und 602)
 

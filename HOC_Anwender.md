@@ -1,9 +1,14 @@
-Datei-Version: 1.341 (2027-01-02) - HOC_Anwender.md
-Stand: Version 7.42
+Datei-Version: 1.342 (2027-01-02) - HOC_Anwender.md
+Stand: Version 7.43
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 7.43 (2027-01-02): DM Servos einmalig ausgeschaltet
+
+Korrekturen:
+- „DM Servo Einstellungen anzeigen“ war früher ab Werk eingeschaltet. Das Update schaltet die Option bei allen einmal aus. Wer Direct-Mode-Servos benutzt, schaltet sie in den Programm Einstellungen wieder ein, danach bleibt sie an.
 
 ## Version 7.42 (2027-01-02): Servo Einstellungen, Tastermatrix am Pico
 
