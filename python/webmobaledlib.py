@@ -1265,8 +1265,10 @@ def build_page(start_tab: str = "pg", fullscreen: bool = False):  # v1.82
             connect_btn = ui.button(tr("Mit LichtMaschine verbinden"), on_click=lambda: main_page.connection.connect_from_header()).props("unelevated no-caps dense color=negative").classes("mll-connect")  # v4.14  # v5.74  # v6.70
             connect_arrow = ui.button(icon="arrow_drop_down").props("unelevated dense color=negative")  # v4.14
             with connect_arrow:  # v4.14
-                with ui.menu():  # v4.14
-                    ui.menu_item(tr("Verbinden"), on_click=lambda: main_page.connection.connect_arduino())  # v4.51 (vorher Menue Lichtmaschine)  # v6.70
+                with ui.menu() as connect_menu:  # v7.39
+                    # ui.menu_item(tr("Verbinden"), on_click=lambda: main_page.connection.connect_arduino())  # v7.39 (entfallen)
+                    transport_item = ui.menu_item(tr("Über WLAN verbinden"), on_click=lambda: main_page.connection.connect_arduino(transport_item.connection_transport))  # v7.39
+                    connect_menu.on("before-show", lambda: main_page.connection.update_connect_menu(transport_item))  # v7.39
                     ui.menu_item(tr("Trennen"), on_click=lambda: main_page.connection.disconnect_arduino())  # v4.14, v5.42: wie der Knopf  # v6.70
                     ui.menu_item(tr("Neu verbinden"), on_click=lambda: main_page.connection.reconnect_arduino())  # v4.14  # v6.70
                     ui.menu_item(tr("Gerät wechseln …"), on_click=lambda: main_page.connection.change_board())  # v4.14  # v5.26: Gerät statt Board  # v6.70

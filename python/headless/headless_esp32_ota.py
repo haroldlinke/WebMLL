@@ -1,12 +1,13 @@
-# Datei-Version: 1.37 (2026-12-30) - headless_esp32_ota.py
+# Datei-Version: 1.38 (2027-01-02) - headless_esp32_ota.py
 # ----------------------------------------------------------------------------------------------
 # Name:           headless_esp32_ota.py
 # Path:           headless/headless_esp32_ota.py
-# Version:        1.37
-# Last Update:    2026-12-30
+# Version:        1.38
+# Last Update:    2027-01-02
 # Author:         Harold Linke (Beitrag des Fork-Entwicklers, uebernommen in 3.37), Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.38  2027-01-02  Issue 603: gemeinsame Wahl USB/WLAN nach erfolgreichem Verbindungswechsel im Blatt merken. Zeilen mit # v1.38.
 #   1.37  2026-12-30  Issue 498: nach einem gescheiterten Download zweiter Versuch mit den Zertifikaten von Windows. Zeilen mit '# v1.37'
 #   1.36  2026-12-30  Issue 512: Eine veraltete Kopie der Bibliothek im Build-Ordner der WLAN-Firmware wird erneuert. Zeilen mit '# v1.36'
 #   1.35  2026-12-30  build_platformio_project: Die Kopfdatei hat jetzt einen festen Zeitstempel (headless_dyn_config.apply_start_stamp, M06), der Vergleich ohne Datum entfällt
@@ -39,8 +40,6 @@
 #   1.11  2026-11-19  Zeitstempel-Vergleich der Kopfdatei: auch MLL_P_START_MSG (dynamische Konfiguration) wird ohne Datum verglichen
 #   1.10  2026-11-19  run_streaming: Build (PlatformIO, Arduino Builder) und Flashen geben die Ausgabe zeilenweise ins Protokoll, sobald sie kommt; cancel_running() beendet den laufenden Vorgang (Vorgang abbrechen im Protokoll-Fenster)
 #   1.09  2026-11-18  WLAN ohne OTA: Arduino.h und WiFi.h fuer USB-WLAN-Einrichtung immer einbinden
-#   1.06  2026-11-14  Firewall-Hinweis wandert in die Oberflaeche (uebersetzbar); NO_RESPONSE und HOST_PORT dort verwendbar
-#   1.07  2026-11-14  minimal_header(): minimale Konfiguration (DCC-Adresse 100 und Heartbeat-LED) fuer die Erst-Firmware per USB
 # ----------------------------------------------------------------------------------------------
 """Upload a compiled ESP32 application using the installed Arduino core."""
 import datetime
@@ -723,6 +722,17 @@ def transport_of(settings):  # v1.33
     if not (settings["wifi"] and settings["ota"]):
         return "usb"
     return settings["transport"] if settings["transport"] in ("usb", "wlan") else ""
+
+
+def remember_transport(transport, sheet=None):  # v1.38
+    """Gemeinsame Wahl für Verbindung und Upload merken; Zugangsdaten unverändert lassen."""  # v1.38
+    if transport not in ("usb", "wlan"):  # v1.38
+        raise ValueError("USB oder WLAN erforderlich.")  # v1.38
+    sheet = sheet or _sheet()  # v1.38
+    if sheet is not None:  # v1.38
+        own = getattr(sheet, "esp32_wlan", None)  # v1.38
+        values = dict(own) if isinstance(own, dict) else {k: v for k, v in load_settings(sheet).items() if k != "password"}  # v1.38
+        sheet.esp32_wlan = values | {"transport": transport}  # v1.38
 
 
 def known_device(sheet=None):  # v1.32
