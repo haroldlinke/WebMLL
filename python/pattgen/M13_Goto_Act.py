@@ -1,11 +1,12 @@
-# Datei-Version: 1.02 (2026-12-30) - M13_Goto_Act.py
+# Datei-Version: 1.03 (2027-01-02) - M13_Goto_Act.py
 # Name: M13_Goto_Act.py
 # Path: pattgen/M13_Goto_Act.py
-# Version: 1.02
-# Last Update: 2026-12-30
+# Version: 1.03
+# Last Update: 2027-01-02
 # Author: Harold Linke, moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.03 2027-01-02 Issue 590: Abbruch der Aktivierungsauswahl beendet auch bei None die Exportschleife.
 #   1.02  2026-12-30  Issue 534 (5.3): Falsche Parameterzahl bei Counter führt zur Meldung statt zum Absturz. Zeilen mit '# v1.02'
 #   1.01 2026-12-17 Harold Linke: Goto Mode mit nur einem Startpunkt: vorher aktives Arbeitsbuch (Programm Generator) wieder aktivieren. Sonst meldete das Übertragen aus dem Timeline Editor 'Seite gewechselt während der Eingabe in einer Zelle'.
 #   1.00 2026-12-10 moosbewohner: Goto-Startpunktanzahl bei Counter und Zufallsaktivierungen als Text einsetzen.
@@ -224,7 +225,7 @@ def Get_Additional_Goto_Activation_Macro(Act_Macro, InCnt, Loc_InCh):
             Act_Macro = 'Nothing'
         else:
             # Goto Activation is empty or invalid
-            if False == Select_Goto_Activation():
+            if Select_Goto_Activation() is not True:  # v1.03: None bei Abbruch darf keine neue Dialogrunde starten.
                 Act_Macro = 'ABORT'
         if Act_Macro == 'ERROR' or Act_Macro == 'ABORT':
             X02.activate_workbook(ActWB) # HL  X02.Workbooks(ActWB).Activate()

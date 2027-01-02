@@ -1,11 +1,12 @@
-# Datei-Version: 1.03 (2026-12-30) - web_zugziel.py
+# Datei-Version: 1.04 (2027-01-02) - web_zugziel.py
 # Name: web_zugziel.py
 # Path: _web/web_zugziel.py
-# Version: 1.03
-# Last Update: 2026-12-30
+# Version: 1.04
+# Last Update: 2027-01-02
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.04 2027-01-02 Issue 591: Bahnhof-Rohdaten importieren und lokale WLAN-/OTA-Einstellungen erhalten.
 #   1.03  2026-12-30  Issue 521: Beim Einspielen eines Bahnhofs bleiben WLAN-Zugang und Verbindungsdaten dieses Rechners erhalten. Zeilen mit '# v1.03'
 #   1.02 2026-12-26 moosbewohner: Im Studio zusätzliche Kartenpolsterung entfernen; Symbolleiste wie im Programm Generator oben und links ausrichten. Eigenständiger Dialog behält seinen Rand.
 #   1.02 2026-12-26 moosbewohner: Gemeinsame Ladeanzeige beim Bahnhofswechsel, Laden, Speichern und Exportieren.
@@ -848,7 +849,7 @@ class Editor(DeviceTools):  # v1.00
             async def uploaded(event):  # v1.00
                 try:  # v1.00
                     async with busy(self):  # v1.02
-                        candidate = await asyncio.to_thread(data.load_project,await event.file.read())  # v1.02
+                        candidate = await event.file.read()  # v1.04: Rohdaten erhalten, damit fehlende Zugangsdaten erkannt werden.
                     if not await self.import_station_project(candidate):return  # v1.00
                     self.status.set_text(event.file.name)  # v1.00
                     dialog.close()  # v1.00

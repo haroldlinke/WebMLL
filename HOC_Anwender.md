@@ -1,9 +1,23 @@
-Datei-Version: 1.343 (2027-01-02) - HOC_Anwender.md
-Stand: Version 7.44
+Datei-Version: 1.344 (2027-01-02) - HOC_Anwender.md
+Stand: Version 7.45
 
 # MobaLedLib Studio: Änderungen (Kurzfassung)
 
 Enthält die Versionen ab 6.00. Neueste Version oben.
+
+## Version 7.45 (2027-01-02): USB oder WLAN im Verbindungsmenü, Korrekturen in den Editoren
+
+Neue Funktionen:
+- Im Pfeilmenü neben „Mit LichtMaschine verbinden“ lässt sich direkt zwischen USB und WLAN wechseln. Die letzte erfolgreiche Wahl wird wie bisher gespeichert und gilt auch für das Hochladen.
+
+Korrekturen:
+- Beim Laden eines exportierten Bahnhofs (Zugzielanzeiger) bleiben die eigenen WLAN- und OTA-Zugangsdaten erhalten.
+- Die Auswahl der Goto-Aktivierung lässt sich beim Export abbrechen.
+- Beschreibungen stehen im Export für die alte Excel-Version ohne sichtbare HTML-Tags.
+- Gespeicherte Multiplexer behalten beim Öffnen Reiterfarbe und Sichtbarkeit.
+- Multiplexer-Namen werden erst nach dem Eingeben übernommen. Vor dem Überschreiben eines anderen gespeicherten Multiplexers erscheint eine Rückfrage.
+- Muster aus dem Timeline Editor kommen mit derselben Kodierung im Multiplexer an wie im Blatt.
+- Rückgängig im Timeline Editor berücksichtigt auch getippte Werte und stellt die Einstellfelder mit zurück.
 
 ## Version 7.44 (2027-01-02): Vermischte FastLED
 

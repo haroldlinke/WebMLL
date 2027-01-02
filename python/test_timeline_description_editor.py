@@ -1,11 +1,12 @@
-# Datei-Version: 1.00 (2026-12-30) - test_timeline_description_editor.py
+# Datei-Version: 1.01 (2027-01-02) - test_timeline_description_editor.py
 # Name: test_timeline_description_editor.py
 # Path: test_timeline_description_editor.py
-# Version: 1.00
-# Last Update: 2026-12-30
+# Version: 1.01
+# Last Update: 2027-01-02
 # Author: moosbewohner
 # Licence: LGPL V2.1
 # History of Change:
+#   1.01 2027-01-02 Studio-Format für den HTML-Rundlauf explizit wählen; Excel exportiert Klartext.
 #   1.00 2026-12-30 Visuellen Editor, formatierte eigene Beschreibungen, Abbruch und PCF-Rundlauf prüfen.
 import os,tempfile  # v1.00
 _DATA=tempfile.TemporaryDirectory(prefix='mll-description-editor-')  # v1.00
@@ -123,7 +124,7 @@ class RichDescriptionWorkbookTests(unittest.TestCase):  # v1.00
     def test_pcf_export_and_import_preserve_formatted_description(self):  # v1.00
         text='<div><b>Bahnhof Süd</b><br><i>Wichtig</i><ul><li>Gleis 1</li></ul></div>'  # v1.00
         self.page.set_description(self.ws,text)  # v1.00
-        path,name=self.page.save_for_download(self.ws)  # v1.00
+        path,name=self.page.save_for_download(self.ws,excel_charset=False)  # v1.01
         raw=Path(path).read_bytes().decode(self.page.file_encoding(path))  # v1.00
         raw=raw.replace('SheetName¯Main','SheetName¯FormatierteBeschreibung',1)  # v1.00
         copy=Path(self.folder.name)/'formatted.MLL_pcf'  # v1.00

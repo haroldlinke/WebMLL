@@ -1,5 +1,5 @@
-Datei-Version: 1.355 (2027-01-02) - HOC_intern.md
-Stand: Version 7.44
+Datei-Version: 1.356 (2027-01-02) - HOC_intern.md
+Stand: Version 7.45
 
 # webMobaLedLib: History of Change (intern, ausführlich)
 
@@ -8,6 +8,41 @@ Pro Version: was sich geändert hat und die Tabelle der geänderten Dateien (Dat
 Pfade beziehen sich auf den Ordner `python`.
 
 ---
+
+## 7.45 (2027-01-02): Pull Requests 607 und 608 (moosbewohner)
+
+**Anlass.** Harold: die neuen Pull Requests 607 (Issue 603) und 608 (Issues 590, 591 sowie Teile von 530, 532, 537 und 539). Beide waren auf 7.41 aufgebaut und sind mit 7.44 zusammengeführt.
+
+**607.** Das Pfeilmenü der Verbindung bietet statt „Verbinden“ den jeweils anderen Weg an („Über WLAN verbinden“ oder „Über USB verbinden“). Die Wahl steht nach erfolgreichem Verbinden in `esp32_wlan["transport"]` und gilt auch für das Hochladen. Abgebrochene Rückfragen lassen die Verbindung offen, laufende Vorgänge, Uploads und ein Blattwechsel verhindern den Wechsel. `headless_esp32_ota.py` heißt hier 1.39, weil 1.38 mit 7.44 vergeben war.
+
+**608.** Zugzielanzeiger: Der Import bekommt die Rohdaten, so bleiben fehlende Zugangsdaten erkennbar (Issue 591). Goto: Der Abbruch der Auswahl liefert `None` und beendet den Export (Issue 590). Excel-Export: HTML-Beschreibung als Klartext (Issue 532, R2-3.16). Multiplexer: Reiterfarbe und Sichtbarkeit (R2-3.17), Name erst bei Enter oder Verlassen, Rückfrage vor fremdem Überschreiben (R2-3.10), Kodierung aus Zelle E20 des Blatts (Issue 539, 10.7). Timeline Editor: getippte Werte rückgängig, Einstellfelder synchron (Issue 537, 8.4; Issue 530, R2-1.9). Die übrigen Punkte der Sammel-Issues bleiben offen.
+
+**Abweichungen von den Pull Requests.**
+- 607 speicherte das abgefragte alte Passwort des Geräts im Blatt. Ein neu eingetragenes OTA-Passwort wäre dadurch verloren gegangen. Gespeichert wird jetzt nur ein Passwort, das auf diesem Rechner fehlte.
+- 608 brauchte nach der ersten Änderung an einem Muster mit Sprungziel (Goto „P“) einen Klick mehr auf Rückgängig, weil die Kennung des Sprungziels als Änderung zählte (`same_pattern`).
+
+**Prüfung.** Im Container 250 von 251 Testdateien bestanden (neun davon erst mit deutscher Sprache des Systems). `test_dyn_config_ext` scheitert dort auch mit Stand 7.44. Das Pfeilmenü ist im Browser (Chromium) mit einer LichtMaschine Classic ohne Anschluss geprüft, ohne Gerät. **Nicht geprüft:** echte LichtMaschine über USB und WLAN, Windows, iPad.
+
+**Neue Punkte für die Checkliste:** 894 bis 903, schon eingetragen.
+
+| Datei | Version | Änderung |
+|---|---|---|
+| `_web/main/connection.py` | 1.11 | Wechsel USB/WLAN, nur fehlendes Passwort speichern |
+| `headless/headless_esp32_ota.py` | 1.39 | `remember_transport` |
+| `_web/multiplexer_app.py` | 1.03 | Name nach der Eingabe, Rückfrage vor dem Überschreiben |
+| `multiplexer_core.py` | 1.02 | Reiterfarbe und Sichtbarkeit beim Lesen |
+| `_web/timeline_editor.py` | 1.19 | Rückgängig für getippte Werte, `same_pattern` |
+| `_web/web_timeline.py` | 1.23 | Blattmakro für den Multiplexer |
+| `_web/web_zugziel.py` | 1.04 | Rohdaten an den Import |
+| `headless/headless_pattgen.py` | 1.30 | `excel_description_text` |
+| `pattgen/M13_Goto_Act.py` | 1.03 | Abbruch beendet den Export |
+| `csv/Languages.csv` | – | vier neue Texte |
+| `test_connection_transport_choice.py` | 1.01 | neu |
+| `test_goto_export_cancel.py`, `test_multiplexer_editor_properties.py`, `test_multiplexer_storage_fixes.py`, `test_timeline_excel_description.py`, `test_timeline_mux_original.py`, `test_zugziel_import_credentials.py` | 1.00 | neu |
+| `test_timeline_undo_edits.py` | 1.01 | neu |
+| `test_multiplexer_editor.py`, `test_timeline_description_editor.py` | 1.01 | angepasst |
+| `install/BETATEST_Checkliste.md` | 5.34 | Punkte 894 bis 903 |
+| `webmobaledlib.py` | 7.45 | Menüeintrag, VERSION, REQUIRED_FILES |
 
 ## 7.44 (2027-01-02): Vermischte FastLED im Build-Ordner
 

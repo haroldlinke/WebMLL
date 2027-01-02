@@ -1,12 +1,14 @@
-# Datei-Version: 1.09 (2026-12-29) - connection.py
+# Datei-Version: 1.11 (2027-01-02) - connection.py
 # ----------------------------------------------------------------------------------------------
 # Name:           connection.py
 # Path:           _web/main/connection.py
-# Version:        1.09
-# Last Update:    2026-12-29
+# Version:        1.11
+# Last Update:    2027-01-02
 # Author:         Harold Linke, Jürgen Winkler, moosbewohner
 # Licence:        LGPL V2.1
 # History of Change:
+#   1.11  2027-01-02  Beim Verbinden über WLAN nur ein fehlendes OTA-Passwort speichern. Das abgefragte alte Passwort des Geräts überschreibt nicht mehr das Passwort des Blatts. Zeilen mit '# v1.11'
+#   1.10  2027-01-02  Issue 603: USB/WLAN direkt im Kopfmenü wechseln; letzte erfolgreiche Wahl wie bisher gemeinsam für Verbindung und Upload merken. Zeilen mit # v1.10.
 #   1.09  2026-12-27  Nach dem angebotenen Update des rechten Arduino wird gleich das Programm der LichtMaschine übertragen Den rechten Arduino prüft nur das bediente Browserfenster, mit dessen Blatt; 'ignoriert' wird nur nach dem Klick auf Ignorieren gespeichert.
 #   1.08  2026-12-26  Nach der ersten Verbindung mit dem Nano die Firmware des rechten Arduino prüfen und das Aktualisieren anbieten (check_right_arduino); Version in der Verbindungsanzeige. Nach einem Wechsel des Protokolls neu prüfen, bei CAN nicht; 'Ignorieren' wird sofort gespeichert. Zeilen mit '# v1.04'
 #   1.07  2026-12-28  Issue 290: CH340, CH341 und FTDI als möglicher ESP32; Nano-Bootloader vor der ESP32-Prüfung, modales Wartefenster (Zusammenführung mit main)
@@ -34,6 +36,7 @@ from nicegui import run, ui
 from _web import web_esp32_ota
 from _web import web_active_window  # v1.09
 from _web import web_startpage  # v1.05
+from _web.web_shared_jobs import upload_running  # v1.10
 from _web import web_tabs as _web_tabs
 from _web.web_logic import (
     INCR_SAVE_DEFAULT, INCR_SAVE_PARAM, autoconnect_wait_idle, connect_device_label, parse_shortcut, translate_connect_status,
@@ -62,6 +65,7 @@ class Connection:
     def __init__(self, page):
         self.page = page
         self.right_arduino_running = False  # v1.08
+        self.connection_choice_pending = False  # v1.10
         self.right_arduino_asked = set()  # v1.08: in dieser Sitzung schon gefragt
 
     def refresh_status(self):
@@ -285,38 +289,78 @@ class Connection:
                 WD.clear_bridge(bridge)  # v1.07
             self.after_connect()  # v4.26
 
-    async def connect_arduino(self):  # v2.01
-        import proggen.M20_PageEvents_a_Functions as M20
-        self.page.state["auto_connect_failed"] = False  # v5.38: der Anwender verbindet selbst: spaetere Reiterwechsel duerfen wieder einmal versuchen
-        settings = headless_esp32_ota.load_settings()
-        if self.usb_port_missing() and not self.wifi_target():  # v4.04: noch kein Anschluss: gleich das Fenster Board und USB Port erkennen oeffnen (Reiter Lichtmaschine)
-            ui.notify(tr("Es ist noch kein USB-Anschluss eingestellt. Bitte „Board und USB Port erkennen“ drücken. Danach wird automatisch verbunden."), type="info")  # v4.04
-            await self.page.commands.run_command(lambda: M20.Option_Dialog(), "Optionen")()  # v4.04  # v1.01
-            return  # v4.04
-        if self.wlan_board() and settings["wifi"] and settings["ota"]:  # v1.05
-            transport = await web_esp32_ota.choose_transport(settings)  # v1.05: Wahl des Blatts, gefragt wird nur einmal
-            if transport is None:
-                return
-            if transport == "wlan":  # v1.05
-                host, password = web_esp32_ota.target_address(settings), settings["password"]  # v1.05
-                if not password:  # v1.05: die Arbeitsmappe kommt von einem anderen PC
-                    password = await web_esp32_ota.ask_password(allow_no_ota=False)  # v1.05
-                    if not password:  # v1.05
-                        return  # v1.05
-                    headless_esp32_ota.save_settings(dict(headless_esp32_ota.load_settings(), password=password, transport="wlan"))  # v1.05
-                if not self.wlan_connected_to(host):  # v1.05: der Geraetekanal nimmt nur eine Verbindung an
-                    password = await web_esp32_ota.device_password(host, password)  # v1.05
-                    if password is None:  # v1.05
-                        return  # v1.05
-                await self.page.commands.run_command(lambda: self.page.ctrl.connect_esp32(host, password), "ESP32 über WLAN verbinden")()  # v1.01
-                if not self.page.ctrl.is_connection_open():
-                    ui.notify(tr("Keine ESP32-WLAN-Verbindung. IP-Adresse, Firmware und OTA-Passwort prüfen."), type="negative")
-                self.after_connect()
-                return
-            await self._connect_usb_command()  # v1.05
-        else:  # v1.05
-            await self._connect_command()  # v1.05
-        self.after_connect()  # v2.01
+    def update_connect_menu(self, item, label):  # v1.10
+        """Nur den anderen Weg anbieten; ohne Verbindung zählt die gemerkte Wahl des Blatts."""  # v1.10
+        current = bool(getattr(self.page.ctrl, "ARDUINO_IP", False)) if self.page.ctrl.is_connection_open() else headless_esp32_ota.transport_of(headless_esp32_ota.load_settings()) == "wlan"  # v1.10
+        transport = "usb" if current or not self.wlan_board() else "wlan"  # v1.10
+        label.set_text(tr("Über USB verbinden") if transport == "usb" else tr("Über WLAN verbinden"))  # v1.10
+        item.connection_transport = transport  # v1.10
+
+    async def connect_arduino(self, transport=None):  # v1.10
+        """Ohne Auswahl die gemerkte Verbindungsart nutzen; das Kopfmenü kann sie wechseln."""  # v1.10
+        if self.connection_choice_pending or self.page.state["busy"] or upload_running() or getattr(self.page.ctrl, "connecting", False):  # v1.10
+            ui.notify(tr("Es läuft noch ein Vorgang. Bitte warten."), type="warning")  # v1.10
+            return  # v1.10
+        self.connection_choice_pending = True  # v1.10
+        try:  # v1.10
+            await self._connect_choice(transport)  # v1.10
+        finally:  # v1.10
+            self.connection_choice_pending = False  # v1.10
+
+    async def _connect_choice(self, transport):  # v1.10
+        import proggen.M20_PageEvents_a_Functions as M20  # v1.10
+        sheet = self.page.state["ws"]  # v1.10
+        settings = headless_esp32_ota.load_settings()  # v1.10
+        wlan = bool(self.wlan_board())  # v1.10
+        self.page.state["auto_connect_failed"] = False  # v1.10
+        if transport is None:  # v1.10
+            transport = await web_esp32_ota.choose_transport(settings) if wlan else "usb"  # v1.10
+        if transport not in ("usb", "wlan"):  # v1.10
+            return  # v1.10
+        host, password = "", settings["password"]  # v1.10
+        missing_password = ""  # v1.11
+        if transport == "wlan":  # v1.10
+            host = web_esp32_ota.target_address(settings)  # v1.10
+            if not wlan or not (settings["wifi"] and settings["ota"] and host):  # v1.10
+                ui.notify(tr("Für diese LichtMaschine ist keine WLAN-Verbindung eingerichtet. Bitte die Hardware Optionen, Reiter WLAN (OTA), prüfen."), type="warning")  # v1.10
+                return  # v1.10
+            if not password:  # v1.10
+                password = await web_esp32_ota.ask_password(allow_no_ota=False)  # v1.10
+                if not password:  # v1.10
+                    return  # v1.10
+                missing_password = password  # v1.11
+            if not self.wlan_connected_to(host):  # v1.10
+                password = await web_esp32_ota.device_password(host, password)  # v1.10
+                if password is None:  # v1.10
+                    return  # v1.10
+        elif self.usb_port_missing():  # v1.10
+            ui.notify(tr("Es ist noch kein USB-Anschluss eingestellt. Bitte „Board und USB Port erkennen“ drücken. Danach wird automatisch verbunden."), type="info")  # v1.10
+            await self.page.commands.run_command(lambda: M20.Option_Dialog(), "Optionen")()  # v1.10
+            return  # v1.10
+        # Rückfragen dürfen weder ein anderes Blatt noch einen inzwischen laufenden Upload verändern.  # v1.10
+        if self.page.state["ws"] is not sheet or self.page.state["busy"] or upload_running():  # v1.10
+            return  # v1.10
+
+        def connect():  # v1.10
+            if upload_running() or self.page.state["ws"] is not sheet:  # v1.10
+                return  # v1.10
+            # if transport == "wlan" and password != settings["password"]:  # v1.10  # v1.11 (entfallen)
+                # headless_esp32_ota.save_settings(dict(headless_esp32_ota.load_settings(sheet), password=password), sheet)  # v1.10  # v1.11 (entfallen)
+            if missing_password:  # v1.11: nicht das alte Passwort des Geräts (device_password), sonst geht ein neu eingetragenes verloren
+                headless_esp32_ota.save_settings(dict(headless_esp32_ota.load_settings(sheet), password=missing_password), sheet)  # v1.11
+            if self.page.ctrl.is_connection_open():  # v1.10
+                self.page.ctrl.disconnect()  # v1.10
+            if transport == "wlan":  # v1.10
+                self.page.ctrl.connect_esp32(host, password)  # v1.10
+            else:  # v1.10
+                self.page.ctrl.connect(wlan=False)  # v1.10
+            if wlan and self.page.ctrl.is_connection_open():  # v1.10
+                headless_esp32_ota.remember_transport(transport, sheet)  # v1.10
+
+        await self.page.commands.run_command(connect, "ESP32 über WLAN verbinden" if transport == "wlan" else "Verbinden")()  # v1.10
+        if transport == "wlan" and not self.page.ctrl.is_connection_open():  # v1.10
+            ui.notify(tr("Keine ESP32-WLAN-Verbindung. IP-Adresse, Firmware und OTA-Passwort prüfen."), type="negative")  # v1.10
+        self.after_connect()  # v1.10
 
     def wlan_connected_to(self, host):  # v1.05
         """Besteht schon eine WLAN-Verbindung zu dieser Adresse?"""
